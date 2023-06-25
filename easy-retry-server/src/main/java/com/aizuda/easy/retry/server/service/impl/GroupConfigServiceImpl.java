@@ -206,26 +206,16 @@ public class GroupConfigServiceImpl implements GroupConfigService {
      * 校验retry_task_x和retry_dead_letter_x是否存在
      */
     private void checkGroupPartition(GroupConfig groupConfig) {
-        try {
-            RequestDataHelper.setPartition(groupConfig.getGroupName());
-            retryTaskMapper.selectById(1);
-        } catch (BadSqlGrammarException e) {
-            Optional.ofNullable(e.getMessage()).ifPresent(s -> {
-                if (s.contains("retry_task_" + groupConfig.getGroupPartition()) && s.contains("doesn't exist")) {
-                    throw new EasyRetryServerException("分区:[{}] '未配置表retry_task_{}', 请联系管理员进行配置", groupConfig.getGroupPartition(), groupConfig.getGroupPartition());
-                }
-            });
+        String groupName = groupConfig.getGroupName();
+        String retryTaskTableName = "retry_task_" + groupName;
+        TableInfo retryTaskTableInfo = TableInfoHelper.getTableInfo(retryTaskTableName);
+        if (Objects.isNull(retryTaskTableInfo)){
+            throw new EasyRetryServerException("分区:[{}] '未配置对应表retry_task_{}', 请联系管理员进行配置", groupConfig.getGroupPartition(), groupConfig.getGroupPartition());
         }
-
-        try {
-            RequestDataHelper.setPartition(groupConfig.getGroupName());
-            retryDeadLetterMapper.selectById(1);
-        } catch (BadSqlGrammarException e) {
-            Optional.ofNullable(e.getMessage()).ifPresent(s -> {
-                if (s.contains("retry_dead_letter_" + groupConfig.getGroupPartition()) && s.contains("doesn't exist")) {
-                    throw new EasyRetryServerException("分区:[{}] '未配置表retry_dead_letter_{}', 请联系管理员进行配置", groupConfig.getGroupPartition(), groupConfig.getGroupPartition());
-                }
-            });
+        String retryDelayTableName = "retry_dead_letter_" + groupName;
+        TableInfo retryDelayTableInfo = TableInfoHelper.getTableInfo(retryDelayTableName);
+        if(Objects.isNull(retryDelayTableInfo)){
+            throw new EasyRetryServerException("分区:[{}] '未配置对应表retry_dead_letter_{}', 请联系管理员进行配置", groupConfig.getGroupPartition(), groupConfig.getGroupPartition());
         }
     }
 
