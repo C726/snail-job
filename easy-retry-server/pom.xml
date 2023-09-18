@@ -10,9 +10,17 @@
     </parent>
 
     <artifactId>easy-retry-server</artifactId>
-    <packaging>jar</packaging>
+    <packaging>pom</packaging>
     <name>easy-retry-server</name>
     <description>easy-retry-server</description>
+
+    <modules>
+        <module>easy-retry-server-common</module>
+        <module>easy-retry-server-web</module>
+        <module>easy-retry-server-retry-task</module>
+        <module>easy-retry-server-job-task</module>
+        <module>easy-retry-starter</module>
+    </modules>
 
     <properties>
         <java.version>1.8</java.version>
