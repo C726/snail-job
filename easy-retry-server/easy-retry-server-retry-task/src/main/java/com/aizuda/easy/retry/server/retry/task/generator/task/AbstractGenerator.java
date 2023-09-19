@@ -7,14 +7,13 @@ import com.aizuda.easy.retry.common.core.enums.RetryStatusEnum;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
-import com.aizuda.easy.retry.server.enums.DelayLevelEnum;
-import com.aizuda.easy.retry.server.enums.TaskTypeEnum;
-import com.aizuda.easy.retry.server.exception.EasyRetryServerException;
-import com.aizuda.easy.retry.server.service.convert.RetryTaskConverter;
-import com.aizuda.easy.retry.server.service.convert.RetryTaskLogConverter;
-import com.aizuda.easy.retry.server.support.generator.IdGenerator;
-import com.aizuda.easy.retry.server.support.generator.TaskGenerator;
-import com.aizuda.easy.retry.server.support.strategy.WaitStrategies;
+import com.aizuda.easy.retry.server.common.enums.DelayLevelEnum;
+import com.aizuda.easy.retry.server.common.enums.TaskTypeEnum;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.common.generator.id.IdGenerator;
+import com.aizuda.easy.retry.server.retry.task.support.RetryTaskConverter;
+import com.aizuda.easy.retry.server.retry.task.support.RetryTaskLogConverter;
+import com.aizuda.easy.retry.server.retry.task.support.strategy.WaitStrategies;
 import com.aizuda.easy.retry.template.datasource.access.AccessTemplate;
 import com.aizuda.easy.retry.template.datasource.access.TaskAccess;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.RetryTaskLogMapper;
@@ -25,18 +24,12 @@ import com.aizuda.easy.retry.template.datasource.persistence.po.SceneConfig;
 import com.aizuda.easy.retry.template.datasource.utils.RequestDataHelper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -130,8 +123,8 @@ public abstract class AbstractGenerator implements TaskGenerator {
         retryTask.setCreateDt(now);
         retryTask.setUpdateDt(now);
 
-        if (StringUtils.isBlank(retryTask.getExtAttrs())) {
-            retryTask.setExtAttrs(StringUtils.EMPTY);
+        if (StrUtil.isBlank(retryTask.getExtAttrs())) {
+            retryTask.setExtAttrs(StrUtil.EMPTY);
         }
 
         retryTask.setNextTriggerAt(WaitStrategies.randomWait(1, TimeUnit.SECONDS, 60, TimeUnit.SECONDS).computeRetryTime(null));

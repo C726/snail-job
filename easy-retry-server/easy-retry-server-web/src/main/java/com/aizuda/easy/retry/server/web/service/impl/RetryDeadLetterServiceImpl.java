@@ -6,7 +6,7 @@ import com.aizuda.easy.retry.server.enums.TaskTypeEnum;
 import com.aizuda.easy.retry.server.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.web.service.RetryDeadLetterService;
 import com.aizuda.easy.retry.server.web.service.convert.RetryDeadLetterResponseVOConverter;
-import com.aizuda.easy.retry.server.web.service.convert.RetryTaskConverter;
+import com.aizuda.easy.retry.server.retry.task.support.RetryTaskConverter;
 import com.aizuda.easy.retry.server.support.strategy.WaitStrategies;
 import com.aizuda.easy.retry.server.web.model.base.PageResult;
 import com.aizuda.easy.retry.server.web.model.request.BatchDeleteRetryDeadLetterVO;

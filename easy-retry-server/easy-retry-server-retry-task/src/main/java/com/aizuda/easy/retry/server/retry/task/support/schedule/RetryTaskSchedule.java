@@ -1,8 +1,8 @@
 package com.aizuda.easy.retry.server.retry.task.support.schedule;
 
 import com.aizuda.easy.retry.common.core.log.LogUtils;
-import com.aizuda.easy.retry.server.service.RetryService;
-import com.aizuda.easy.retry.server.retry.task.support.Lifecycle;
+import com.aizuda.easy.retry.server.common.Lifecycle;
+import com.aizuda.easy.retry.server.retry.task.service.RetryService;
 import com.aizuda.easy.retry.template.datasource.access.AccessTemplate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

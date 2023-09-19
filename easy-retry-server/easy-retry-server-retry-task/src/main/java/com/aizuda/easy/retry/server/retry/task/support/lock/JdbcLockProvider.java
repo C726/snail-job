@@ -1,15 +1,14 @@
 package com.aizuda.easy.retry.server.retry.task.support.lock;
 
 import com.aizuda.easy.retry.common.core.log.LogUtils;
-import com.aizuda.easy.retry.server.config.SystemProperties;
-import com.aizuda.easy.retry.server.dto.LockConfig;
+import com.aizuda.easy.retry.server.common.config.SystemProperties;
+import com.aizuda.easy.retry.server.common.dto.LockConfig;
 import com.aizuda.easy.retry.server.retry.task.support.register.ServerRegister;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.DistributedLockMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.DistributedLock;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -66,7 +65,7 @@ public class JdbcLockProvider extends AbstractLockProvider {
     }
 
     @Override
-    protected boolean insertRecord(@NotNull final LockConfig lockConfig) {
+    protected boolean insertRecord(final LockConfig lockConfig) {
 
         try {
             LocalDateTime now = lockConfig.getCreateDt();
@@ -90,7 +89,7 @@ public class JdbcLockProvider extends AbstractLockProvider {
     }
 
     @Override
-    protected boolean updateRecord(@NotNull final LockConfig lockConfig) {
+    protected boolean updateRecord(final LockConfig lockConfig) {
         LocalDateTime now = lockConfig.getCreateDt();
         DistributedLock distributedLock = new DistributedLock();
         distributedLock.setLockedBy(ServerRegister.CURRENT_CID);

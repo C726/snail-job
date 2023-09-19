@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.retry.task.support.generator;
+package com.aizuda.easy.retry.server.common.generator.id;
 
 /**
  * 分布式Id生成器

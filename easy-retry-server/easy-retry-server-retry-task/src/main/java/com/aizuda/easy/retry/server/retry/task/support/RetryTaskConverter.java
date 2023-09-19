@@ -1,10 +1,9 @@
-package com.aizuda.easy.retry.server.web.service.convert;
+package com.aizuda.easy.retry.server.retry.task.support;
 
 import com.aizuda.easy.retry.server.model.dto.RetryTaskDTO;
+import com.aizuda.easy.retry.server.retry.task.generator.task.TaskContext;
 import com.aizuda.easy.retry.template.datasource.persistence.po.RetryDeadLetter;
 import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTask;
-import com.aizuda.easy.retry.server.support.generator.task.TaskContext;
-import com.aizuda.easy.retry.server.web.model.request.RetryTaskSaveRequestVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
@@ -30,7 +29,7 @@ public interface RetryTaskConverter {
     })
     RetryTask toRetryTask(RetryDeadLetter retryDeadLetter);
 
-    RetryTask toRetryTask(RetryTaskSaveRequestVO retryTaskSaveRequestVO);
+//    RetryTask toRetryTask(RetryTaskSaveRequestVO retryTaskSaveRequestVO);
 
     List<RetryTask> toRetryTaskList(List<RetryTaskDTO> retryTaskDTOList);
 

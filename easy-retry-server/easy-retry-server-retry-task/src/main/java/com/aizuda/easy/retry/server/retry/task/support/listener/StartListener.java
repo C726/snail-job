@@ -3,7 +3,7 @@ package com.aizuda.easy.retry.server.retry.task.support.listener;
 import com.aizuda.easy.retry.common.core.constant.SystemConstants;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.util.EasyRetryVersion;
-import com.aizuda.easy.retry.server.retry.task.support.Lifecycle;
+import com.aizuda.easy.retry.server.common.Lifecycle;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.helpers.MessageFormatter;
 import org.springframework.beans.factory.annotation.Autowired;

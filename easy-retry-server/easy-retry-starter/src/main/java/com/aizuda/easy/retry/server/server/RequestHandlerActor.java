@@ -2,17 +2,18 @@ package com.aizuda.easy.retry.server.server;
 
 import akka.actor.AbstractActor;
 import cn.hutool.core.net.url.UrlBuilder;
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.common.core.context.SpringContext;
 import com.aizuda.easy.retry.common.core.enums.HeadersEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
-import com.aizuda.easy.retry.server.dto.NettyHttpRequest;
+import com.aizuda.easy.retry.server.common.dto.NettyHttpRequest;
+import com.aizuda.easy.retry.server.retry.task.support.Register;
+import com.aizuda.easy.retry.server.retry.task.support.handler.ConfigVersionSyncHandler;
+import com.aizuda.easy.retry.server.retry.task.support.register.ClientRegister;
+import com.aizuda.easy.retry.server.retry.task.support.register.RegisterContext;
 import com.aizuda.easy.retry.server.server.handler.HttpRequestHandler;
-import com.aizuda.easy.retry.server.support.Register;
-import com.aizuda.easy.retry.server.support.handler.ConfigVersionSyncHandler;
-import com.aizuda.easy.retry.server.support.register.ClientRegister;
-import com.aizuda.easy.retry.server.support.register.RegisterContext;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.http.DefaultFullHttpResponse;
@@ -25,7 +26,6 @@ import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpVersion;
 import io.netty.util.CharsetUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -51,7 +51,7 @@ public class RequestHandlerActor extends AbstractActor {
         return receiveBuilder().match(NettyHttpRequest.class, nettyHttpRequest -> {
 
             final String uri = nettyHttpRequest.getUri();
-            if (StringUtils.isBlank(uri)) {
+            if (StrUtil.isBlank(uri)) {
                 LogUtils.error(log, "uri can not be null");
                 return;
             }

@@ -2,8 +2,7 @@ package com.aizuda.easy.retry.server.common.generator.id;
 
 import cn.hutool.core.lang.Snowflake;
 import cn.hutool.core.util.IdUtil;
-import com.aizuda.easy.retry.server.enums.IdGeneratorMode;
-import com.aizuda.easy.retry.server.support.generator.IdGenerator;
+import com.aizuda.easy.retry.server.common.enums.IdGeneratorMode;
 import org.springframework.stereotype.Component;
 
 /**

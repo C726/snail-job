@@ -2,14 +2,14 @@ package com.aizuda.easy.retry.server.retry.task.support.handler;
 
 import com.aizuda.easy.retry.common.core.enums.NodeTypeEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
+import com.aizuda.easy.retry.server.common.Lifecycle;
 import com.aizuda.easy.retry.server.config.SystemProperties;
 import com.aizuda.easy.retry.server.dto.RegisterNodeInfo;
-import com.aizuda.easy.retry.server.retry.task.support.Lifecycle;
 import com.aizuda.easy.retry.server.retry.task.support.allocate.server.AllocateMessageQueueConsistentHash;
-import com.aizuda.easy.retry.server.retry.task.support.register.ServerRegister;
 import com.aizuda.easy.retry.server.retry.task.support.cache.CacheConsumerGroup;
 import com.aizuda.easy.retry.server.retry.task.support.cache.CacheGroup;
 import com.aizuda.easy.retry.server.retry.task.support.cache.CacheRegisterTable;
+import com.aizuda.easy.retry.server.retry.task.support.register.ServerRegister;
 import com.aizuda.easy.retry.template.datasource.access.AccessTemplate;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.ServerNodeMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.GroupConfig;

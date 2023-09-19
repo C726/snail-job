@@ -1,8 +1,7 @@
 package com.aizuda.easy.retry.server.common.client;
 
-
 import cn.hutool.core.lang.Assert;
-import com.aizuda.easy.retry.server.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 
 import java.lang.reflect.Proxy;
 import java.util.Objects;

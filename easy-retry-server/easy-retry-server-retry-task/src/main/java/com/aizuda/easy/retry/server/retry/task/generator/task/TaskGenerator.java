@@ -1,6 +1,7 @@
-package com.aizuda.easy.retry.server.retry.task.support.generator;
+package com.aizuda.easy.retry.server.retry.task.generator.task;
 
-import com.aizuda.easy.retry.server.support.generator.task.TaskContext;
+
+import com.aizuda.easy.retry.server.retry.task.generator.task.TaskContext;
 
 /**
  * 任务生成器

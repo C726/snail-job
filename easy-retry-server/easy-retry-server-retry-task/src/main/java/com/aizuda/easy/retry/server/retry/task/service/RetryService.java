@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.service;
+package com.aizuda.easy.retry.server.retry.task.service;
 
 import com.aizuda.easy.retry.server.model.dto.RetryTaskDTO;
 

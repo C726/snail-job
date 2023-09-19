@@ -1,7 +1,6 @@
 package com.aizuda.easy.retry.server.common.dto;
 
 import lombok.Data;
-import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
 
@@ -29,7 +28,7 @@ public class RegisterNodeInfo implements Comparable<RegisterNodeInfo> {
     private String contextPath;
 
     @Override
-    public int compareTo(@NotNull RegisterNodeInfo info) {
+    public int compareTo(RegisterNodeInfo info) {
         return hostId.compareTo(info.hostId);
     }
 }

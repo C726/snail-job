@@ -1,6 +1,7 @@
 package com.aizuda.easy.retry.server.retry.task.support.dispatch.actor.log;
 
 import akka.actor.AbstractActor;
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.common.core.enums.RetryStatusEnum;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.RetryTaskLogMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.RetryTaskLogMessageMapper;
@@ -8,7 +9,6 @@ import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTaskLog;
 import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTaskLogMessage;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -69,7 +69,7 @@ public class LogActor extends AbstractActor {
         retryTaskLogMessage.setGroupName(retryTaskLogDTO.getGroupName());
         String errorMessage = retryTaskLogDTO.getMessage();
         retryTaskLogMessage.setMessage(
-            StringUtils.isBlank(errorMessage) ? StringUtils.EMPTY : errorMessage);
+            StrUtil.isBlank(errorMessage) ? StrUtil.EMPTY : errorMessage);
         retryTaskLogMessage.setCreateDt(LocalDateTime.now());
         retryTaskLogMessageMapper.insert(retryTaskLogMessage);
 

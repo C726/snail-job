@@ -1,9 +1,9 @@
 package com.aizuda.easy.retry.server.retry.task.support.cache;
 
 import akka.actor.ActorRef;
-import com.aizuda.easy.retry.server.enums.TaskTypeEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
-import com.aizuda.easy.retry.server.retry.task.support.Lifecycle;
+import com.aizuda.easy.retry.server.common.Lifecycle;
+import com.aizuda.easy.retry.server.common.enums.TaskTypeEnum;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import lombok.Data;

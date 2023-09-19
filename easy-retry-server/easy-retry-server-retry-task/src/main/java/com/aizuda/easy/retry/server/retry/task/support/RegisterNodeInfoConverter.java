@@ -1,6 +1,6 @@
-package com.aizuda.easy.retry.server.web.service.convert;
+package com.aizuda.easy.retry.server.retry.task.support;
 
-import com.aizuda.easy.retry.server.dto.RegisterNodeInfo;
+import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.template.datasource.persistence.po.ServerNode;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;

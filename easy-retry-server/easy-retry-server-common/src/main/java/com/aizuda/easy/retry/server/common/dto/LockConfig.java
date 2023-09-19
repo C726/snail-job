@@ -1,8 +1,7 @@
 package com.aizuda.easy.retry.server.common.dto;
 
 import cn.hutool.core.lang.Assert;
-import com.aizuda.easy.retry.server.exception.EasyRetryServerException;
-import lombok.Getter;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 
 import java.time.Duration;
 import java.time.LocalDateTime;

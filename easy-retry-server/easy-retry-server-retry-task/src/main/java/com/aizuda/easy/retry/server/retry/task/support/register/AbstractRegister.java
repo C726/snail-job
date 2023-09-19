@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.server.retry.task.support.register;
 
 import com.aizuda.easy.retry.common.core.log.LogUtils;
-import com.aizuda.easy.retry.server.retry.task.support.Lifecycle;
+import com.aizuda.easy.retry.server.common.Lifecycle;
 import com.aizuda.easy.retry.server.retry.task.support.Register;
 import com.aizuda.easy.retry.server.retry.task.support.cache.CacheRegisterTable;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.ServerNodeMapper;

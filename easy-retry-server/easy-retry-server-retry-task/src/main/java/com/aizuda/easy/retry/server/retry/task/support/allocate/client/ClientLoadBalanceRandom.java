@@ -1,6 +1,6 @@
 package com.aizuda.easy.retry.server.retry.task.support.allocate.client;
 
-import com.aizuda.easy.retry.server.enums.AllocationAlgorithmEnum;
+import com.aizuda.easy.retry.server.common.enums.AllocationAlgorithmEnum;
 import com.aizuda.easy.retry.server.retry.task.support.ClientLoadBalance;
 import org.springframework.stereotype.Component;
 

@@ -1,6 +1,7 @@
 package com.aizuda.easy.retry.server.retry.task.support.lock;
 
-import com.aizuda.easy.retry.server.dto.LockConfig;
+
+import com.aizuda.easy.retry.server.common.dto.LockConfig;
 
 /**
  * @author www.byteblogs.com

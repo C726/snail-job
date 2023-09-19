@@ -1,5 +1,9 @@
 package com.aizuda.easy.retry.server.retry.task.generator.task;
 
+import com.aizuda.easy.retry.common.core.enums.RetryStatusEnum;
+import com.aizuda.easy.retry.server.common.enums.TaskGeneratorScene;
+import org.springframework.stereotype.Component;
+
 import java.util.Optional;
 
 /**

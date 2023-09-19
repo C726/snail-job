@@ -16,9 +16,9 @@
  */
 package com.aizuda.easy.retry.server.retry.task.support.allocate.server;
 
+import com.aizuda.easy.retry.server.retry.task.support.ServerLoadBalance;
 import com.aizuda.easy.retry.server.retry.task.support.allocate.common.ConsistentHashRouter;
 import com.aizuda.easy.retry.server.retry.task.support.allocate.common.HashFunction;
-import com.aizuda.easy.retry.server.retry.task.support.ServerLoadBalance;
 import com.aizuda.easy.retry.server.retry.task.support.allocate.common.Node;
 import org.springframework.util.CollectionUtils;
 

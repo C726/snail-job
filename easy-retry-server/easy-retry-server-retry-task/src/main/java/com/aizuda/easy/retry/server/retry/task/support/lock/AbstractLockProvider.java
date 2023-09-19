@@ -1,9 +1,8 @@
 package com.aizuda.easy.retry.server.retry.task.support.lock;
 
-import com.aizuda.easy.retry.server.dto.LockConfig;
+import com.aizuda.easy.retry.server.common.dto.LockConfig;
 import com.aizuda.easy.retry.server.retry.task.support.cache.CacheLockRecord;
 import com.aizuda.easy.retry.template.datasource.enums.DbTypeEnum;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.List;
@@ -47,11 +46,11 @@ public abstract class AbstractLockProvider implements LockProvider {
         return updateRecord(lockConfig);
     }
 
-    protected boolean doLock(@NotNull final LockConfig lockConfig) {
+    protected boolean doLock(final LockConfig lockConfig) {
         return insertRecord(lockConfig);
     }
 
-    protected abstract boolean insertRecord(@NotNull final LockConfig lockConfig);
+    protected abstract boolean insertRecord(final LockConfig lockConfig);
 
-    protected abstract boolean updateRecord(@NotNull final LockConfig lockConfig);
+    protected abstract boolean updateRecord(final LockConfig lockConfig);
 }

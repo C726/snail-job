@@ -1,6 +1,6 @@
 package com.aizuda.easy.retry.server.common.enums;
 
-import com.aizuda.easy.retry.server.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

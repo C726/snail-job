@@ -2,26 +2,26 @@ package com.aizuda.easy.retry.server.retry.task.support.dispatch.actor.exec;
 
 import akka.actor.AbstractActor;
 import akka.actor.ActorRef;
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.client.model.DispatchRetryDTO;
 import com.aizuda.easy.retry.client.model.DispatchRetryResultDTO;
 import com.aizuda.easy.retry.common.core.constant.SystemConstants;
 import com.aizuda.easy.retry.common.core.enums.RetryResultStatusEnum;
+import com.aizuda.easy.retry.common.core.enums.StatusEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.EasyRetryHeaders;
 import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
-import com.aizuda.easy.retry.server.akka.ActorGenerator;
-import com.aizuda.easy.retry.server.client.RequestBuilder;
-import com.aizuda.easy.retry.server.client.RpcClient;
-import com.aizuda.easy.retry.server.dto.RegisterNodeInfo;
-import com.aizuda.easy.retry.common.core.enums.StatusEnum;
+import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
+import com.aizuda.easy.retry.server.common.client.RequestBuilder;
+import com.aizuda.easy.retry.server.common.client.RpcClient;
+import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.retry.task.support.IdempotentStrategy;
-import com.aizuda.easy.retry.server.retry.task.support.dispatch.actor.log.RetryTaskLogDTO;
-import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTask;
 import com.aizuda.easy.retry.server.retry.task.support.context.MaxAttemptsPersistenceRetryContext;
+import com.aizuda.easy.retry.server.retry.task.support.dispatch.actor.log.RetryTaskLogDTO;
 import com.aizuda.easy.retry.server.retry.task.support.retry.RetryExecutor;
+import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTask;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -74,7 +74,7 @@ public class ExecUnitActor extends AbstractActor  {
 
                         // 回调接口请求成功，处理返回值
                         if (StatusEnum.YES.getStatus() != result.getStatus()) {
-                            if (StringUtils.isNotBlank(result.getMessage())) {
+                            if (StrUtil.isNotBlank(result.getMessage())) {
                                 retryTaskLog.setMessage(result.getMessage());
                             } else {
                                 retryTaskLog.setMessage("客户端执行失败: 异常信息为空");
@@ -84,7 +84,7 @@ public class ExecUnitActor extends AbstractActor  {
                             result.setData(data);
                             if (Objects.nonNull(data)) {
                                 if (RetryResultStatusEnum.FAILURE.getStatus().equals(data.getStatusCode())) {
-                                    if (StringUtils.isNotBlank(data.getExceptionMsg())) {
+                                    if (StrUtil.isNotBlank(data.getExceptionMsg())) {
                                         retryTaskLog.setMessage(data.getExceptionMsg());
                                     } else {
                                         retryTaskLog.setMessage("客户端重试失败: 异常信息为空");
