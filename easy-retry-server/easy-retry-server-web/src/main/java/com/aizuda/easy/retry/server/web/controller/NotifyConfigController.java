@@ -1,8 +1,8 @@
 package com.aizuda.easy.retry.server.web.controller;
 
-import com.aizuda.easy.retry.server.service.NotifyConfigService;
 import com.aizuda.easy.retry.server.web.annotation.LoginRequired;
 import com.aizuda.easy.retry.server.web.model.response.NotifyConfigResponseVO;
+import com.aizuda.easy.retry.server.web.service.NotifyConfigService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
