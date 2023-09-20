@@ -3,6 +3,7 @@ package com.aizuda.easy.retry.server.retry.task.support.dispatch.actor.log;
 import akka.actor.AbstractActor;
 import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.common.core.enums.RetryStatusEnum;
+import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.RetryTaskLogMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.RetryTaskLogMessageMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTaskLog;
@@ -23,12 +24,10 @@ import java.time.LocalDateTime;
  * @date : 2023-06-16 11:33
  * @since 2.0.0
  */
-@Component(LogActor.BEAN_NAME)
+@Component(ActorGenerator.LOG_ACTOR)
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Slf4j
 public class LogActor extends AbstractActor {
-
-    public static final String BEAN_NAME = "LogActor";
 
     @Autowired
     private RetryTaskLogMessageMapper retryTaskLogMessageMapper;

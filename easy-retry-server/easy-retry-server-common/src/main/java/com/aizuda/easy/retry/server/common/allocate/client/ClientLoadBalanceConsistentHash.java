@@ -1,9 +1,9 @@
-package com.aizuda.easy.retry.server.retry.task.support.allocate.client;
+package com.aizuda.easy.retry.server.common.allocate.client;
 
 import com.aizuda.easy.retry.server.common.enums.AllocationAlgorithmEnum;
 import com.aizuda.easy.retry.server.retry.task.support.ClientLoadBalance;
-import com.aizuda.easy.retry.server.retry.task.support.allocate.common.ConsistentHashRouter;
-import com.aizuda.easy.retry.server.retry.task.support.allocate.common.Node;
+import com.aizuda.easy.retry.server.common.allocate.common.ConsistentHashRouter;
+import com.aizuda.easy.retry.server.common.allocate.common.Node;
 
 import java.util.ArrayList;
 import java.util.Collection;

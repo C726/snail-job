@@ -39,13 +39,10 @@ import java.util.concurrent.Callable;
  * @date 2021-10-30
  * @since 2.0
  */
-@Component("ExecUnitActor")
+@Component(ActorGenerator.EXEC_UNIT_ACTOR)
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Slf4j
 public class ExecUnitActor extends AbstractActor  {
-
-    public static final String BEAN_NAME = "ExecUnitActor";
-    public static final String URL = "http://{0}:{1}/{2}/retry/dispatch/v1";
 
     @Autowired
     @Qualifier("bitSetIdempotentStrategyHandler")

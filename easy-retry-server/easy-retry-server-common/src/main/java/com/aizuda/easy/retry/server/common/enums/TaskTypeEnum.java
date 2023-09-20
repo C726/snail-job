@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.server.common.enums;
 
 import akka.actor.ActorRef;
-import com.aizuda.easy.retry.server.akka.ActorGenerator;
+import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

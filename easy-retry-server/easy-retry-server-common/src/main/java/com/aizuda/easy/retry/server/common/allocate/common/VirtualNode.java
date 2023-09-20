@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.retry.task.support.allocate.common;
+package com.aizuda.easy.retry.server.common.allocate.common;
 
 public class VirtualNode<T extends Node> implements Node {
     final T physicalNode;

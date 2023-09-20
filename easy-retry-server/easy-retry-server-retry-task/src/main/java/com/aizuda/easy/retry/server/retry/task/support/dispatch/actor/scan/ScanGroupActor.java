@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentMap;
  * @date 2021-10-30
  * @since 2.0
  */
-@Component(ScanGroupActor.BEAN_NAME)
+@Component(ActorGenerator.SCAN_RETRY_GROUP_ACTOR)
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Slf4j
 public class ScanGroupActor extends AbstractScanGroup {

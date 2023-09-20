@@ -31,7 +31,7 @@ import java.time.LocalDateTime;
  * @date 2021-10-30
  * @since 2.0
  */
-@Component("FinishActor")
+@Component(ActorGenerator.FINISH_ACTOR)
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Slf4j
 public class FinishActor extends AbstractActor  {

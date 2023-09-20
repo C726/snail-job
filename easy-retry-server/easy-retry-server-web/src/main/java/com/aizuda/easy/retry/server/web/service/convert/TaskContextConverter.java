@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.server.web.service.convert;
 
 import com.aizuda.easy.retry.server.model.dto.RetryTaskDTO;
-import com.aizuda.easy.retry.server.support.generator.task.TaskContext;
+import com.aizuda.easy.retry.server.retry.task.generator.task.TaskContext;
 import com.aizuda.easy.retry.server.web.model.request.RetryTaskSaveRequestVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;

@@ -3,7 +3,7 @@ package com.aizuda.easy.retry.server.retry.task.support.lock;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.server.common.config.SystemProperties;
 import com.aizuda.easy.retry.server.common.dto.LockConfig;
-import com.aizuda.easy.retry.server.retry.task.support.register.ServerRegister;
+import com.aizuda.easy.retry.server.common.register.ServerRegister;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.DistributedLockMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.DistributedLock;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;

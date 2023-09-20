@@ -2,8 +2,8 @@ package com.aizuda.easy.retry.server.retry.task.support.dispatch.actor.scan;
 
 import akka.actor.ActorRef;
 import com.aizuda.easy.retry.common.core.model.Result;
-import com.aizuda.easy.retry.server.akka.ActorGenerator;
-import com.aizuda.easy.retry.server.enums.TaskTypeEnum;
+import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
+import com.aizuda.easy.retry.server.common.enums.TaskTypeEnum;
 import com.aizuda.easy.retry.server.retry.task.support.RetryContext;
 import com.aizuda.easy.retry.server.retry.task.support.WaitStrategy;
 import com.aizuda.easy.retry.server.retry.task.support.context.CallbackRetryContext;
@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentMap;
  * @date 2021-10-30
  * @since 1.5.0
  */
-@Component(ScanCallbackGroupActor.BEAN_NAME)
+@Component(ActorGenerator.SCAN_CALLBACK_GROUP_ACTOR)
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Slf4j
 public class ScanCallbackGroupActor extends AbstractScanGroup {

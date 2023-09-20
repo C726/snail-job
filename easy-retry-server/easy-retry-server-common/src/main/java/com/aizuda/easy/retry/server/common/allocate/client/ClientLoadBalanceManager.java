@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.retry.task.support.allocate.client;
+package com.aizuda.easy.retry.server.common.allocate.client;
 
 import com.aizuda.easy.retry.server.retry.task.support.ClientLoadBalance;
 import lombok.Getter;

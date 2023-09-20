@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.retry.task.support.register;
+package com.aizuda.easy.retry.server.common.register;
 
 import lombok.Data;
 

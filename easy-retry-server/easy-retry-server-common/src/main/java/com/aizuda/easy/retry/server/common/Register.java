@@ -1,7 +1,7 @@
-package com.aizuda.easy.retry.server.retry.task.support;
+package com.aizuda.easy.retry.server.common;
 
 import com.aizuda.easy.retry.common.core.enums.NodeTypeEnum;
-import com.aizuda.easy.retry.server.retry.task.support.register.RegisterContext;
+import com.aizuda.easy.retry.server.common.register.RegisterContext;
 
 /**
  * @author www.byteblogs.com

@@ -1,10 +1,10 @@
-package com.aizuda.easy.retry.server.retry.task.support.handler;
+package com.aizuda.easy.retry.server.common.handler;
 
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.retry.task.support.ClientLoadBalance;
 import com.aizuda.easy.retry.server.retry.task.support.allocate.client.ClientLoadBalanceManager;
-import com.aizuda.easy.retry.server.retry.task.support.cache.CacheRegisterTable;
+import com.aizuda.easy.retry.server.common.cache.CacheRegisterTable;
 import com.aizuda.easy.retry.template.datasource.access.AccessTemplate;
 import com.aizuda.easy.retry.template.datasource.persistence.po.GroupConfig;
 import lombok.extern.slf4j.Slf4j;

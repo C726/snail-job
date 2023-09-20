@@ -10,7 +10,7 @@ import com.aizuda.easy.retry.server.retry.task.support.IdempotentStrategy;
 import com.aizuda.easy.retry.server.retry.task.support.RetryContext;
 import com.aizuda.easy.retry.server.retry.task.support.dispatch.DispatchService;
 import com.aizuda.easy.retry.server.retry.task.support.dispatch.ScanTaskDTO;
-import com.aizuda.easy.retry.server.retry.task.support.handler.ClientNodeAllocateHandler;
+import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
 import com.aizuda.easy.retry.server.retry.task.support.retry.RetryExecutor;
 import com.aizuda.easy.retry.template.datasource.access.AccessTemplate;
 import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTask;

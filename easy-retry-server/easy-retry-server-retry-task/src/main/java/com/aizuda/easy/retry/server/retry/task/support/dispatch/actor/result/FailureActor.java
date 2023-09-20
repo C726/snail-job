@@ -32,12 +32,10 @@ import java.time.LocalDateTime;
  * @date 2021-10-30
  * @since 2.0
  */
-@Component("FailureActor")
+@Component(ActorGenerator.FAILURE_ACTOR)
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Slf4j
 public class FailureActor extends AbstractActor {
-
-    public static final String BEAN_NAME = "FailureActor";
 
     @Autowired
     private AccessTemplate accessTemplate;

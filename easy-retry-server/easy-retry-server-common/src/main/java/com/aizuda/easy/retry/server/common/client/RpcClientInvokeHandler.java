@@ -7,17 +7,16 @@ import com.aizuda.easy.retry.common.core.context.SpringContext;
 import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.common.core.util.HostUtils;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
+import com.aizuda.easy.retry.server.common.cache.CacheRegisterTable;
 import com.aizuda.easy.retry.server.common.client.annotation.Body;
 import com.aizuda.easy.retry.server.common.client.annotation.Header;
 import com.aizuda.easy.retry.server.common.client.annotation.Mapping;
 import com.aizuda.easy.retry.server.common.client.annotation.Param;
-import com.aizuda.easy.retry.server.dto.RegisterNodeInfo;
-import com.aizuda.easy.retry.server.exception.EasyRetryServerException;
-import com.aizuda.easy.retry.server.support.cache.CacheRegisterTable;
-import com.aizuda.easy.retry.server.support.handler.ClientNodeAllocateHandler;
+import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -147,7 +146,6 @@ public class RpcClientInvokeHandler implements InvocationHandler {
        return null;
     }
 
-    @NotNull
     private StringBuilder getUrl(Mapping mapping, Map<String, Object> paramMap) {
         StringBuilder url = new StringBuilder(MessageFormat.format(URL, hostIp, hostPort.toString(), contextPath));
         url.append(mapping.path());
@@ -159,7 +157,6 @@ public class RpcClientInvokeHandler implements InvocationHandler {
         return url;
     }
 
-    @NotNull
     private ParseParasResult doParseParams(Method method, Object[] args) {
 
         Object body = null;

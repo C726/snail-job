@@ -13,6 +13,17 @@ import com.aizuda.easy.retry.common.core.context.SpringContext;
  */
 public class ActorGenerator {
 
+    public static final String SCAN_CALLBACK_GROUP_ACTOR = "ScanCallbackGroupActor";
+    public static final String SCAN_RETRY_GROUP_ACTOR = "ScanGroupActor";
+    public static final String FINISH_ACTOR = "FinishActor";
+    public static final String FAILURE_ACTOR = "FailureActor";
+    public static final String NO_RETRY_ACTOR = "NoRetryActor";
+    public static final String EXEC_CALLBACK_UNIT_ACTOR = "ExecCallbackUnitActor";
+    public static final String EXEC_UNIT_ACTOR = "ExecUnitActor";
+    public static final String LOG_ACTOR = "LogActor";
+    public static final String REQUEST_HANDLER_ACTOR = "RequestHandlerActor";
+
+
     private ActorGenerator() {}
 
     /**
@@ -21,7 +32,7 @@ public class ActorGenerator {
      * @return actor 引用
      */
     public static ActorRef finishActor() {
-       return getDispatchResultActorSystem().actorOf(getSpringExtension().props(FinishActor.BEAN_NAME));
+       return getDispatchResultActorSystem().actorOf(getSpringExtension().props(FINISH_ACTOR));
     }
 
     /**
@@ -30,7 +41,7 @@ public class ActorGenerator {
      * @return actor 引用
      */
     public static ActorRef failureActor() {
-        return getDispatchResultActorSystem().actorOf(getSpringExtension().props(FailureActor.BEAN_NAME));
+        return getDispatchResultActorSystem().actorOf(getSpringExtension().props(FAILURE_ACTOR));
     }
 
     /**
@@ -39,7 +50,7 @@ public class ActorGenerator {
      * @return actor 引用
      */
     public static ActorRef noRetryActor() {
-        return getDispatchResultActorSystem().actorOf(getSpringExtension().props(NoRetryActor.BEAN_NAME));
+        return getDispatchResultActorSystem().actorOf(getSpringExtension().props(NO_RETRY_ACTOR));
     }
 
     /**
@@ -48,7 +59,7 @@ public class ActorGenerator {
      * @return actor 引用
      */
     public static ActorRef execCallbackUnitActor() {
-        return getDispatchResultActorSystem().actorOf(getSpringExtension().props(ExecCallbackUnitActor.BEAN_NAME));
+        return getDispatchResultActorSystem().actorOf(getSpringExtension().props(EXEC_CALLBACK_UNIT_ACTOR));
     }
 
     /**
@@ -57,7 +68,7 @@ public class ActorGenerator {
      * @return actor 引用
      */
     public static ActorRef execUnitActor() {
-        return getDispatchExecUnitActorSystem().actorOf(getSpringExtension().props(ExecUnitActor.BEAN_NAME));
+        return getDispatchExecUnitActorSystem().actorOf(getSpringExtension().props(EXEC_UNIT_ACTOR));
     }
 
     /**
@@ -66,7 +77,7 @@ public class ActorGenerator {
      * @return actor 引用
      */
     public static ActorRef scanGroupActor() {
-        return getDispatchRetryActorSystem().actorOf(getSpringExtension().props(ScanGroupActor.BEAN_NAME));
+        return getDispatchRetryActorSystem().actorOf(getSpringExtension().props(SCAN_RETRY_GROUP_ACTOR));
     }
 
     /**
@@ -75,7 +86,7 @@ public class ActorGenerator {
      * @return actor 引用
      */
     public static ActorRef scanCallbackGroupActor() {
-        return getDispatchRetryActorSystem().actorOf(getSpringExtension().props(ScanCallbackGroupActor.BEAN_NAME));
+        return getDispatchRetryActorSystem().actorOf(getSpringExtension().props(SCAN_CALLBACK_GROUP_ACTOR));
     }
 
     /**
@@ -84,7 +95,7 @@ public class ActorGenerator {
      * @return actor 引用
      */
     public static ActorRef logActor() {
-        return getLogActorSystemSystem().actorOf(getSpringExtension().props(LogActor.BEAN_NAME));
+        return getLogActorSystemSystem().actorOf(getSpringExtension().props(LOG_ACTOR));
     }
 
     /**
@@ -93,7 +104,7 @@ public class ActorGenerator {
      * @return actor 引用
      */
     public static ActorRef requestHandlerActor() {
-        return getNettyActorSystem().actorOf(getSpringExtension().props(RequestHandlerActor.BEAN_NAME));
+        return getNettyActorSystem().actorOf(getSpringExtension().props(REQUEST_HANDLER_ACTOR));
     }
 
     public static SpringExtension getSpringExtension() {

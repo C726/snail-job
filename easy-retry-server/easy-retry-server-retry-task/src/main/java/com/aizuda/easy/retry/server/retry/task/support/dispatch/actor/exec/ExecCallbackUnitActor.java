@@ -41,12 +41,10 @@ import java.util.concurrent.Callable;
  * @date 2021-10-30
  * @since 1.5.0
  */
-@Component(ExecCallbackUnitActor.BEAN_NAME)
+@Component(ActorGenerator.EXEC_CALLBACK_UNIT_ACTOR)
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Slf4j
 public class ExecCallbackUnitActor extends AbstractActor  {
-
-    public static final String BEAN_NAME = "ExecCallbackUnitActor";
 
     @Autowired
     @Qualifier("bitSetIdempotentStrategyHandler")

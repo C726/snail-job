@@ -14,12 +14,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.aizuda.easy.retry.server.retry.task.support.allocate.server;
+package com.aizuda.easy.retry.server.common.allocate.server;
 
 import com.aizuda.easy.retry.server.retry.task.support.ServerLoadBalance;
-import com.aizuda.easy.retry.server.retry.task.support.allocate.common.ConsistentHashRouter;
-import com.aizuda.easy.retry.server.retry.task.support.allocate.common.HashFunction;
-import com.aizuda.easy.retry.server.retry.task.support.allocate.common.Node;
+import com.aizuda.easy.retry.server.common.allocate.common.ConsistentHashRouter;
+import com.aizuda.easy.retry.server.common.allocate.common.HashFunction;
+import com.aizuda.easy.retry.server.common.allocate.common.Node;
 import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;

@@ -3,30 +3,39 @@ package com.aizuda.easy.retry.server.web.service.impl;
 import akka.actor.ActorRef;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Pair;
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.client.model.DispatchRetryResultDTO;
 import com.aizuda.easy.retry.client.model.GenerateRetryIdempotentIdDTO;
 import com.aizuda.easy.retry.common.core.enums.RetryStatusEnum;
 import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
-import com.aizuda.easy.retry.server.akka.ActorGenerator;
-import com.aizuda.easy.retry.server.dto.RegisterNodeInfo;
-import com.aizuda.easy.retry.server.enums.TaskGeneratorScene;
-import com.aizuda.easy.retry.server.enums.TaskTypeEnum;
-import com.aizuda.easy.retry.server.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
+import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
+import com.aizuda.easy.retry.server.common.enums.TaskGeneratorScene;
+import com.aizuda.easy.retry.server.common.enums.TaskTypeEnum;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.model.dto.RetryTaskDTO;
-import com.aizuda.easy.retry.server.support.IdempotentStrategy;
-import com.aizuda.easy.retry.server.support.WaitStrategy;
-import com.aizuda.easy.retry.server.support.context.CallbackRetryContext;
-import com.aizuda.easy.retry.server.support.context.MaxAttemptsPersistenceRetryContext;
-import com.aizuda.easy.retry.server.support.generator.TaskGenerator;
-import com.aizuda.easy.retry.server.support.generator.task.TaskContext;
-import com.aizuda.easy.retry.server.support.handler.ClientNodeAllocateHandler;
-import com.aizuda.easy.retry.server.support.retry.RetryBuilder;
-import com.aizuda.easy.retry.server.support.retry.RetryExecutor;
-import com.aizuda.easy.retry.server.support.strategy.FilterStrategies;
-import com.aizuda.easy.retry.server.support.strategy.StopStrategies;
-import com.aizuda.easy.retry.server.support.strategy.WaitStrategies;
+import com.aizuda.easy.retry.server.retry.task.generator.task.TaskContext;
+import com.aizuda.easy.retry.server.retry.task.generator.task.TaskGenerator;
+import com.aizuda.easy.retry.server.retry.task.support.IdempotentStrategy;
+import com.aizuda.easy.retry.server.retry.task.support.WaitStrategy;
+import com.aizuda.easy.retry.server.retry.task.support.context.CallbackRetryContext;
+import com.aizuda.easy.retry.server.retry.task.support.context.MaxAttemptsPersistenceRetryContext;
+import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
+import com.aizuda.easy.retry.server.retry.task.support.retry.RetryBuilder;
+import com.aizuda.easy.retry.server.retry.task.support.retry.RetryExecutor;
+import com.aizuda.easy.retry.server.retry.task.support.strategy.FilterStrategies;
+import com.aizuda.easy.retry.server.retry.task.support.strategy.StopStrategies;
+import com.aizuda.easy.retry.server.retry.task.support.strategy.WaitStrategies;
 import com.aizuda.easy.retry.server.web.model.base.PageResult;
+import com.aizuda.easy.retry.server.web.model.request.BatchDeleteRetryTaskVO;
+import com.aizuda.easy.retry.server.web.model.request.GenerateRetryIdempotentIdVO;
+import com.aizuda.easy.retry.server.web.model.request.ManualTriggerTaskRequestVO;
+import com.aizuda.easy.retry.server.web.model.request.ParseLogsVO;
+import com.aizuda.easy.retry.server.web.model.request.RetryTaskQueryVO;
+import com.aizuda.easy.retry.server.web.model.request.RetryTaskSaveRequestVO;
+import com.aizuda.easy.retry.server.web.model.request.RetryTaskUpdateExecutorNameRequestVO;
+import com.aizuda.easy.retry.server.web.model.request.RetryTaskUpdateStatusRequestVO;
 import com.aizuda.easy.retry.server.web.model.response.RetryTaskResponseVO;
 import com.aizuda.easy.retry.server.web.service.RetryTaskService;
 import com.aizuda.easy.retry.server.web.service.convert.RetryTaskResponseVOConverter;
@@ -43,7 +52,6 @@ import com.aizuda.easy.retry.template.datasource.utils.RequestDataHelper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpEntity;
@@ -97,22 +105,22 @@ public class RetryTaskServiceImpl implements RetryTaskService {
 
         LambdaQueryWrapper<RetryTask> retryTaskLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
-        if (StringUtils.isNotBlank(queryVO.getGroupName())) {
+        if (StrUtil.isNotBlank(queryVO.getGroupName())) {
             retryTaskLambdaQueryWrapper.eq(RetryTask::getGroupName, queryVO.getGroupName());
         } else {
             return new PageResult<>(pageDTO, new ArrayList<>());
         }
 
-        if (StringUtils.isNotBlank(queryVO.getSceneName())) {
+        if (StrUtil.isNotBlank(queryVO.getSceneName())) {
             retryTaskLambdaQueryWrapper.eq(RetryTask::getSceneName, queryVO.getSceneName());
         }
-        if (StringUtils.isNotBlank(queryVO.getBizNo())) {
+        if (StrUtil.isNotBlank(queryVO.getBizNo())) {
             retryTaskLambdaQueryWrapper.eq(RetryTask::getBizNo, queryVO.getBizNo());
         }
-        if (StringUtils.isNotBlank(queryVO.getIdempotentId())) {
+        if (StrUtil.isNotBlank(queryVO.getIdempotentId())) {
             retryTaskLambdaQueryWrapper.eq(RetryTask::getIdempotentId, queryVO.getIdempotentId());
         }
-        if (StringUtils.isNotBlank(queryVO.getUniqueId())) {
+        if (StrUtil.isNotBlank(queryVO.getUniqueId())) {
             retryTaskLambdaQueryWrapper.eq(RetryTask::getUniqueId, queryVO.getUniqueId());
         }
         if (Objects.nonNull(queryVO.getRetryStatus())) {
@@ -271,7 +279,7 @@ public class RetryTaskServiceImpl implements RetryTaskService {
         // 查找匹配的内容并输出
         while (matcher.find()) {
             String extractedData = matcher.group(1);
-            if (StringUtils.isBlank(extractedData)) {
+            if (StrUtil.isBlank(extractedData)) {
                 continue;
             }
 
