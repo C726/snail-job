@@ -16,7 +16,7 @@
  */
 package com.aizuda.easy.retry.server.common.allocate.server;
 
-import com.aizuda.easy.retry.server.retry.task.support.ServerLoadBalance;
+import com.aizuda.easy.retry.server.common.ServerLoadBalance;
 import com.aizuda.easy.retry.server.common.allocate.common.ConsistentHashRouter;
 import com.aizuda.easy.retry.server.common.allocate.common.HashFunction;
 import com.aizuda.easy.retry.server.common.allocate.common.Node;

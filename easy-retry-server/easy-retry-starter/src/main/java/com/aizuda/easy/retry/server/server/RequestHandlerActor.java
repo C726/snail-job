@@ -8,12 +8,13 @@ import com.aizuda.easy.retry.common.core.enums.HeadersEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
+import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import com.aizuda.easy.retry.server.common.dto.NettyHttpRequest;
 import com.aizuda.easy.retry.server.common.Register;
 import com.aizuda.easy.retry.server.retry.task.support.handler.ConfigVersionSyncHandler;
 import com.aizuda.easy.retry.server.common.register.ClientRegister;
 import com.aizuda.easy.retry.server.common.register.RegisterContext;
-import com.aizuda.easy.retry.server.server.handler.HttpRequestHandler;
+import com.aizuda.easy.retry.server.common.handler.HttpRequestHandler;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.http.DefaultFullHttpResponse;
@@ -39,12 +40,10 @@ import java.util.Collection;
  * @date : 2023-07-24 09:20
  * @since 2.1.0
  */
-@Component(RequestHandlerActor.BEAN_NAME)
+@Component(ActorGenerator.REQUEST_HANDLER_ACTOR)
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Slf4j
 public class RequestHandlerActor extends AbstractActor {
-
-    public static final String BEAN_NAME = "requestHandlerActor";
 
     @Override
     public Receive createReceive() {

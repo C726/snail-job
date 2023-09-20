@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.server.web.model.request;
 
 import com.aizuda.easy.retry.common.core.constant.SystemConstants;
-import com.aizuda.easy.retry.server.enums.IdGeneratorMode;
+import com.aizuda.easy.retry.server.common.enums.IdGeneratorMode;
 import lombok.Data;
 
 import javax.validation.constraints.*;

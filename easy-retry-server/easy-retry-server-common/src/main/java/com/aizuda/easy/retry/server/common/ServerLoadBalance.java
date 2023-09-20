@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.aizuda.easy.retry.server.retry.task.support;
+package com.aizuda.easy.retry.server.common;
 
 import java.util.List;
 

@@ -6,17 +6,16 @@ import com.aizuda.easy.retry.common.core.enums.RetryStatusEnum;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
-import com.aizuda.easy.retry.server.enums.DelayLevelEnum;
-import com.aizuda.easy.retry.server.enums.TaskTypeEnum;
-import com.aizuda.easy.retry.server.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.common.enums.DelayLevelEnum;
+import com.aizuda.easy.retry.server.common.enums.TaskTypeEnum;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.common.generator.id.IdGenerator;
 import com.aizuda.easy.retry.server.model.dto.RetryTaskDTO;
-import com.aizuda.easy.retry.server.support.generator.IdGenerator;
-import com.aizuda.easy.retry.server.support.strategy.WaitStrategies;
-import com.aizuda.easy.retry.server.support.strategy.WaitStrategies.WaitStrategyEnum;
-import com.aizuda.easy.retry.server.web.service.RetryService;
-import com.aizuda.easy.retry.server.web.service.convert.RetryDeadLetterConverter;
-import com.aizuda.easy.retry.server.web.service.convert.RetryTaskConverter;
-import com.aizuda.easy.retry.server.web.service.convert.RetryTaskLogConverter;
+import com.aizuda.easy.retry.server.retry.task.service.RetryDeadLetterConverter;
+import com.aizuda.easy.retry.server.retry.task.service.RetryService;
+import com.aizuda.easy.retry.server.retry.task.support.RetryTaskConverter;
+import com.aizuda.easy.retry.server.retry.task.support.RetryTaskLogConverter;
+import com.aizuda.easy.retry.server.retry.task.support.strategy.WaitStrategies;
 import com.aizuda.easy.retry.template.datasource.access.AccessTemplate;
 import com.aizuda.easy.retry.template.datasource.access.ConfigAccess;
 import com.aizuda.easy.retry.template.datasource.access.TaskAccess;
@@ -26,7 +25,6 @@ import com.aizuda.easy.retry.template.datasource.utils.RequestDataHelper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -100,8 +98,8 @@ public class RetryServiceImpl implements RetryService {
         retryTask.setCreateDt(now);
         retryTask.setUpdateDt(now);
 
-        if (StringUtils.isBlank(retryTask.getExtAttrs())) {
-            retryTask.setExtAttrs(StringUtils.EMPTY);
+        if (StrUtil.isBlank(retryTask.getExtAttrs())) {
+            retryTask.setExtAttrs(StrUtil.EMPTY);
         }
 
         retryTask.setNextTriggerAt(
@@ -132,7 +130,7 @@ public class RetryServiceImpl implements RetryService {
         sceneConfig.setGroupName(retryTaskDTO.getGroupName());
         sceneConfig.setSceneName(retryTaskDTO.getSceneName());
         sceneConfig.setSceneStatus(StatusEnum.YES.getStatus());
-        sceneConfig.setBackOff(WaitStrategyEnum.DELAY_LEVEL.getBackOff());
+        sceneConfig.setBackOff(WaitStrategies.WaitStrategyEnum.DELAY_LEVEL.getBackOff());
         sceneConfig.setMaxRetryCount(DelayLevelEnum._21.getLevel());
         sceneConfig.setDescription("自动初始化场景");
 

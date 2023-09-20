@@ -1,9 +1,12 @@
 package com.aizuda.easy.retry.server.web.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
-import com.aizuda.easy.retry.server.dto.ServerNodeExtAttrs;
+import com.aizuda.easy.retry.server.common.cache.CacheConsumerGroup;
+import com.aizuda.easy.retry.server.common.dto.ServerNodeExtAttrs;
+import com.aizuda.easy.retry.server.common.register.ServerRegister;
 import com.aizuda.easy.retry.server.web.service.convert.DispatchQuantityResponseVOConverter;
 import com.aizuda.easy.retry.server.web.service.convert.SceneQuantityRankResponseVOConverter;
 import com.aizuda.easy.retry.template.datasource.persistence.dataobject.DispatchQuantityResponseDO;
@@ -14,8 +17,6 @@ import com.aizuda.easy.retry.template.datasource.persistence.mapper.ServerNodeMa
 import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTaskLog;
 import com.aizuda.easy.retry.template.datasource.persistence.po.ServerNode;
 import com.aizuda.easy.retry.server.web.service.convert.ServerNodeResponseVOConverter;
-import com.aizuda.easy.retry.server.support.cache.CacheConsumerGroup;
-import com.aizuda.easy.retry.server.support.register.ServerRegister;
 import com.aizuda.easy.retry.server.web.model.base.PageResult;
 import com.aizuda.easy.retry.server.web.model.request.ServerNodeQueryVO;
 import com.aizuda.easy.retry.server.web.model.response.ServerNodeResponseVO;
@@ -28,10 +29,10 @@ import com.aizuda.easy.retry.server.web.model.response.ActivePodQuantityResponse
 import com.aizuda.easy.retry.server.web.model.response.DispatchQuantityResponseVO;
 import com.aizuda.easy.retry.server.web.model.response.SceneQuantityRankResponseVO;
 import com.aizuda.easy.retry.server.web.model.response.TaskQuantityResponseVO;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
 import com.google.common.collect.Sets;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -119,12 +120,12 @@ public class DashBoardServiceImpl implements DashBoardService {
     @Override
     public List<SceneQuantityRankResponseVO> rankSceneQuantity(String groupName, String type, String startTime, String endTime) {
         LocalDateTime startDateTime = LocalDateTime.now();
-        if (StringUtils.isNotBlank(startTime)) {
+        if (StrUtil.isNotBlank(startTime)) {
             startDateTime = LocalDateTime.of(LocalDate.parse(startTime, DateTimeFormatter.ofPattern("yyyy-MM-dd")), LocalTime.MIN);
         }
 
         LocalDateTime endDateTime = LocalDateTime.now();
-        if (StringUtils.isNotBlank(endTime)) {
+        if (StrUtil.isNotBlank(endTime)) {
             endDateTime = LocalDateTime.of(LocalDate.parse(endTime, DateTimeFormatter.ofPattern("yyyy-MM-dd")), LocalTime.MAX);
         }
 
@@ -142,12 +143,12 @@ public class DashBoardServiceImpl implements DashBoardService {
         DateTypeEnum dateTypeEnum = DateTypeEnum.valueOf(type.toUpperCase());
 
         LocalDateTime startDateTime = LocalDateTime.now();
-        if (StringUtils.isNotBlank(startTime)) {
+        if (StrUtil.isNotBlank(startTime)) {
             startDateTime = LocalDateTime.of(LocalDate.parse(startTime, DateTimeFormatter.ofPattern("yyyy-MM-dd")), LocalTime.MIN);
         }
 
         LocalDateTime endDateTime = LocalDateTime.now();
-        if (StringUtils.isNotBlank(endTime)) {
+        if (StrUtil.isNotBlank(endTime)) {
             endDateTime = LocalDateTime.of(LocalDate.parse(endTime, DateTimeFormatter.ofPattern("yyyy-MM-dd")), LocalTime.MAX);
         }
 
@@ -183,7 +184,7 @@ public class DashBoardServiceImpl implements DashBoardService {
         PageDTO<ServerNode> pageDTO = new PageDTO<>(queryVO.getPage(), queryVO.getSize());
 
         LambdaQueryWrapper<ServerNode> serverNodeLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        if (StringUtils.isNotBlank(queryVO.getGroupName())) {
+        if (StrUtil.isNotBlank(queryVO.getGroupName())) {
             serverNodeLambdaQueryWrapper.eq(ServerNode::getGroupName, queryVO.getGroupName());
         }
 

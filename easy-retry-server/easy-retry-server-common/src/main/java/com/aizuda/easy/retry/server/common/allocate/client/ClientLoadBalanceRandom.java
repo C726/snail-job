@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.server.common.allocate.client;
 
+import com.aizuda.easy.retry.server.common.ClientLoadBalance;
 import com.aizuda.easy.retry.server.common.enums.AllocationAlgorithmEnum;
-import com.aizuda.easy.retry.server.retry.task.support.ClientLoadBalance;
 import org.springframework.stereotype.Component;
 
 import java.util.Random;

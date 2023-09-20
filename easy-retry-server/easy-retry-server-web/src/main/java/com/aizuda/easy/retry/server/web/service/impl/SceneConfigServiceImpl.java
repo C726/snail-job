@@ -1,5 +1,6 @@
 package com.aizuda.easy.retry.server.web.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.SceneConfigMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.SceneConfig;
 import com.aizuda.easy.retry.server.web.service.convert.SceneConfigResponseVOConverter;
@@ -9,7 +10,6 @@ import com.aizuda.easy.retry.server.web.service.SceneConfigService;
 import com.aizuda.easy.retry.server.web.model.base.PageResult;
 import com.aizuda.easy.retry.server.web.model.request.SceneConfigQueryVO;
 import com.aizuda.easy.retry.server.web.model.response.SceneConfigResponseVO;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +30,7 @@ public class SceneConfigServiceImpl implements SceneConfigService {
         PageDTO<SceneConfig> pageDTO = new PageDTO<>(queryVO.getPage(), queryVO.getSize());
 
         LambdaQueryWrapper<SceneConfig> sceneConfigLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        if (StringUtils.isNotBlank(queryVO.getSceneName())) {
+        if (StrUtil.isNotBlank(queryVO.getSceneName())) {
             sceneConfigLambdaQueryWrapper.eq(SceneConfig::getSceneName, queryVO.getSceneName());
         }
 

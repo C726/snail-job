@@ -1,5 +1,6 @@
 package com.aizuda.easy.retry.server.web.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.RetryTaskLogMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.RetryTaskLogMessageMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTaskLog;
@@ -13,7 +14,6 @@ import com.aizuda.easy.retry.server.web.service.RetryTaskLogService;
 import com.aizuda.easy.retry.server.web.service.convert.RetryTaskLogResponseVOConverter;
 import com.aizuda.easy.retry.server.web.model.request.RetryTaskLogQueryVO;
 import com.aizuda.easy.retry.server.web.model.response.RetryTaskLogResponseVO;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -37,19 +37,19 @@ public class RetryTaskLogServiceImpl implements RetryTaskLogService {
         PageDTO<RetryTaskLog> pageDTO = new PageDTO<>(queryVO.getPage(), queryVO.getSize());
         LambdaQueryWrapper<RetryTaskLog> retryTaskLogLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
-        if (StringUtils.isNotBlank(queryVO.getGroupName())) {
+        if (StrUtil.isNotBlank(queryVO.getGroupName())) {
             retryTaskLogLambdaQueryWrapper.eq(RetryTaskLog::getGroupName, queryVO.getGroupName());
         }
-        if (StringUtils.isNotBlank(queryVO.getSceneName())) {
+        if (StrUtil.isNotBlank(queryVO.getSceneName())) {
             retryTaskLogLambdaQueryWrapper.eq(RetryTaskLog::getSceneName, queryVO.getSceneName());
         }
-        if (StringUtils.isNotBlank(queryVO.getBizNo())) {
+        if (StrUtil.isNotBlank(queryVO.getBizNo())) {
             retryTaskLogLambdaQueryWrapper.eq(RetryTaskLog::getBizNo, queryVO.getBizNo());
         }
-        if (StringUtils.isNotBlank(queryVO.getUniqueId())) {
+        if (StrUtil.isNotBlank(queryVO.getUniqueId())) {
             retryTaskLogLambdaQueryWrapper.eq(RetryTaskLog::getUniqueId, queryVO.getUniqueId());
         }
-        if (StringUtils.isNotBlank(queryVO.getIdempotentId())) {
+        if (StrUtil.isNotBlank(queryVO.getIdempotentId())) {
             retryTaskLogLambdaQueryWrapper.eq(RetryTaskLog::getIdempotentId, queryVO.getIdempotentId());
         }
 
@@ -70,10 +70,10 @@ public class RetryTaskLogServiceImpl implements RetryTaskLogService {
         PageDTO<RetryTaskLogMessage> pageDTO = new PageDTO<>(queryVO.getPage(), queryVO.getSize());
         LambdaQueryWrapper<RetryTaskLogMessage> retryTaskLogLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
-        if (StringUtils.isNotBlank(queryVO.getGroupName())) {
+        if (StrUtil.isNotBlank(queryVO.getGroupName())) {
             retryTaskLogLambdaQueryWrapper.eq(RetryTaskLogMessage::getGroupName, queryVO.getGroupName());
         }
-        if (StringUtils.isNotBlank(queryVO.getUniqueId())) {
+        if (StrUtil.isNotBlank(queryVO.getUniqueId())) {
             retryTaskLogLambdaQueryWrapper.eq(RetryTaskLogMessage::getUniqueId, queryVO.getUniqueId());
         }
 

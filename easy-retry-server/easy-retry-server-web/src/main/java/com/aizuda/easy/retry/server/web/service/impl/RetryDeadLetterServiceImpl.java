@@ -1,13 +1,15 @@
 package com.aizuda.easy.retry.server.web.service.impl;
 
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.common.core.enums.RetryStatusEnum;
-import com.aizuda.easy.retry.server.enums.TaskTypeEnum;
-import com.aizuda.easy.retry.server.exception.EasyRetryServerException;
+
+import com.aizuda.easy.retry.server.common.enums.TaskTypeEnum;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.retry.task.support.strategy.WaitStrategies;
 import com.aizuda.easy.retry.server.web.service.RetryDeadLetterService;
 import com.aizuda.easy.retry.server.web.service.convert.RetryDeadLetterResponseVOConverter;
 import com.aizuda.easy.retry.server.retry.task.support.RetryTaskConverter;
-import com.aizuda.easy.retry.server.support.strategy.WaitStrategies;
 import com.aizuda.easy.retry.server.web.model.base.PageResult;
 import com.aizuda.easy.retry.server.web.model.request.BatchDeleteRetryDeadLetterVO;
 import com.aizuda.easy.retry.server.web.model.request.BatchRollBackRetryDeadLetterVO;
@@ -22,7 +24,6 @@ import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTaskLog;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,26 +52,26 @@ public class RetryDeadLetterServiceImpl implements RetryDeadLetterService {
 
         PageDTO<RetryDeadLetter> pageDTO = new PageDTO<>(queryVO.getPage(), queryVO.getSize());
 
-        if (StringUtils.isBlank(queryVO.getGroupName())) {
+        if (StrUtil.isBlank(queryVO.getGroupName())) {
             return new PageResult<>(pageDTO, new ArrayList<>());
         }
 
         LambdaQueryWrapper<RetryDeadLetter> retryDeadLetterLambdaQueryWrapper = new LambdaQueryWrapper<>();
         retryDeadLetterLambdaQueryWrapper.eq(RetryDeadLetter::getGroupName, queryVO.getGroupName());
 
-        if (StringUtils.isNotBlank(queryVO.getSceneName())) {
+        if (StrUtil.isNotBlank(queryVO.getSceneName())) {
             retryDeadLetterLambdaQueryWrapper.eq(RetryDeadLetter::getSceneName, queryVO.getSceneName());
         }
 
-        if (StringUtils.isNotBlank(queryVO.getBizNo())) {
+        if (StrUtil.isNotBlank(queryVO.getBizNo())) {
             retryDeadLetterLambdaQueryWrapper.eq(RetryDeadLetter::getBizNo, queryVO.getBizNo());
         }
 
-        if (StringUtils.isNotBlank(queryVO.getIdempotentId())) {
+        if (StrUtil.isNotBlank(queryVO.getIdempotentId())) {
             retryDeadLetterLambdaQueryWrapper.eq(RetryDeadLetter::getIdempotentId, queryVO.getIdempotentId());
         }
 
-        if (StringUtils.isNotBlank(queryVO.getUniqueId())) {
+        if (StrUtil.isNotBlank(queryVO.getUniqueId())) {
             retryDeadLetterLambdaQueryWrapper.eq(RetryDeadLetter::getUniqueId, queryVO.getUniqueId());
         }
 

@@ -1,10 +1,10 @@
 package com.aizuda.easy.retry.server.web.controller;
 
-import com.aizuda.easy.retry.server.service.SceneConfigService;
 import com.aizuda.easy.retry.server.web.model.base.PageResult;
 import com.aizuda.easy.retry.server.web.model.request.SceneConfigQueryVO;
 import com.aizuda.easy.retry.server.web.model.response.SceneConfigResponseVO;
 import com.aizuda.easy.retry.server.web.annotation.LoginRequired;
+import com.aizuda.easy.retry.server.web.service.SceneConfigService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

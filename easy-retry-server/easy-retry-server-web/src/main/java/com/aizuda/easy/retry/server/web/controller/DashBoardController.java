@@ -1,7 +1,6 @@
 package com.aizuda.easy.retry.server.web.controller;
 
-import com.aizuda.easy.retry.server.service.DashBoardService;
-import com.aizuda.easy.retry.server.support.cache.CacheConsumerGroup;
+import com.aizuda.easy.retry.server.common.cache.CacheConsumerGroup;
 import com.aizuda.easy.retry.server.web.model.base.PageResult;
 import com.aizuda.easy.retry.server.web.model.request.ServerNodeQueryVO;
 import com.aizuda.easy.retry.server.web.model.response.ActivePodQuantityResponseVO;
@@ -10,6 +9,7 @@ import com.aizuda.easy.retry.server.web.model.response.SceneQuantityRankResponse
 import com.aizuda.easy.retry.server.web.annotation.LoginRequired;
 import com.aizuda.easy.retry.server.web.model.response.ServerNodeResponseVO;
 import com.aizuda.easy.retry.server.web.model.response.TaskQuantityResponseVO;
+import com.aizuda.easy.retry.server.web.service.DashBoardService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
