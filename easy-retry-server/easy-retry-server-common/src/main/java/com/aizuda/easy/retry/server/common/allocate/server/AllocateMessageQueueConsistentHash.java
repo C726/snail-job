@@ -27,9 +27,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Consistent Hashing queue algorithm
+ * 通过一致性hash分配
  */
-public class AllocateMessageQueueConsistentHash implements ServerLoadBalance {
+public class AllocateMessageQueueConsistentHash implements ServerLoadBalance<String, String> {
 
     private final int virtualNodeCnt;
     private final HashFunction customHashFunction;

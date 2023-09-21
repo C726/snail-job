@@ -3,6 +3,7 @@ package com.aizuda.easy.retry.server.common.handler;
 import com.aizuda.easy.retry.common.core.enums.NodeTypeEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.server.common.Lifecycle;
+import com.aizuda.easy.retry.server.common.allocate.server.AllocateMessageQueueAveragely;
 import com.aizuda.easy.retry.server.common.allocate.server.AllocateMessageQueueConsistentHash;
 import com.aizuda.easy.retry.server.common.cache.CacheConsumerGroup;
 import com.aizuda.easy.retry.server.common.cache.CacheGroup;
@@ -15,6 +16,7 @@ import com.aizuda.easy.retry.template.datasource.persistence.mapper.ServerNodeMa
 import com.aizuda.easy.retry.template.datasource.persistence.po.GroupConfig;
 import com.aizuda.easy.retry.template.datasource.persistence.po.ServerNode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -30,6 +32,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 负责处理组或者节点变化时，重新分配组在不同的节点上消费
@@ -49,12 +52,14 @@ public class ServerNodeBalance implements Lifecycle, Runnable {
 
     @Autowired
     protected AccessTemplate accessTemplate;
-    private Thread THREAD = null;
+    private Thread thread = null;
 
     @Autowired
     protected ServerNodeMapper serverNodeMapper;
     @Autowired
     protected SystemProperties systemProperties;
+
+    private List<Integer> bucketList;
 
     /**
      * 控制rebalance状态
@@ -85,8 +90,8 @@ public class ServerNodeBalance implements Lifecycle, Runnable {
                 return;
             }
 
-            List<String> allocate = new AllocateMessageQueueConsistentHash()
-                    .allocate(ServerRegister.CURRENT_CID, new ArrayList<>(allGroup), new ArrayList<>(podIpSet));
+            List<Integer> allocate = new AllocateMessageQueueAveragely()
+                    .allocate(ServerRegister.CURRENT_CID, bucketList, new ArrayList<>(podIpSet));
 
             // 重新覆盖本地分配的组信息
             for (String groupName : allocate) {
@@ -104,9 +109,16 @@ public class ServerNodeBalance implements Lifecycle, Runnable {
 
     @Override
     public void start() {
+
+        int bucketTotal = systemProperties.getBucketTotal();
+        bucketList = new ArrayList<>(bucketTotal);
+        for (int i = 1; i <= bucketTotal; i++) {
+            bucketList.add(i);
+        }
+
         LogUtils.info(log, "ServerNodeBalance start");
-        THREAD = new Thread(this, "server-node-balance");
-        THREAD.start();
+        thread = new Thread(this, "server-node-balance");
+        thread.start();
     }
 
     private void removeNode(ConcurrentMap<String, RegisterNodeInfo> concurrentMap, Set<String> remoteHostIds, Set<String> localHostIds) {
@@ -160,7 +172,7 @@ public class ServerNodeBalance implements Lifecycle, Runnable {
     public void close() {
 
         // 停止定时任务
-        THREAD.interrupt();
+        thread.interrupt();
 
         LogUtils.info(log, "ServerNodeBalance start. ");
         int i = serverNodeMapper

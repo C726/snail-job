@@ -62,6 +62,11 @@ public class SystemProperties {
     private int loadBalanceCycleTime = 10;
 
     /**
+     * 桶的总数量
+     */
+    private int bucketTotal = 128;
+
+    /**
      * 回调配置
      */
     private Callback callback = new Callback();

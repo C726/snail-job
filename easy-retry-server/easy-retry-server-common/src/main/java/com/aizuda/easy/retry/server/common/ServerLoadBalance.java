@@ -19,27 +19,28 @@ package com.aizuda.easy.retry.server.common;
 import java.util.List;
 
 /**
- * Strategy Algorithm for message allocating between consumers
+ * 服务端负载均衡分配算法
  */
-public interface ServerLoadBalance {
+public interface ServerLoadBalance<T,D> {
 
     /**
-     * Allocating by consumer id
+     *  将waitAllocateList通过算法分配到currentCID中
      *
-     * @param currentCID current consumer id
-     * @param groupNameList consumer set in current consumer group
-     * @return The allocate result of given strategy
+     * @param currentCID 当前节点的id
+     * @param waitAllocateList 待分配的列表
+     * @param nodeList 节点信息
+     * @return 当前节点负责消费的桶数量
      */
-    List<String> allocate(
-        final String currentCID,
-        final List<String> groupNameList,
-        final List<String> serverList
+    List<T> allocate(
+        String currentCID,
+        List<T> waitAllocateList,
+        List<D> nodeList
     );
 
     /**
-     * Algorithm name
+     * 算法名称
      *
-     * @return The strategy name
+     * @return 策略名称
      */
     String getName();
 }

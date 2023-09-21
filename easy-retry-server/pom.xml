@@ -19,7 +19,7 @@
         <module>easy-retry-server-web</module>
         <module>easy-retry-server-retry-task</module>
         <module>easy-retry-server-job-task</module>
-        <module>easy-retry-starter</module>
+        <module>easy-retry-server-starter</module>
     </modules>
 
     <properties>

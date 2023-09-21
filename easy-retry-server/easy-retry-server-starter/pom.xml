@@ -10,9 +10,9 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>easy-retry-starter</artifactId>
-    <name>easy-retry-starter</name>
-    <description>easy-retry-starter</description>
+    <artifactId>easy-retry-server-starter</artifactId>
+    <name>easy-retry-server-starter</name>
+    <description>easy-retry-server-starter</description>
     <packaging>jar</packaging>
 
     <properties>
