@@ -2,8 +2,10 @@ package com.aizuda.easy.retry.template.datasource.persistence.po;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -24,7 +26,7 @@ public class Job implements Serializable {
     /**
      * 主键
      */
-      @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
     /**
@@ -76,6 +78,16 @@ public class Job implements Serializable {
      * 执行器名称
      */
     private String executorName;
+
+    /**
+     * 触发类型 1.CRON 表达式 2. 固定时间
+     */
+    private Integer triggerType;
+
+    /**
+     * 间隔时长
+     */
+    private String triggerInterval;
 
     /**
      * 阻塞策略 1、丢弃 2、覆盖 3、并行
