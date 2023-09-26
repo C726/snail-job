@@ -1,14 +1,13 @@
-package com.aizuda.easy.retry.client.common.client.cache;
+package com.aizuda.easy.retry.client.core.cache;
 
-import com.aizuda.easy.retry.client.core.Lifecycle;
-import com.aizuda.easy.retry.client.core.client.NettyClient;
-import com.aizuda.easy.retry.client.core.client.proxy.RequestBuilder;
+import com.aizuda.easy.retry.client.common.Lifecycle;
+import com.aizuda.easy.retry.client.common.NettyClient;
+import com.aizuda.easy.retry.client.common.proxy.RequestBuilder;
 import com.aizuda.easy.retry.common.core.constant.SystemConstants;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.NettyResult;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
 import com.aizuda.easy.retry.server.model.dto.ConfigDTO;
-import com.aizuda.easy.retry.server.model.dto.ConfigDTO.Scene;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -42,12 +41,12 @@ public class GroupVersionCache implements Lifecycle {
         if (Objects.isNull(configDTO)){
             return SystemConstants.DEFAULT_DDL;
         }
-        List<Scene> sceneList = configDTO.getSceneList();
+        List<ConfigDTO.Scene> sceneList = configDTO.getSceneList();
         if (CollectionUtils.isEmpty(sceneList)) {
             return SystemConstants.DEFAULT_DDL;
         }
 
-        for (Scene scene : sceneList) {
+        for (ConfigDTO.Scene scene : sceneList) {
             if (scene.getSceneName().equals(sceneName)) {
                 return scene.getDdl();
             }

@@ -1,7 +1,7 @@
-package com.aizuda.easy.retry.client.common.client.netty;
+package com.aizuda.easy.retry.client.common.netty;
 
-import com.aizuda.easy.retry.client.common.client.proxy.RequestBuilder;
-import com.aizuda.easy.retry.client.common.client.NettyClient;
+import com.aizuda.easy.retry.client.common.proxy.RequestBuilder;
+import com.aizuda.easy.retry.client.common.NettyClient;
 import com.aizuda.easy.retry.common.core.constant.SystemConstants.BEAT;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.NettyResult;
@@ -15,8 +15,6 @@ import io.netty.util.CharsetUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.concurrent.TimeUnit;
-
-import static com.aizuda.easy.retry.common.core.constant.SystemConstants.BEAT.PING;
 
 /**
  * netty 客户端处理器

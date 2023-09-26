@@ -1,12 +1,12 @@
-package com.aizuda.easy.retry.client.common.client.proxy;
+package com.aizuda.easy.retry.client.common.proxy;
 
 import cn.hutool.core.date.StopWatch;
 import cn.hutool.core.lang.Assert;
-import com.aizuda.easy.retry.client.common.client.annotation.Mapping;
-import com.aizuda.easy.retry.client.common.client.exception.EasyRetryClientException;
-import com.aizuda.easy.retry.client.common.client.exception.EasyRetryClientTimeOutException;
-import com.aizuda.easy.retry.client.common.client.netty.NettyChannel;
-import com.aizuda.easy.retry.client.common.client.netty.RpcContext;
+import com.aizuda.easy.retry.client.common.annotation.Mapping;
+import com.aizuda.easy.retry.client.common.exception.EasyRetryClientException;
+import com.aizuda.easy.retry.client.common.exception.EasyRetryClientTimeOutException;
+import com.aizuda.easy.retry.client.common.netty.NettyChannel;
+import com.aizuda.easy.retry.client.common.netty.RpcContext;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.EasyRetryRequest;
 import io.netty.handler.codec.http.HttpMethod;

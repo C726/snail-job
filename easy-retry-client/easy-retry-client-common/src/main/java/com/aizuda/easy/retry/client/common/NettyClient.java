@@ -1,12 +1,9 @@
-package com.aizuda.easy.retry.client.common.client;
+package com.aizuda.easy.retry.client.common;
 
-import com.aizuda.easy.retry.client.common.client.annotation.Mapping;
-import com.aizuda.easy.retry.client.common.client.netty.RequestMethod;
+import com.aizuda.easy.retry.client.common.annotation.Mapping;
+import com.aizuda.easy.retry.client.common.netty.RequestMethod;
 import com.aizuda.easy.retry.common.core.constant.SystemConstants.HTTP_PATH;
-import com.aizuda.easy.retry.common.core.model.NettyResult;
 import com.aizuda.easy.retry.common.core.model.Result;
-
-import java.util.List;
 
 
 /**

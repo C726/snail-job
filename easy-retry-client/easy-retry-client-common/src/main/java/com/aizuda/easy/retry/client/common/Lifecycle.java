@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.client.common.client;
+package com.aizuda.easy.retry.client.common;
 
 /**
  * 组件生命周期

@@ -1,6 +1,6 @@
-package com.aizuda.easy.retry.client.common.client.proxy;
+package com.aizuda.easy.retry.client.common.proxy;
 
-import com.aizuda.easy.retry.client.common.client.exception.EasyRetryClientException;
+import com.aizuda.easy.retry.client.common.exception.EasyRetryClientException;
 
 import java.lang.reflect.Proxy;
 import java.util.Objects;

@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.client.common.client.netty;
+package com.aizuda.easy.retry.client.common.netty;
 
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.EasyRetryRequest;

@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.client.common.client.exception;
+package com.aizuda.easy.retry.client.common.exception;
 
 import com.aizuda.easy.retry.common.core.exception.BaseEasyRetryException;
 

@@ -1,7 +1,7 @@
-package com.aizuda.easy.retry.client.common.client.netty;
+package com.aizuda.easy.retry.client.common.netty;
 
-import com.aizuda.easy.retry.client.common.client.Lifecycle;
-import com.aizuda.easy.retry.client.common.client.config.EasyRetryProperties;
+import com.aizuda.easy.retry.client.common.Lifecycle;
+import com.aizuda.easy.retry.client.common.config.EasyRetryProperties;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;

@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.client.common.client.config;
+package com.aizuda.easy.retry.client.common.config;
 
 import com.aizuda.easy.retry.common.core.context.SpringContext;
 import lombok.Data;

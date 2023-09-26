@@ -1,6 +1,6 @@
-package com.aizuda.easy.retry.client.common.client.annotation;
+package com.aizuda.easy.retry.client.common.annotation;
 
-import com.aizuda.easy.retry.client.common.client.netty.RequestMethod;
+import com.aizuda.easy.retry.client.common.netty.RequestMethod;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
