@@ -16,6 +16,7 @@
         <maven.compiler.source>8</maven.compiler.source>
         <maven.compiler.target>8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <guava.version>32.0.0-jre</guava.version>
     </properties>
     <dependencies>
         <dependency>
@@ -43,6 +44,11 @@
         <dependency>
             <groupId>com.aizuda</groupId>
             <artifactId>easy-retry-client-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>${guava.version}</version>
         </dependency>
     </dependencies>
 

@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 /**
  * @author: www.byteblogs.com
@@ -13,14 +14,17 @@ import java.util.concurrent.TimeUnit;
  */
 @Component
 public class ThreadPoolCache {
+    private static final ConcurrentHashMap<Long, ThreadPoolExecutor> CACHE_THREAD_POOL = new ConcurrentHashMap<>();
 
-   private static final ConcurrentHashMap<Long, ThreadPoolExecutor> CACHE_THREAD_POOL = new ConcurrentHashMap<>();
+    public static ThreadPoolExecutor createThreadPool(Long taskId, int parallelNum) {
+        Supplier<ThreadPoolExecutor> supplier = () -> new ThreadPoolExecutor(
+                parallelNum, parallelNum, 10, TimeUnit.SECONDS, new LinkedBlockingQueue<>()
+        );
+        return CACHE_THREAD_POOL.putIfAbsent(taskId, supplier.get());
+    }
 
-   public static void createThreadPool(Long taskId, int parallelNum) {
-       ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(
-           parallelNum, parallelNum, 10, TimeUnit.SECONDS, new LinkedBlockingQueue<>()
-       );
+    public static void getThreadPool(Long taskId, int parallelNum) {
 
-       CACHE_THREAD_POOL.put(taskId, threadPoolExecutor);
-   }
+
+    }
 }

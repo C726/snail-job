@@ -24,5 +24,11 @@ public class DispatchJobDTO {
     @NotBlank(message = "parallelNum 不能为空")
     private Integer parallelNum;
 
+    @NotNull(message = "executorType 不能为空")
+    private Integer executorType;
+
+    @NotBlank(message = "executorName 不能为空")
+    private String executorName;
+
 
 }
