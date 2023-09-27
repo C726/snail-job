@@ -14,4 +14,14 @@ import java.lang.annotation.*;
 @Inherited
 @Documented
 public @interface JobExecutor {
+
+    /**
+     * 执行器名称
+     */
+    String name();
+
+    /**
+     * 执行器方法
+     */
+    String method() default "jobExecute";
 }
