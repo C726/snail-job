@@ -6,26 +6,17 @@ import cn.hutool.core.lang.Assert;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
-import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.dto.ScanTask;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
-import com.aizuda.easy.retry.server.job.task.BlockStrategy;
+import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.WaitStrategy;
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
-import com.aizuda.easy.retry.server.job.task.strategy.BlockStrategies;
-import com.aizuda.easy.retry.server.job.task.strategy.BlockStrategies.BlockStrategyContext;
-import com.aizuda.easy.retry.server.job.task.strategy.BlockStrategies.BlockStrategyEnum;
-import com.aizuda.easy.retry.server.job.task.strategy.WaitStrategies;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
-import com.aizuda.easy.retry.template.datasource.persistence.po.RetryTask;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
-import io.netty.util.Timeout;
-import io.netty.util.TimerTask;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -35,9 +26,6 @@ import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static com.aizuda.easy.retry.server.job.task.strategy.WaitStrategies.*;
@@ -79,7 +67,7 @@ public class ScanJobTaskActor extends AbstractActor {
 
     private void doScan(final ScanTask scanTask) {
 
-        List<Job> jobs = listAvailableJobs(lastId.get());
+        List<Job> jobs = listAvailableJobs(lastId.get(), scanTask);
         if (CollectionUtils.isEmpty(jobs)) {
             // 数据为空则休眠5s
             try {
@@ -108,19 +96,16 @@ public class ScanJobTaskActor extends AbstractActor {
 
             // 执行预处理阶段
             ActorRef actorRef = ActorGenerator.jobTaskPrepareActor();
-            JobTaskPrepareDTO jobTaskPrepareDTO = new JobTaskPrepareDTO();
-            jobTaskPrepareDTO.setJobId(job.getId());
-            jobTaskPrepareDTO.setTriggerType(job.getTriggerType());
-            jobTaskPrepareDTO.setNextTriggerAt(job.getNextTriggerAt());
-            actorRef.tell(jobTaskPrepareDTO, actorRef);
+            actorRef.tell(JobTaskConverter.INSTANCE.toJobTaskPrepare(job), actorRef);
         }
 
     }
 
-    private List<Job> listAvailableJobs(Long lastId) {
+    private List<Job> listAvailableJobs(Long lastId, ScanTask scanTask) {
         return jobMapper.selectPage(new PageDTO<Job>(0, 1000),
                 new LambdaQueryWrapper<Job>()
                         .eq(Job::getJobStatus, StatusEnum.YES.getStatus())
+                        .in(Job::getBucketIndex, scanTask.getBuckets())
                         // TODO 提前10秒把需要执行的任务拉取出来
                         .le(Job::getNextTriggerAt, LocalDateTime.now().plusSeconds(10))
                         .eq(Job::getDeleted, StatusEnum.NO.getStatus())

@@ -22,12 +22,12 @@ public enum TaskStatusEnum {
     PROCESSING(20),
 
     /**
-     * 处理中
+     * 处理成功
      */
     PROCESSED_SUCCESS(21),
 
     /**
-     * 处理中
+     * 处理失败
      */
     PROCESSED_FAIL(22),
 

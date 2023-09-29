@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit;
  * @date 2023-09-25 22:20:53
  * @since
  */
-@Component(ActorGenerator.SCAN_JOB_ACTOR)
+@Component(ActorGenerator.JOB_TASK_PREPARE_ACTOR)
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Slf4j
 public class JobTaskPrepareActor extends AbstractActor {
@@ -50,7 +50,7 @@ public class JobTaskPrepareActor extends AbstractActor {
             try {
                 doPrepare(job);
             } catch (Exception e) {
-
+                log.error("预处理节点异常", e);
             }
         }).build();
     }
@@ -60,7 +60,7 @@ public class JobTaskPrepareActor extends AbstractActor {
         JobTask jobTask = jobTaskMapper.selectOne(new LambdaQueryWrapper<JobTask>()
             .eq(JobTask::getJobId, prepare.getJobId())
             .in(JobTask::getTaskStatus,
-                TaskStatusEnum.WAIT.getStatus(), TaskStatusEnum.INTERRUPTING.getStatus(),
+                TaskStatusEnum.WAIT.getStatus(), TaskStatusEnum.PROCESSING.getStatus(),
                 TaskStatusEnum.INTERRUPTING.getStatus()));
         if (Objects.isNull(jobTask)) {
             // 生成可执行任务
@@ -74,6 +74,7 @@ public class JobTaskPrepareActor extends AbstractActor {
             jobTask.setHostId(serverNode.getHostId());
             jobTask.setJobId(prepare.getJobId());
             jobTask.setGroupName(prepare.getGroupName());
+            jobTask.setTaskStatus(TaskStatusEnum.WAIT.getStatus());
             Assert.isTrue(1 == jobTaskMapper.insert(jobTask),
                 () -> new EasyRetryServerException("新增调度任务失败.jobId:[{}]", prepare.getJobId()));
 

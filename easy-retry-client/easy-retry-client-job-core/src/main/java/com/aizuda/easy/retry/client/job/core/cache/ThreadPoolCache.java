@@ -20,11 +20,13 @@ public class ThreadPoolCache {
         Supplier<ThreadPoolExecutor> supplier = () -> new ThreadPoolExecutor(
                 parallelNum, parallelNum, 10, TimeUnit.SECONDS, new LinkedBlockingQueue<>()
         );
-        return CACHE_THREAD_POOL.putIfAbsent(taskId, supplier.get());
+
+        CACHE_THREAD_POOL.putIfAbsent(taskId, supplier.get());
+        return getThreadPool(taskId);
     }
 
-    public static void getThreadPool(Long taskId, int parallelNum) {
-
-
+    public static ThreadPoolExecutor getThreadPool(Long taskId) {
+        return CACHE_THREAD_POOL.get(taskId);
     }
+
 }

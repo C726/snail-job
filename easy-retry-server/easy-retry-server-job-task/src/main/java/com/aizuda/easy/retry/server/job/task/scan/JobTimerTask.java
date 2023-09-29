@@ -1,13 +1,20 @@
 package com.aizuda.easy.retry.server.job.task.scan;
 
 import akka.actor.ActorRef;
+import cn.hutool.core.lang.Assert;
+import com.aizuda.easy.retry.common.core.context.SpringContext;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.dto.TaskExecuteDTO;
+import com.aizuda.easy.retry.server.job.task.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
 import io.netty.util.Timeout;
 import io.netty.util.TimerTask;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.swing.*;
 import java.time.LocalDateTime;
 
 /**
@@ -24,12 +31,20 @@ public class JobTimerTask implements TimerTask {
     @Override
     public void run(final Timeout timeout) throws Exception {
         // 执行任务调度
-        log.info("开始执行任务调度. 当前时间:[{}]", LocalDateTime.now());
+        log.info("开始执行任务调度. 当前时间:[{}] groupName:[{}] taskId:[{}]", LocalDateTime.now(), groupName, taskId);
 
         // 先清除时间轮的缓存
         JobTimerWheelHandler.clearCache(groupName, taskId.toString());
 
+        JobTaskMapper jobTaskMapper = SpringContext.getBeanByType(JobTaskMapper.class);
+        JobTask jobTask = new JobTask();
+        jobTask.setId(taskId);
+        jobTask.setTaskStatus(TaskStatusEnum.PROCESSING.getStatus());
+        Assert.isTrue(1 == jobTaskMapper.updateById(jobTask), () -> new EasyRetryServerException("更新任务失败"));
+
         TaskExecuteDTO taskExecuteDTO = new TaskExecuteDTO();
+        taskExecuteDTO.setTaskId(taskId);
+        taskExecuteDTO.setGroupName(groupName);
         ActorRef actorRef = ActorGenerator.jobTaskExecutorActor();
         actorRef.tell(taskExecuteDTO, actorRef);
     }

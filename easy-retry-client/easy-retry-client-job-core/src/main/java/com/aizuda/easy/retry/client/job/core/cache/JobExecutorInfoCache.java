@@ -22,7 +22,7 @@ public class JobExecutorInfoCache {
     }
 
     public static boolean isExisted(String executorName) {
-        return !Objects.nonNull(JOB_EXECUTOR_REPOSITORY.get(executorName));
+        return Objects.nonNull(JOB_EXECUTOR_REPOSITORY.get(executorName));
     }
 
 }
