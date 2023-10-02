@@ -1,0 +1,63 @@
+package com.aizuda.easy.retry.server.job.task.generator.task;
+
+import cn.hutool.core.lang.Assert;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
+import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
+import com.aizuda.easy.retry.server.job.task.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGenerateContext;
+import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGenerator;
+import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGeneratorFactory;
+import com.aizuda.easy.retry.server.job.task.scan.JobTimerTask;
+import com.aizuda.easy.retry.server.job.task.scan.JobTimerWheelHandler;
+import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.ZoneId;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * @author www.byteblogs.com
+ * @date 2023-10-02 10:22:26
+ * @since 2.4.0
+ */
+@Component
+@Slf4j
+public class JobTaskGenerator {
+
+    @Autowired
+    private JobTaskMapper jobTaskMapper;
+
+    @Transactional
+    public void generateJobTask(JobTaskGeneratorContext context) {
+
+        // 生成一个新的任务
+        JobTask jobTask = new JobTask();
+        jobTask.setJobId(context.getJobId());
+        jobTask.setGroupName(context.getGroupName());
+        jobTask.setTaskStatus(TaskStatusEnum.WAIT.getStatus());
+        Assert.isTrue(1 == jobTaskMapper.insert(jobTask), () -> new EasyRetryServerException("新增调度任务失败.jobId:[{}]", context.getJobId()));
+
+        // 生成任务实例 集群模式 广播模式 分片模式
+        JobTaskInstanceGenerator taskInstance = JobTaskInstanceGeneratorFactory.getTaskInstance(context.getTaskInstanceType());
+        JobTaskInstanceGenerateContext instanceGenerateContext = JobTaskConverter.INSTANCE.toJobTaskInstanceGenerateContext(context);
+        instanceGenerateContext.setTaskId(jobTask.getId());
+        taskInstance.generate(instanceGenerateContext);
+
+        // 进入时间轮
+        long delay = context.getNextTriggerAt().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                - System.currentTimeMillis();
+        JobTimerTaskDTO jobTimerTaskDTO = new JobTimerTaskDTO();
+        jobTimerTaskDTO.setTaskId(jobTask.getId());
+        jobTimerTaskDTO.setGroupName(jobTask.getGroupName());
+        jobTimerTaskDTO.setJobId(jobTask.getJobId());
+
+        JobTimerWheelHandler.register(context.getGroupName(), context.getJobId(),
+                new JobTimerTask(jobTimerTaskDTO), delay, TimeUnit.MILLISECONDS);
+    }
+
+}

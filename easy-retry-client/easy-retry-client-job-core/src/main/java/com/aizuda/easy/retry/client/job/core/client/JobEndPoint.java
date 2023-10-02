@@ -1,13 +1,16 @@
 package com.aizuda.easy.retry.client.job.core.client;
 
+import com.aizuda.easy.retry.client.common.proxy.RequestBuilder;
 import com.aizuda.easy.retry.client.job.core.cache.JobExecutorInfoCache;
 import com.aizuda.easy.retry.client.job.core.cache.ThreadPoolCache;
 import com.aizuda.easy.retry.client.job.core.dto.ExecuteResult;
 import com.aizuda.easy.retry.client.job.core.dto.JobContext;
 import com.aizuda.easy.retry.client.job.core.dto.JobExecutorInfo;
-import com.aizuda.easy.retry.client.model.DispatchJobDTO;
+import com.aizuda.easy.retry.client.model.request.DispatchJobRequest;
 import com.aizuda.easy.retry.client.model.InterruptJobDTO;
-import com.aizuda.easy.retry.common.core.context.SpringContext;
+import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
+import com.aizuda.easy.retry.common.core.log.LogUtils;
+import com.aizuda.easy.retry.common.core.model.NettyResult;
 import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
 import com.google.common.util.concurrent.*;
@@ -19,9 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
@@ -32,8 +33,14 @@ import java.util.concurrent.ThreadPoolExecutor;
 @RequestMapping("/job")
 @Slf4j
 public class JobEndPoint {
+
+    private static final JobNettyClient CLIENT = RequestBuilder.<JobNettyClient, NettyResult>newBuilder()
+            .client(JobNettyClient.class)
+            .callback(nettyResult -> LogUtils.info(log, "Data report successfully requestId:[{}]", nettyResult.getRequestId())).build();
+
+
     @PostMapping("/dispatch/v1")
-    public Result<Boolean> dispatchJob(@RequestBody @Validated DispatchJobDTO dispatchJob) {
+    public Result<Boolean> dispatchJob(@RequestBody @Validated DispatchJobRequest dispatchJob) {
 
         // 创建可执行的任务
         ThreadPoolExecutor threadPool = ThreadPoolCache.createThreadPool(dispatchJob.getTaskId(), dispatchJob.getParallelNum());
@@ -58,15 +65,27 @@ public class JobEndPoint {
             public void onSuccess(ExecuteResult result) {
                 // 上报执行成功
                 log.error("任务执行成功 [{}]", JsonUtil.toJsonString(result));
+                DispatchJobResultRequest dispatchJobRequest = new DispatchJobResultRequest();
+                dispatchJobRequest.setTaskId(dispatchJob.getTaskId());
+                dispatchJobRequest.setGroupName(dispatchJob.getGroupName());
+                dispatchJobRequest.setJobId(dispatchJob.getJobId());
+                dispatchJobRequest.setTaskStatus(21);
+                CLIENT.dispatchResult(dispatchJobRequest);
             }
 
             @Override
             public void onFailure(Throwable t) {
                 // 上报执行失败
                 log.error("任务执行失败", t);
+                DispatchJobResultRequest dispatchJobRequest = new DispatchJobResultRequest();
+                dispatchJobRequest.setTaskId(dispatchJob.getTaskId());
+                dispatchJobRequest.setGroupName(dispatchJob.getGroupName());
+                dispatchJobRequest.setJobId(dispatchJob.getJobId());
+                dispatchJobRequest.setTaskStatus(22);
+                dispatchJobRequest.setErrorReason(t.getMessage());
+                CLIENT.dispatchResult(dispatchJobRequest);
             }
         }, threadPool);
-
 
         return new Result<>(Boolean.TRUE);
     }

@@ -5,6 +5,7 @@ import cn.hutool.core.lang.Assert;
 import com.aizuda.easy.retry.common.core.context.SpringContext;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
 import com.aizuda.easy.retry.server.job.task.dto.TaskExecuteDTO;
 import com.aizuda.easy.retry.server.job.task.enums.TaskStatusEnum;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
@@ -14,7 +15,6 @@ import io.netty.util.TimerTask;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.swing.*;
 import java.time.LocalDateTime;
 
 /**
@@ -25,26 +25,26 @@ import java.time.LocalDateTime;
 @Slf4j
 public class JobTimerTask implements TimerTask {
 
-    private Long taskId;
-    private String groupName;
+    private JobTimerTaskDTO jobTimerTaskDTO;
 
     @Override
     public void run(final Timeout timeout) throws Exception {
         // 执行任务调度
-        log.info("开始执行任务调度. 当前时间:[{}] groupName:[{}] taskId:[{}]", LocalDateTime.now(), groupName, taskId);
+        log.info("开始执行任务调度. 当前时间:[{}] groupName:[{}] taskId:[{}]", LocalDateTime.now(),
+                jobTimerTaskDTO.getGroupName(), jobTimerTaskDTO.getTaskId());
 
         // 先清除时间轮的缓存
-        JobTimerWheelHandler.clearCache(groupName, taskId.toString());
+        JobTimerWheelHandler.clearCache(jobTimerTaskDTO.getGroupName(), jobTimerTaskDTO.getJobId());
 
         JobTaskMapper jobTaskMapper = SpringContext.getBeanByType(JobTaskMapper.class);
         JobTask jobTask = new JobTask();
-        jobTask.setId(taskId);
+        jobTask.setId(jobTimerTaskDTO.getTaskId());
         jobTask.setTaskStatus(TaskStatusEnum.PROCESSING.getStatus());
         Assert.isTrue(1 == jobTaskMapper.updateById(jobTask), () -> new EasyRetryServerException("更新任务失败"));
 
         TaskExecuteDTO taskExecuteDTO = new TaskExecuteDTO();
-        taskExecuteDTO.setTaskId(taskId);
-        taskExecuteDTO.setGroupName(groupName);
+        taskExecuteDTO.setTaskId(jobTimerTaskDTO.getTaskId());
+        taskExecuteDTO.setGroupName(jobTimerTaskDTO.getGroupName());
         ActorRef actorRef = ActorGenerator.jobTaskExecutorActor();
         actorRef.tell(taskExecuteDTO, actorRef);
     }

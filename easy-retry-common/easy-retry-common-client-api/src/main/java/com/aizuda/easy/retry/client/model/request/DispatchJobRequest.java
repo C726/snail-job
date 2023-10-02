@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.client.model;
+package com.aizuda.easy.retry.client.model.request;
 
 import lombok.Data;
 
@@ -10,7 +10,7 @@ import javax.validation.constraints.NotNull;
  * @date : 2023-09-26 15:10
  */
 @Data
-public class DispatchJobDTO {
+public class DispatchJobRequest {
 
     @NotNull(message = "jobId 不能为空")
     private Long jobId;

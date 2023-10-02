@@ -1,9 +1,8 @@
 package com.aizuda.easy.retry.server.job.task.scan;
 
 import akka.actor.AbstractActor;
-import akka.actor.ActorRef;
 import cn.hutool.core.lang.Assert;
-import com.aizuda.easy.retry.client.model.DispatchJobDTO;
+import com.aizuda.easy.retry.client.model.request.DispatchJobRequest;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
@@ -14,7 +13,6 @@ import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.dto.TaskExecuteDTO;
 import com.aizuda.easy.retry.server.job.task.enums.TaskStatusEnum;
-import com.aizuda.easy.retry.template.datasource.access.AccessTemplate;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
@@ -69,14 +67,14 @@ public class JobExecutorActor extends AbstractActor {
             .build();
 
         Job job = jobMapper.selectById(jobTask.getJobId());
-        DispatchJobDTO dispatchJobDTO = new DispatchJobDTO();
-        dispatchJobDTO.setJobId(jobTask.getJobId());
-        dispatchJobDTO.setTaskId(jobTask.getId());
-        dispatchJobDTO.setGroupName(jobTask.getGroupName());
-        dispatchJobDTO.setExecutorType(job.getExecutorType());
-        dispatchJobDTO.setExecutorName(job.getExecutorName());
-        dispatchJobDTO.setParallelNum(2);
-        Result dispatch = rpcClient.dispatch(dispatchJobDTO);
+        DispatchJobRequest dispatchJobRequest = new DispatchJobRequest();
+        dispatchJobRequest.setJobId(jobTask.getJobId());
+        dispatchJobRequest.setTaskId(jobTask.getId());
+        dispatchJobRequest.setGroupName(jobTask.getGroupName());
+        dispatchJobRequest.setExecutorType(job.getExecutorType());
+        dispatchJobRequest.setExecutorName(job.getExecutorName());
+        dispatchJobRequest.setParallelNum(2);
+        Result dispatch = rpcClient.dispatch(dispatchJobRequest);
 
 //        jobTask = new JobTask();
 //        jobTask.setId(taskExecute.getTaskId());

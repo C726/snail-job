@@ -3,8 +3,10 @@ package com.aizuda.easy.retry.template.datasource.persistence.po;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -26,7 +28,7 @@ public class JobTaskInstance implements Serializable {
     /**
      * 主键
      */
-      @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
     /**
@@ -58,6 +60,11 @@ public class JobTaskInstance implements Serializable {
      * 执行结果
      */
     private String resultMessage;
+
+    /**
+     * 客户端ID
+     */
+    private String clientId;
 
     /**
      * 创建时间

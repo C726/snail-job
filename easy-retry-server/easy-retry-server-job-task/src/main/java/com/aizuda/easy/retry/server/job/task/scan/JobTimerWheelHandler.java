@@ -5,6 +5,8 @@ import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.server.common.Lifecycle;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import com.google.common.hash.BloomFilter;
+import com.google.common.hash.Funnels;
 import io.netty.util.HashedWheelTimer;
 import io.netty.util.Timeout;
 import io.netty.util.TimerTask;
@@ -45,7 +47,7 @@ public class JobTimerWheelHandler implements Lifecycle {
                 .build();
     }
 
-    public static void register(String groupName, String uniqueId, TimerTask task, long delay, TimeUnit unit) {
+    public static void register(String groupName, Long taskId, TimerTask task, long delay, TimeUnit unit) {
 
         if (delay < 0) {
             delay = 0;
@@ -54,36 +56,36 @@ public class JobTimerWheelHandler implements Lifecycle {
         // TODO 支持可配置
         if (delay > 60 * 1000) {
             LogUtils.warn(log, "距离下次执行时间过久, 不满足进入时间轮的条件. groupName:[{}] uniqueId:[{}] delay:[{}ms]",
-                    groupName, uniqueId,  delay);
+                    groupName, taskId,  delay);
             return;
         }
 
-        Timeout timeout = getTimeout(groupName, uniqueId);
+        Timeout timeout = getTimeout(groupName, taskId);
         if (Objects.isNull(timeout)) {
             try {
                 timeout = timer.newTimeout(task, delay, unit);
-                cache.put(getKey(groupName, uniqueId), timeout);
+                cache.put(getKey(groupName, taskId), timeout);
             } catch (Exception e) {
                 LogUtils.error(log, "加入时间轮失败. groupName:[{}] uniqueId:[{}]",
-                        groupName, uniqueId, e);
+                        groupName, taskId, e);
             }
         }
 
     }
 
-    private static String getKey(String groupName, String uniqueId) {
-        return groupName.concat(StrUtil.UNDERLINE).concat(uniqueId);
+    private static String getKey(String groupName, Long uniqueId) {
+        return groupName.concat(StrUtil.UNDERLINE).concat(uniqueId.toString());
     }
 
-    public static Timeout getTimeout(String groupName, String uniqueId) {
+    public static Timeout getTimeout(String groupName, Long uniqueId) {
         return cache.getIfPresent(getKey(groupName, uniqueId));
     }
 
-    public static boolean isExisted(String groupName, String uniqueId) {
+    public static boolean isExisted(String groupName, Long uniqueId) {
         return Objects.nonNull(cache.getIfPresent(getKey(groupName, uniqueId)));
     }
 
-    public static boolean cancel(String groupName, String uniqueId) {
+    public static boolean cancel(String groupName, Long uniqueId) {
         String key = getKey(groupName, uniqueId);
         Timeout timeout = cache.getIfPresent(key);
         if (Objects.isNull(timeout)) {
@@ -94,7 +96,7 @@ public class JobTimerWheelHandler implements Lifecycle {
         return timeout.cancel();
     }
 
-    public static void clearCache(String groupName, String uniqueId) {
+    public static void clearCache(String groupName, Long uniqueId) {
         cache.invalidate(getKey(groupName, uniqueId));
     }
 

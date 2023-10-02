@@ -99,4 +99,9 @@ public class JobTaskPrepareDTO {
      */
     private Integer bucketIndex;
 
+    /**
+     * 任务类型
+     */
+    private Integer taskInstanceType;
+
 }

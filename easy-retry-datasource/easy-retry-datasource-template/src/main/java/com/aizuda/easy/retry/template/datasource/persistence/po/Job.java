@@ -110,6 +110,11 @@ public class Job implements Serializable {
     private Integer retryInterval;
 
     /**
+     * 任务类型
+     */
+    private Integer taskInstanceType;
+
+    /**
      * bucket
      */
     private Integer bucketIndex;
