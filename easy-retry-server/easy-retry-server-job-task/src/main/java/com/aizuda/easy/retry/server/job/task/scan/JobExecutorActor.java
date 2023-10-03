@@ -2,17 +2,14 @@ package com.aizuda.easy.retry.server.job.task.scan;
 
 import akka.actor.AbstractActor;
 import cn.hutool.core.lang.Assert;
-import com.aizuda.easy.retry.client.model.request.DispatchJobRequest;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
-import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
-import com.aizuda.easy.retry.server.common.cache.CacheRegisterTable;
-import com.aizuda.easy.retry.server.common.client.RequestBuilder;
-import com.aizuda.easy.retry.server.common.client.RpcClient;
-import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.dto.TaskExecuteDTO;
-import com.aizuda.easy.retry.server.job.task.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.server.job.task.handler.executor.JobExecutor;
+import com.aizuda.easy.retry.server.job.task.handler.executor.JobExecutorContext;
+import com.aizuda.easy.retry.server.job.task.handler.executor.JobExecutorFactory;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
@@ -26,6 +23,7 @@ import org.springframework.stereotype.Component;
 /**
  * @author: www.byteblogs.com
  * @date : 2023-09-25 17:41
+ * @since : 2.4.0
  */
 @Component(ActorGenerator.JOB_EXECUTOR_ACTOR)
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
@@ -54,32 +52,16 @@ public class JobExecutorActor extends AbstractActor {
     }
 
     private void doExecute(final TaskExecuteDTO taskExecute) {
-        // 调度客户端
-        JobTask jobTask = jobTaskMapper.selectById(taskExecute.getTaskId());
-        RegisterNodeInfo registerNodeInfo = CacheRegisterTable.getServerNode(jobTask.getGroupName(), jobTask.getHostId());
-        RpcClient rpcClient = RequestBuilder.<RpcClient, Result>newBuilder()
-            .hostPort(registerNodeInfo.getHostPort())
-            .groupName(registerNodeInfo.getGroupName())
-            .hostId(registerNodeInfo.getHostId())
-            .hostIp(registerNodeInfo.getHostIp())
-            .contextPath(registerNodeInfo.getContextPath())
-            .client(RpcClient.class)
-            .build();
 
-        Job job = jobMapper.selectById(jobTask.getJobId());
-        DispatchJobRequest dispatchJobRequest = new DispatchJobRequest();
-        dispatchJobRequest.setJobId(jobTask.getJobId());
-        dispatchJobRequest.setTaskId(jobTask.getId());
-        dispatchJobRequest.setGroupName(jobTask.getGroupName());
-        dispatchJobRequest.setExecutorType(job.getExecutorType());
-        dispatchJobRequest.setExecutorName(job.getExecutorName());
-        dispatchJobRequest.setParallelNum(2);
-        Result dispatch = rpcClient.dispatch(dispatchJobRequest);
+        Job job = jobMapper.selectById(taskExecute.getJobId());
+        JobExecutor jobExecutor = JobExecutorFactory.getJobExecutor(job.getTaskInstanceType());
 
-//        jobTask = new JobTask();
-//        jobTask.setId(taskExecute.getTaskId());
-//        jobTask.setTaskStatus(TaskStatusEnum.PROCESSED_SUCCESS.getStatus());
-//        jobTaskMapper.updateById(jobTask);
+        JobExecutorContext context = new JobExecutorContext();
+        context.setTaskId(taskExecute.getTaskId());
+        context.setGroupName(taskExecute.getGroupName());
+        context.setJobId(job.getId());
+        context.setTaskInstanceType(job.getTaskInstanceType());
+        jobExecutor.execute(context);
 
     }
 }

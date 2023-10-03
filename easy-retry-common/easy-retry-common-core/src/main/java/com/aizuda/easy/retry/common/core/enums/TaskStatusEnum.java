@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.job.task.enums;
+package com.aizuda.easy.retry.common.core.enums;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

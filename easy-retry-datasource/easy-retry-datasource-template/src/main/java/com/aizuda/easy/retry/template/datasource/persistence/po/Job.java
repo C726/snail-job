@@ -115,6 +115,11 @@ public class Job implements Serializable {
     private Integer taskInstanceType;
 
     /**
+     * 并行数
+     */
+    private Integer parallelNum;
+
+    /**
      * bucket
      */
     private Integer bucketIndex;

@@ -30,6 +30,6 @@ public interface RpcClient {
     Result<Boolean> interrupt(@Body InterruptJobDTO interruptJobDTO);
 
     @Mapping(path = "/job/dispatch/v1", method = RequestMethod.POST)
-    Result dispatch(@Body DispatchJobRequest dispatchJobRequest);
+    Result<Boolean> dispatch(@Body DispatchJobRequest dispatchJobRequest);
 
 }

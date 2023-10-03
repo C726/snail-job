@@ -18,6 +18,12 @@ public class DispatchJobRequest {
     @NotNull(message = "taskId 不能为空")
     private Long taskId;
 
+    @NotNull(message = "taskInstanceId 不能为空")
+    private Long taskInstanceId;
+
+    @NotNull(message = "taskInstanceType 不能为空")
+    private Integer taskInstanceType;
+
     @NotBlank(message = "group 不能为空")
     private String groupName;
 

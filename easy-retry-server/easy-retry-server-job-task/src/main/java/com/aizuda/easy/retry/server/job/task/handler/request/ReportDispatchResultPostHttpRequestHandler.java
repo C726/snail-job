@@ -1,24 +1,36 @@
-package com.aizuda.easy.retry.server.job.task.handler;
+package com.aizuda.easy.retry.server.job.task.handler.request;
 
+import akka.actor.ActorRef;
 import cn.hutool.core.net.url.UrlQuery;
 import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
+import com.aizuda.easy.retry.common.core.enums.HeadersEnum;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.EasyRetryRequest;
 import com.aizuda.easy.retry.common.core.model.NettyResult;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
+import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
+import com.aizuda.easy.retry.server.common.cache.CacheRegisterTable;
+import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
+import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
 import com.aizuda.easy.retry.server.common.handler.PostHttpRequestHandler;
-import com.aizuda.easy.retry.server.job.task.enums.TaskStatusEnum;
-import com.aizuda.easy.retry.server.model.dto.RetryTaskDTO;
+import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
+import com.aizuda.easy.retry.server.job.task.dto.JobLogDTO;
+import com.aizuda.easy.retry.server.job.task.handler.callback.ClientCallbackContext;
+import com.aizuda.easy.retry.server.job.task.handler.callback.ClientCallbackFactory;
+import com.aizuda.easy.retry.server.job.task.handler.callback.ClientCallbackHandler;
+import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskInstance;
 import io.netty.handler.codec.http.HttpHeaders;
 import io.netty.handler.codec.http.HttpMethod;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
+import java.util.Optional;
 
 import static com.aizuda.easy.retry.common.core.constant.SystemConstants.HTTP_PATH.REPORT_JOB_DISPATCH_RESULT;
 
@@ -30,8 +42,6 @@ import static com.aizuda.easy.retry.common.core.constant.SystemConstants.HTTP_PA
 @Slf4j
 @Component
 public class ReportDispatchResultPostHttpRequestHandler extends PostHttpRequestHandler {
-    @Autowired
-    private JobTaskMapper jobTaskMapper;
 
     @Override
     public boolean supports(String path) {
@@ -45,26 +55,26 @@ public class ReportDispatchResultPostHttpRequestHandler extends PostHttpRequestH
 
     @Override
     public String doHandler(String content, UrlQuery query, HttpHeaders headers) {
-        LogUtils.info(log, "Batch Report Retry Data. content:[{}]", content);
+        LogUtils.info(log, "Client Callback Request. content:[{}]", content);
 
+        String hostId = headers.get(HeadersEnum.HOST_ID.getKey());
         EasyRetryRequest retryRequest = JsonUtil.parseObject(content, EasyRetryRequest.class);
         Object[] args = retryRequest.getArgs();
 
         DispatchJobResultRequest dispatchJobResultRequest = JsonUtil.parseObject(JsonUtil.toJsonString(args[0]), DispatchJobResultRequest.class);
 
-        if (dispatchJobResultRequest.getTaskStatus() == 21) {
-            JobTask task = new JobTask();
-            task.setId(dispatchJobResultRequest.getTaskId());
-            task.setTaskStatus(TaskStatusEnum.PROCESSED_SUCCESS.getStatus());
-            jobTaskMapper.updateById(task);
-        }
+        ClientCallbackHandler clientCallback = ClientCallbackFactory.getClientCallback(dispatchJobResultRequest.getTaskInstanceType());
 
-        if (dispatchJobResultRequest.getTaskStatus() == 22) {
-            JobTask task = new JobTask();
-            task.setId(dispatchJobResultRequest.getTaskId());
-            task.setTaskStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
-            jobTaskMapper.updateById(task);
-        }
+        ClientCallbackContext context = JobTaskConverter.INSTANCE.toClientCallbackContext(dispatchJobResultRequest);
+        clientCallback.callback(context);
+
+        JobLogDTO jobLogDTO = JobTaskConverter.INSTANCE.toJobLogDTO(dispatchJobResultRequest);
+        Optional.ofNullable(CacheRegisterTable.getServerNode(dispatchJobResultRequest.getGroupName(), hostId)).ifPresent(registerNodeInfo -> {
+            jobLogDTO.setClientAddress(registerNodeInfo.fullUrl());
+        });
+
+        ActorRef actorRef = ActorGenerator.jobLogActor();
+        actorRef.tell(jobLogDTO, actorRef);
 
         return JsonUtil.toJsonString(new NettyResult(StatusEnum.YES.getStatus(), "Report Dispatch Result Processed Successfully", Boolean.TRUE, retryRequest.getReqId()));
     }

@@ -28,6 +28,7 @@ public class ActorGenerator {
     public static final String SCAN_JOB_ACTOR = "ScanJobActor";
     public static final String JOB_TASK_PREPARE_ACTOR = "JobTaskPrepareActor";
     public static final String JOB_EXECUTOR_ACTOR = "JobExecutorActor";
+    public static final String JOB_LOG_ACTOR = "JobLogActor";
 
     private ActorGenerator() {}
 
@@ -147,6 +148,15 @@ public class ActorGenerator {
      */
     public static ActorRef jobTaskExecutorActor() {
         return getJobActorSystem().actorOf(getSpringExtension().props(JOB_EXECUTOR_ACTOR));
+    }
+
+    /**
+     * Job日志actor
+     *
+     * @return actor 引用
+     */
+    public static ActorRef jobLogActor() {
+        return getJobActorSystem().actorOf(getSpringExtension().props(JOB_LOG_ACTOR));
     }
 
     public static SpringExtension getSpringExtension() {

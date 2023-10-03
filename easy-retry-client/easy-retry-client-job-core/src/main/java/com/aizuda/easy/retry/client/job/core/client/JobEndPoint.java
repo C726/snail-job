@@ -9,6 +9,7 @@ import com.aizuda.easy.retry.client.job.core.dto.JobExecutorInfo;
 import com.aizuda.easy.retry.client.model.request.DispatchJobRequest;
 import com.aizuda.easy.retry.client.model.InterruptJobDTO;
 import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
+import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.NettyResult;
 import com.aizuda.easy.retry.common.core.model.Result;
@@ -69,7 +70,9 @@ public class JobEndPoint {
                 dispatchJobRequest.setTaskId(dispatchJob.getTaskId());
                 dispatchJobRequest.setGroupName(dispatchJob.getGroupName());
                 dispatchJobRequest.setJobId(dispatchJob.getJobId());
-                dispatchJobRequest.setTaskStatus(21);
+                dispatchJobRequest.setTaskInstanceId(dispatchJob.getTaskInstanceId());
+                dispatchJobRequest.setTaskStatus(TaskStatusEnum.PROCESSED_SUCCESS.getStatus());
+                dispatchJobRequest.setTaskInstanceType(dispatchJob.getTaskInstanceType());
                 CLIENT.dispatchResult(dispatchJobRequest);
             }
 
@@ -81,8 +84,10 @@ public class JobEndPoint {
                 dispatchJobRequest.setTaskId(dispatchJob.getTaskId());
                 dispatchJobRequest.setGroupName(dispatchJob.getGroupName());
                 dispatchJobRequest.setJobId(dispatchJob.getJobId());
-                dispatchJobRequest.setTaskStatus(22);
+                dispatchJobRequest.setTaskInstanceId(dispatchJob.getTaskInstanceId());
+                dispatchJobRequest.setTaskStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
                 dispatchJobRequest.setErrorReason(t.getMessage());
+                dispatchJobRequest.setTaskInstanceType(dispatchJob.getTaskInstanceType());
                 CLIENT.dispatchResult(dispatchJobRequest);
             }
         }, threadPool);

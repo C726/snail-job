@@ -1,33 +1,17 @@
 package com.aizuda.easy.retry.server.job.task.strategy;
 
-import cn.hutool.core.lang.Assert;
-import com.aizuda.easy.retry.client.model.InterruptJobDTO;
 import com.aizuda.easy.retry.common.core.context.SpringContext;
-import com.aizuda.easy.retry.common.core.enums.StatusEnum;
-import com.aizuda.easy.retry.common.core.model.Result;
-import com.aizuda.easy.retry.server.common.client.RequestBuilder;
-import com.aizuda.easy.retry.server.common.client.RpcClient;
-import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.BlockStrategy;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
-import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
-import com.aizuda.easy.retry.server.job.task.enums.TaskStatusEnum;
 import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGenerator;
 import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGeneratorContext;
-import com.aizuda.easy.retry.server.job.task.generator.task.instance.InterruptJobContext;
-import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGenerator;
-import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGeneratorFactory;
-import com.aizuda.easy.retry.server.job.task.scan.JobTimerTask;
-import com.aizuda.easy.retry.server.job.task.scan.JobTimerWheelHandler;
-import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
+import com.aizuda.easy.retry.server.job.task.handler.interrupt.JobTaskInstanceInterrupt;
+import com.aizuda.easy.retry.server.job.task.handler.interrupt.JobTaskInstanceInterruptFactory;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author: www.byteblogs.com
@@ -87,9 +71,8 @@ public class BlockStrategies {
         @Override
         public void block(final BlockStrategyContext context) {
             log.warn("阻塞策略为覆盖. jobId:[{}]", context.getJobId());
-            JobTaskInstanceGenerator taskInstance = JobTaskInstanceGeneratorFactory.getTaskInstance(context.taskInstanceType);
-            taskInstance.interrupt(JobTaskConverter.INSTANCE.toInterruptJobContext(context));
-
+            JobTaskInstanceInterrupt instanceInterrupt = JobTaskInstanceInterruptFactory.getJobTaskInstanceInterrupt(context.taskInstanceType);
+            instanceInterrupt.interrupt(JobTaskConverter.INSTANCE.toInterruptJobContext(context));
         }
     }
 

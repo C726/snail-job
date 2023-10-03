@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.server.job.task.generator.task.instance;
 
-import com.aizuda.easy.retry.client.model.InterruptJobDTO;
 import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.server.job.task.handler.interrupt.InterruptJobContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -21,11 +21,6 @@ public class ShardingTaskInstanceGenerator implements JobTaskInstanceGenerator {
 
     @Override
     public void generate(JobTaskInstanceGenerateContext context) {
-
-    }
-
-    @Override
-    public void interrupt(InterruptJobContext context) {
 
     }
 

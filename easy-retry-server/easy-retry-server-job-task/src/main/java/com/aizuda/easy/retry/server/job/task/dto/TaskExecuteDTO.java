@@ -9,9 +9,7 @@ import lombok.Data;
 @Data
 public class TaskExecuteDTO {
 
+    private Long jobId;
     private Long taskId;
     private String groupName;
-    private Integer parallelNum;
-    private Integer executorType;
-    private String executorName;
 }

@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.server.job.task.generator.task.instance;
 
-import com.aizuda.easy.retry.client.model.InterruptJobDTO;
 import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.server.job.task.handler.interrupt.InterruptJobContext;
 
 /**
  * @author www.byteblogs.com
@@ -13,7 +13,5 @@ public interface JobTaskInstanceGenerator {
     TaskInstanceTypeEnum getTaskInstanceType();
 
     void generate(JobTaskInstanceGenerateContext context);
-
-    void interrupt(InterruptJobContext context);
 
 }

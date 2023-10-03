@@ -1,0 +1,22 @@
+package com.aizuda.easy.retry.server.job.task.handler.callback;
+
+import lombok.Data;
+
+/**
+ * @author www.byteblogs.com
+ * @date 2023-10-03 23:13:05
+ * @since 2.4.0
+ */
+@Data
+public class ClientCallbackContext {
+
+    private Long jobId;
+
+    private Long taskId;
+
+    private Long taskInstanceId;
+
+    private String groupName;
+
+    private Integer taskStatus;
+}

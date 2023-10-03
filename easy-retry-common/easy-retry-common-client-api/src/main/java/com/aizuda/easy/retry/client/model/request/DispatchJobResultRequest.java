@@ -16,6 +16,13 @@ public class DispatchJobResultRequest {
 
     private Long taskId;
 
+    private Long taskInstanceId;
+
+    /**
+     * 任务类型
+     */
+    private Integer taskInstanceType;
+
     private String groupName;
 
     private Integer taskStatus;

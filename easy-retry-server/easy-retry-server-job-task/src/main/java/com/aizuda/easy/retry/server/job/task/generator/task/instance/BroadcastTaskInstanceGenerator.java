@@ -1,12 +1,12 @@
 package com.aizuda.easy.retry.server.job.task.generator.task.instance;
 
 import cn.hutool.core.lang.Assert;
-import com.aizuda.easy.retry.client.model.InterruptJobDTO;
 import com.aizuda.easy.retry.server.common.cache.CacheRegisterTable;
 import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.server.job.task.handler.interrupt.InterruptJobContext;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskInstance;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +15,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import java.text.MessageFormat;
 import java.util.Set;
 
 /**
@@ -52,8 +51,4 @@ public class BroadcastTaskInstanceGenerator implements JobTaskInstanceGenerator{
 
     }
 
-    @Override
-    public void interrupt(InterruptJobContext cancelJobDTO) {
-
-    }
 }

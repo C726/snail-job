@@ -43,10 +43,6 @@ public class ScanJobTaskActor extends AbstractActor {
 
     @Autowired
     private JobMapper jobMapper;
-    @Autowired
-    private JobTaskMapper jobTaskMapper;
-    @Autowired
-    protected ClientNodeAllocateHandler clientNodeAllocateHandler;
 
     private static final AtomicLong lastId = new AtomicLong(0L);
 

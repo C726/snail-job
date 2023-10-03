@@ -1,20 +1,17 @@
 package com.aizuda.easy.retry.server.job.task.scan;
 
 import akka.actor.AbstractActor;
-import cn.hutool.core.lang.Assert;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
-import com.aizuda.easy.retry.server.common.cache.CacheRegisterTable;
 import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
-import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
 import com.aizuda.easy.retry.server.job.task.BlockStrategy;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
 import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
-import com.aizuda.easy.retry.server.job.task.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
 import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGenerator;
+import com.aizuda.easy.retry.server.job.task.handler.timer.JobTimerWheelHandler;
 import com.aizuda.easy.retry.server.job.task.strategy.BlockStrategies;
-import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -40,8 +37,6 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class JobTaskPrepareActor extends AbstractActor {
 
-    @Autowired
-    private JobMapper jobMapper;
     @Autowired
     private JobTaskMapper jobTaskMapper;
     @Autowired

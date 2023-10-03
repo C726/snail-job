@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.job.task.generator.task.instance;
+package com.aizuda.easy.retry.server.job.task.handler.interrupt;
 
 import lombok.Data;
 
