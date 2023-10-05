@@ -63,6 +63,7 @@ public class ScanJobTaskActor extends AbstractActor {
 
     private void doScan(final ScanTask scanTask) {
 
+        log.info("job scan start");
         List<Job> jobs = listAvailableJobs(lastId.get(), scanTask);
         if (CollectionUtils.isEmpty(jobs)) {
             // 数据为空则休眠5s

@@ -50,6 +50,7 @@ public class JobTimerTask implements TimerTask {
                     JobTaskMapper jobTaskMapper = SpringContext.getBeanByType(JobTaskMapper.class);
                     JobTask jobTask = new JobTask();
                     jobTask.setId(jobTimerTaskDTO.getTaskId());
+                    jobTask.setExecutionAt(LocalDateTime.now());
                     jobTask.setTaskStatus(TaskStatusEnum.PROCESSING.getStatus());
                     Assert.isTrue(1 == jobTaskMapper.updateById(jobTask), () -> new EasyRetryServerException("更新任务失败"));
 

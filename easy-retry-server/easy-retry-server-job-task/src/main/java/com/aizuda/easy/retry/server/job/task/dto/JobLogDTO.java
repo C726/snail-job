@@ -33,7 +33,7 @@ public class JobLogDTO {
     /**
      * 执行的客户端信息
      */
-    private String clientAddress;
+    private String clientId;
 
     /**
      * 调度信息

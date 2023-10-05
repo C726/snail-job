@@ -71,12 +71,9 @@ public class ReportDispatchResultPostHttpRequestHandler extends PostHttpRequestH
         clientCallback.callback(context);
 
         JobLogDTO jobLogDTO = JobTaskConverter.INSTANCE.toJobLogDTO(dispatchJobResultRequest);
-        Optional.ofNullable(CacheRegisterTable.getServerNode(dispatchJobResultRequest.getGroupName(), hostId)).ifPresent(registerNodeInfo -> {
-            jobLogDTO.setClientAddress(registerNodeInfo.fullUrl());
-        });
-
         ExecuteResult executeResult = dispatchJobResultRequest.getExecuteResult();
         jobLogDTO.setMessage(executeResult.getMessage());
+        jobLogDTO.setClientId(hostId);
         ActorRef actorRef = ActorGenerator.jobLogActor();
         actorRef.tell(jobLogDTO, actorRef);
 

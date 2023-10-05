@@ -1,6 +1,7 @@
 package com.aizuda.easy.retry.server.job.task;
 
 import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
+import com.aizuda.easy.retry.server.job.task.dto.JobExecutorResultDTO;
 import com.aizuda.easy.retry.server.job.task.dto.JobLogDTO;
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
 import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGeneratorContext;
@@ -45,6 +46,7 @@ public interface JobTaskConverter {
     InterruptJobContext toInterruptJobContext(BlockStrategies.BlockStrategyContext context);
     JobLogMessage toJobLogMessage(JobLogDTO jobLogDTO);
     JobLogDTO toJobLogDTO(JobExecutorContext context);
+    JobLogDTO toJobLogDTO(JobExecutorResultDTO resultDTO);
 
     JobLogDTO toJobLogDTO(DispatchJobResultRequest request);
 

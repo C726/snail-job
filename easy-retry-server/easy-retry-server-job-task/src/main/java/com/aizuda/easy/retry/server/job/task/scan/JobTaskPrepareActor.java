@@ -41,8 +41,7 @@ public class JobTaskPrepareActor extends AbstractActor {
     private JobTaskMapper jobTaskMapper;
     @Autowired
     protected ClientNodeAllocateHandler clientNodeAllocateHandler;
-    @Autowired
-    private JobTaskGenerator jobTaskGenerator;
+
 
     @Override
     public Receive createReceive() {
@@ -62,36 +61,10 @@ public class JobTaskPrepareActor extends AbstractActor {
             .in(JobTask::getTaskStatus,
                 TaskStatusEnum.WAIT.getStatus(), TaskStatusEnum.PROCESSING.getStatus(),
                 TaskStatusEnum.INTERRUPTING.getStatus()));
-        if (Objects.isNull(jobTask)) {
-            jobTaskGenerator.generateJobTask(JobTaskConverter.INSTANCE.toJobTaskGeneratorContext(prepare));
-        } else {
-            if (!JobTimerWheelHandler.isExisted(prepare.getGroupName(), prepare.getJobId())) {
-                RegisterNodeInfo serverNode = clientNodeAllocateHandler.getServerNode(prepare.getGroupName());
-                if (Objects.isNull(serverNode)) {
-                    log.error("无可执行的客户端信息. jobId:[{}]", prepare.getJobId());
-                    return;
-                }
-
-                // 进入时间轮
-                long delay = prepare.getNextTriggerAt().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                        - System.currentTimeMillis();
-                JobTimerTaskDTO jobTimerTaskDTO = new JobTimerTaskDTO();
-                jobTimerTaskDTO.setTaskId(jobTask.getId());
-                jobTimerTaskDTO.setGroupName(jobTask.getGroupName());
-                jobTimerTaskDTO.setJobId(jobTask.getJobId());
-
-                JobTimerWheelHandler.register(prepare.getGroupName(), prepare.getJobId(),
-                        new JobTimerTask(jobTimerTaskDTO), delay, TimeUnit.MILLISECONDS);
-                return;
-            }
-
-            BlockStrategies.BlockStrategyContext blockStrategyContext = JobTaskConverter.INSTANCE.toBlockStrategyContext(jobTask);
-            BlockStrategy blockStrategy = BlockStrategies.BlockStrategyEnum.getBlockStrategy(
-                prepare.getBlockStrategy());
-            blockStrategyContext.setTaskInstanceType(prepare.getTaskInstanceType());
-            blockStrategy.block(blockStrategyContext);
+        if (Objects.nonNull(jobTask)) {
+            prepare.setExecutionAt(jobTask.getExecutionAt());
+            prepare.setTaskId(jobTask.getTaskId());
         }
-
 
     }
 }

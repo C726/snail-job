@@ -13,6 +13,7 @@ import com.aizuda.easy.retry.server.common.client.RpcClient;
 import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
+import com.aizuda.easy.retry.server.job.task.dto.JobExecutorResultDTO;
 import com.aizuda.easy.retry.server.job.task.dto.JobLogDTO;
 import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
@@ -58,48 +59,47 @@ public class ClusterJobExecutor extends AbstractJobExecutor {
 
         RegisterNodeInfo registerNodeInfo = CacheRegisterTable.getServerNode(jobTaskInstance.getGroupName(), jobTaskInstance.getClientId());
 
+        if (Objects.isNull(registerNodeInfo)) {
+            ActorRef actorRef = ActorGenerator.jobTaskExecutorResultActor();
+            JobExecutorResultDTO jobExecutorResultDTO = new JobExecutorResultDTO();
+            jobExecutorResultDTO.setTaskInstanceId(jobTaskInstance.getId());
+            jobExecutorResultDTO.setJobId(jobTaskInstance.getJobId());
+            jobExecutorResultDTO.setTaskId(jobTaskInstance.getTaskId());
+            jobExecutorResultDTO.setTaskStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
+            jobExecutorResultDTO.setMessage("中断任务失败.原因: 无可执行的客户端");
+            actorRef.tell(jobExecutorResultDTO, actorRef);
+            return;
+        }
+
         JobLogDTO jobLogDTO = JobTaskConverter.INSTANCE.toJobLogDTO(context);
-        if (Objects.nonNull(registerNodeInfo)) {
-            RpcClient rpcClient = RequestBuilder.<RpcClient, Result>newBuilder()
-                    .hostPort(registerNodeInfo.getHostPort())
-                    .groupName(registerNodeInfo.getGroupName())
-                    .hostId(registerNodeInfo.getHostId())
-                    .hostIp(registerNodeInfo.getHostIp())
-                    .contextPath(registerNodeInfo.getContextPath())
-                    .client(RpcClient.class)
-                    .build();
+        RpcClient rpcClient = RequestBuilder.<RpcClient, Result>newBuilder()
+                .hostPort(registerNodeInfo.getHostPort())
+                .groupName(registerNodeInfo.getGroupName())
+                .hostId(registerNodeInfo.getHostId())
+                .hostIp(registerNodeInfo.getHostIp())
+                .contextPath(registerNodeInfo.getContextPath())
+                .client(RpcClient.class)
+                .build();
 
-            Job job = jobMapper.selectById(jobTaskInstance.getJobId());
-            DispatchJobRequest dispatchJobRequest = new DispatchJobRequest();
-            dispatchJobRequest.setJobId(jobTaskInstance.getJobId());
-            dispatchJobRequest.setTaskId(jobTaskInstance.getTaskId());
-            dispatchJobRequest.setGroupName(jobTaskInstance.getGroupName());
-            dispatchJobRequest.setExecutorType(job.getExecutorType());
-            dispatchJobRequest.setExecutorName(job.getExecutorName());
-            dispatchJobRequest.setParallelNum(job.getParallelNum());
-            dispatchJobRequest.setTaskInstanceType(job.getTaskInstanceType());
-            dispatchJobRequest.setTaskInstanceId(jobTaskInstance.getId());
-            Result<Boolean> dispatch = rpcClient.dispatch(dispatchJobRequest);
-            if (dispatch.getStatus() == StatusEnum.YES.getStatus() && Objects.equals(dispatch.getData(), Boolean.TRUE)) {
-                jobLogDTO.setMessage("任务调度成功");
-            } else {
-                jobLogDTO.setMessage("任务调度失败.原因:" + dispatch.getMessage());
-            }
+        Job job = jobMapper.selectById(jobTaskInstance.getJobId());
+        DispatchJobRequest dispatchJobRequest = new DispatchJobRequest();
+        dispatchJobRequest.setJobId(jobTaskInstance.getJobId());
+        dispatchJobRequest.setTaskId(jobTaskInstance.getTaskId());
+        dispatchJobRequest.setGroupName(jobTaskInstance.getGroupName());
+        dispatchJobRequest.setExecutorType(job.getExecutorType());
+        dispatchJobRequest.setExecutorName(job.getExecutorName());
+        dispatchJobRequest.setParallelNum(job.getParallelNum());
+        dispatchJobRequest.setTaskInstanceType(job.getTaskInstanceType());
+        dispatchJobRequest.setTaskInstanceId(jobTaskInstance.getId());
+        Result<Boolean> dispatch = rpcClient.dispatch(dispatchJobRequest);
+        if (dispatch.getStatus() == StatusEnum.YES.getStatus() && Objects.equals(dispatch.getData(), Boolean.TRUE)) {
+            jobLogDTO.setMessage("任务调度成功");
         } else {
-            jobLogDTO.setMessage("任务调度失败.原因: 无可执行的客户端");
-
-            JobTask task = new JobTask();
-            task.setId(context.getTaskId());
-            task.setTaskStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
-            Assert.isTrue(1 == jobTaskMapper.updateById(task), ()-> new EasyRetryServerException("更新任务失败"));
-
-            jobTaskInstance.setId(jobTaskInstance.getId());
-            jobTaskInstance.setExecuteStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
-            Assert.isTrue(1 == jobTaskInstanceMapper.updateById(jobTaskInstance), ()-> new EasyRetryServerException("更新任务实例失败"));
-            ;
+            jobLogDTO.setMessage("任务调度失败.原因:" + dispatch.getMessage());
         }
 
         jobLogDTO.setTaskInstanceId(jobTaskInstance.getId());
+        jobLogDTO.setClientId(registerNodeInfo.getHostId());
         ActorRef actorRef = ActorGenerator.jobLogActor();
         actorRef.tell(jobLogDTO, actorRef);
     }

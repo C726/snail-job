@@ -3,6 +3,7 @@ package com.aizuda.easy.retry.server.job.task.scan;
 import akka.actor.AbstractActor;
 import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
+import com.aizuda.easy.retry.server.common.cache.CacheRegisterTable;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.JobLogDTO;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobLogMessageMapper;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 import javax.swing.text.html.Option;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -44,6 +46,12 @@ public class JobLogActor extends AbstractActor {
 
     private void saveLogMessage(JobLogDTO jobLogDTO) {
         JobLogMessage jobLogMessage = JobTaskConverter.INSTANCE.toJobLogMessage(jobLogDTO);
+        if (Objects.nonNull(jobLogDTO.getClientId())) {
+            Optional.ofNullable(CacheRegisterTable.getServerNode(jobLogDTO.getGroupName(), jobLogDTO.getClientId())).ifPresent(registerNodeInfo -> {
+                jobLogMessage.setClientAddress(registerNodeInfo.fullUrl());
+            });
+        }
+
         jobLogMessage.setCreateDt(LocalDateTime.now());
         jobLogMessage.setMessage(Optional.ofNullable(jobLogDTO.getMessage()).orElse(StrUtil.EMPTY));
         jobLogMessage.setTaskInstanceId(Optional.ofNullable(jobLogMessage.getTaskInstanceId()).orElse(0L));

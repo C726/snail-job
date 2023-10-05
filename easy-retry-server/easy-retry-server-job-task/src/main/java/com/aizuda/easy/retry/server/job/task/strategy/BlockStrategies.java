@@ -1,17 +1,27 @@
 package com.aizuda.easy.retry.server.job.task.strategy;
 
 import com.aizuda.easy.retry.common.core.context.SpringContext;
+import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.BlockStrategy;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
+import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
 import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGenerator;
 import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGeneratorContext;
 import com.aizuda.easy.retry.server.job.task.handler.interrupt.JobTaskInstanceInterrupt;
 import com.aizuda.easy.retry.server.job.task.handler.interrupt.JobTaskInstanceInterruptFactory;
+import com.aizuda.easy.retry.server.job.task.handler.timer.JobTimerWheelHandler;
+import com.aizuda.easy.retry.server.job.task.scan.JobTimerTask;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author: www.byteblogs.com
@@ -55,6 +65,11 @@ public class BlockStrategies {
          * 任务类型
          */
         private Integer taskInstanceType;
+
+        /**
+         * 下次触发时间
+         */
+        private LocalDateTime nextTriggerAt;
 
     }
 

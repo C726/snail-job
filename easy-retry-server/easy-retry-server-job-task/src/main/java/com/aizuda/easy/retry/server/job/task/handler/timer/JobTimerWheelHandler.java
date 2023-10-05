@@ -63,6 +63,7 @@ public class JobTimerWheelHandler implements Lifecycle {
         Timeout timeout = getTimeout(groupName, taskId);
         if (Objects.isNull(timeout)) {
             try {
+                log.info("加入时间轮. delay:[{}ms] taskId:[{}]", delay, taskId);
                 timeout = timer.newTimeout(task, delay, unit);
                 cache.put(getKey(groupName, taskId), timeout);
             } catch (Exception e) {

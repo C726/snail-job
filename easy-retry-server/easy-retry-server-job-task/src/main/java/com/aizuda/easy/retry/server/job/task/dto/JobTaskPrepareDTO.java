@@ -104,4 +104,11 @@ public class JobTaskPrepareDTO {
      */
     private Integer taskInstanceType;
 
+    private Long taskId;
+
+    /**
+     * 任务执行时间
+     */
+    private LocalDateTime executionAt;
+
 }

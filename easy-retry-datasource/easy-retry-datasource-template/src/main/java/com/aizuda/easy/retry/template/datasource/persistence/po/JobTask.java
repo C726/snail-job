@@ -37,9 +37,14 @@ public class JobTask implements Serializable {
     private String groupName;
 
     /**
-     * 任务id
+     * 任务信息id
      */
     private Long jobId;
+
+    /**
+     * 任务id
+     */
+    private Long taskId;
 
     /**
      * 重试次数
@@ -55,6 +60,11 @@ public class JobTask implements Serializable {
      * 创建时间
      */
     private LocalDateTime createDt;
+
+    /**
+     * 任务执行时间
+     */
+    private LocalDateTime executionAt;
 
     /**
      * 修改时间
