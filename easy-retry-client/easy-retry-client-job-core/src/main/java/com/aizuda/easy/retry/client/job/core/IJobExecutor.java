@@ -1,9 +1,7 @@
 package com.aizuda.easy.retry.client.job.core;
 
-import com.aizuda.easy.retry.client.job.core.dto.ExecuteResult;
+import com.aizuda.easy.retry.client.model.ExecuteResult;
 import com.aizuda.easy.retry.client.job.core.dto.JobContext;
-
-import java.util.concurrent.Callable;
 
 /**
  * job执行者

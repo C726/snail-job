@@ -3,12 +3,13 @@ package com.aizuda.easy.retry.client.job.core.client;
 import com.aizuda.easy.retry.client.common.proxy.RequestBuilder;
 import com.aizuda.easy.retry.client.job.core.cache.JobExecutorInfoCache;
 import com.aizuda.easy.retry.client.job.core.cache.ThreadPoolCache;
-import com.aizuda.easy.retry.client.job.core.dto.ExecuteResult;
+import com.aizuda.easy.retry.client.model.ExecuteResult;
 import com.aizuda.easy.retry.client.job.core.dto.JobContext;
 import com.aizuda.easy.retry.client.job.core.dto.JobExecutorInfo;
 import com.aizuda.easy.retry.client.model.request.DispatchJobRequest;
 import com.aizuda.easy.retry.client.model.InterruptJobDTO;
 import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
+import com.aizuda.easy.retry.common.core.enums.StatusEnum;
 import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.NettyResult;
@@ -65,14 +66,20 @@ public class JobEndPoint {
             @Override
             public void onSuccess(ExecuteResult result) {
                 // 上报执行成功
-                log.error("任务执行成功 [{}]", JsonUtil.toJsonString(result));
+                log.info("任务执行成功 [{}]", JsonUtil.toJsonString(result));
                 DispatchJobResultRequest dispatchJobRequest = new DispatchJobResultRequest();
+                if (result.getStatus() == StatusEnum.NO.getStatus()) {
+                    dispatchJobRequest.setTaskStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
+                } else {
+                    dispatchJobRequest.setTaskStatus(TaskStatusEnum.PROCESSED_SUCCESS.getStatus());
+                }
+
                 dispatchJobRequest.setTaskId(dispatchJob.getTaskId());
                 dispatchJobRequest.setGroupName(dispatchJob.getGroupName());
                 dispatchJobRequest.setJobId(dispatchJob.getJobId());
                 dispatchJobRequest.setTaskInstanceId(dispatchJob.getTaskInstanceId());
-                dispatchJobRequest.setTaskStatus(TaskStatusEnum.PROCESSED_SUCCESS.getStatus());
                 dispatchJobRequest.setTaskInstanceType(dispatchJob.getTaskInstanceType());
+                dispatchJobRequest.setExecuteResult(result);
                 CLIENT.dispatchResult(dispatchJobRequest);
             }
 
@@ -86,8 +93,8 @@ public class JobEndPoint {
                 dispatchJobRequest.setJobId(dispatchJob.getJobId());
                 dispatchJobRequest.setTaskInstanceId(dispatchJob.getTaskInstanceId());
                 dispatchJobRequest.setTaskStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
-                dispatchJobRequest.setErrorReason(t.getMessage());
                 dispatchJobRequest.setTaskInstanceType(dispatchJob.getTaskInstanceType());
+                dispatchJobRequest.setExecuteResult(ExecuteResult.failure(null, t.getMessage()));
                 CLIENT.dispatchResult(dispatchJobRequest);
             }
         }, threadPool);

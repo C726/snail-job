@@ -1,5 +1,6 @@
 package com.aizuda.easy.retry.client.model.request;
 
+import com.aizuda.easy.retry.client.model.ExecuteResult;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
@@ -27,5 +28,6 @@ public class DispatchJobResultRequest {
 
     private Integer taskStatus;
 
-    private String errorReason;
+    private ExecuteResult executeResult;
+
 }

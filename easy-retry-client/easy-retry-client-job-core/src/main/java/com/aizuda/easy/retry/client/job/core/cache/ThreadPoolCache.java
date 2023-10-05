@@ -17,12 +17,17 @@ public class ThreadPoolCache {
     private static final ConcurrentHashMap<Long, ThreadPoolExecutor> CACHE_THREAD_POOL = new ConcurrentHashMap<>();
 
     public static ThreadPoolExecutor createThreadPool(Long taskId, int parallelNum) {
-        Supplier<ThreadPoolExecutor> supplier = () -> new ThreadPoolExecutor(
-                parallelNum, parallelNum, 10, TimeUnit.SECONDS, new LinkedBlockingQueue<>()
-        );
+        Supplier<ThreadPoolExecutor> supplier = () -> {
 
+            ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(
+                    parallelNum, parallelNum, 10, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
+            threadPoolExecutor.allowCoreThreadTimeOut(true);
+            return threadPoolExecutor;
+         };
+
+        ThreadPoolExecutor threadPoolExecutor = supplier.get();
         CACHE_THREAD_POOL.putIfAbsent(taskId, supplier.get());
-        return getThreadPool(taskId);
+        return threadPoolExecutor;
     }
 
     public static ThreadPoolExecutor getThreadPool(Long taskId) {

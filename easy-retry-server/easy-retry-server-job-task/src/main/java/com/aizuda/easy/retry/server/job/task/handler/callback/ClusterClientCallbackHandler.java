@@ -1,5 +1,7 @@
 package com.aizuda.easy.retry.server.job.task.handler.callback;
 
+import cn.hutool.core.lang.Assert;
+import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
@@ -8,7 +10,6 @@ import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskInstance;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * @author www.byteblogs.com
@@ -35,13 +36,12 @@ public class ClusterClientCallbackHandler extends AbstractClientCallbackHandler 
         JobTask task = new JobTask();
         task.setId(context.getTaskId());
         task.setTaskStatus(context.getTaskStatus());
-        jobTaskMapper.updateById(task);
+        Assert.isTrue(1 == jobTaskMapper.updateById(task), ()-> new EasyRetryServerException("更新任务失败"));
 
         JobTaskInstance jobTaskInstance = new JobTaskInstance();
-        task.setId(context.getTaskInstanceId());
-        task.setTaskStatus(context.getTaskStatus());
-        jobTaskInstanceMapper.updateById(jobTaskInstance);
-
+        jobTaskInstance.setId(context.getTaskInstanceId());
+        jobTaskInstance.setExecuteStatus(context.getTaskStatus());
+        Assert.isTrue(1 == jobTaskInstanceMapper.updateById(jobTaskInstance), ()-> new EasyRetryServerException("更新任务实例失败"));
     }
 
 }

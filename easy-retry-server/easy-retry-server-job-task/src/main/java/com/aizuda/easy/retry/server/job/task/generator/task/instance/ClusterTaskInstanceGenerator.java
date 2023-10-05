@@ -1,6 +1,7 @@
 package com.aizuda.easy.retry.server.job.task.generator.task.instance;
 
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * @author www.byteblogs.com
@@ -21,7 +23,7 @@ import java.util.Objects;
  */
 @Component
 @Slf4j
-public class ClusterTaskInstanceGenerator implements JobTaskInstanceGenerator {
+public class ClusterTaskInstanceGenerator extends AbstractJobTaskInstanceGenerator {
 
     @Autowired
     protected ClientNodeAllocateHandler clientNodeAllocateHandler;
@@ -34,7 +36,7 @@ public class ClusterTaskInstanceGenerator implements JobTaskInstanceGenerator {
     }
 
     @Override
-    public void generate(JobTaskInstanceGenerateContext context) {
+    public void doGenerate(JobTaskInstanceGenerateContext context) {
         // 生成可执行任务
         RegisterNodeInfo serverNode = clientNodeAllocateHandler.getServerNode(context.getGroupName());
         if (Objects.isNull(serverNode)) {
@@ -45,6 +47,7 @@ public class ClusterTaskInstanceGenerator implements JobTaskInstanceGenerator {
         // 新增任务实例
         JobTaskInstance jobTaskInstance = JobTaskConverter.INSTANCE.toJobTaskInstance(context);
         jobTaskInstance.setClientId(serverNode.getHostId());
+        jobTaskInstance.setResultMessage(Optional.ofNullable(jobTaskInstance.getResultMessage()).orElse(StrUtil.EMPTY));
         Assert.isTrue(1 == jobTaskInstanceMapper.insert(jobTaskInstance), () -> new EasyRetryServerException("新增任务实例失败"));
     }
 

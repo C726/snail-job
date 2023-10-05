@@ -2,6 +2,7 @@ package com.aizuda.easy.retry.server.job.task.handler.request;
 
 import akka.actor.ActorRef;
 import cn.hutool.core.net.url.UrlQuery;
+import com.aizuda.easy.retry.client.model.ExecuteResult;
 import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
 import com.aizuda.easy.retry.common.core.enums.HeadersEnum;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
@@ -30,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import static com.aizuda.easy.retry.common.core.constant.SystemConstants.HTTP_PATH.REPORT_JOB_DISPATCH_RESULT;
@@ -73,6 +75,8 @@ public class ReportDispatchResultPostHttpRequestHandler extends PostHttpRequestH
             jobLogDTO.setClientAddress(registerNodeInfo.fullUrl());
         });
 
+        ExecuteResult executeResult = dispatchJobResultRequest.getExecuteResult();
+        jobLogDTO.setMessage(executeResult.getMessage());
         ActorRef actorRef = ActorGenerator.jobLogActor();
         actorRef.tell(jobLogDTO, actorRef);
 

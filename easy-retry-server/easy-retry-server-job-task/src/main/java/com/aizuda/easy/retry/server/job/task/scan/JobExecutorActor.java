@@ -29,9 +29,6 @@ import org.springframework.stereotype.Component;
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 @Slf4j
 public class JobExecutorActor extends AbstractActor {
-
-    @Autowired
-    private JobTaskMapper jobTaskMapper;
     @Autowired
     private JobMapper jobMapper;
 
@@ -42,17 +39,12 @@ public class JobExecutorActor extends AbstractActor {
                 doExecute(taskExecute);
             } catch (Exception e) {
                 LogUtils.error(log, "job executor exception. [{}]", taskExecute, e);
-
-                JobTask jobTask = new JobTask();
-                jobTask.setId(taskExecute.getTaskId());
-                jobTask.setTaskStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
-                Assert.isTrue(1 == jobTaskMapper.updateById(jobTask), () -> new EasyRetryServerException("更新任务失败"));
+                // TODO 触发重试机制
             }
         }).build();
     }
 
     private void doExecute(final TaskExecuteDTO taskExecute) {
-
         Job job = jobMapper.selectById(taskExecute.getJobId());
         JobExecutor jobExecutor = JobExecutorFactory.getJobExecutor(job.getTaskInstanceType());
 

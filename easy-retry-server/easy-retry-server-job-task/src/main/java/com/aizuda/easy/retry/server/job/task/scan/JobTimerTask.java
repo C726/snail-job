@@ -59,13 +59,14 @@ public class JobTimerTask implements TimerTask {
                     jobTaskInstance.setExecuteStatus(TaskStatusEnum.PROCESSING.getStatus());
                     Assert.isTrue(1 == jobTaskInstanceMapper.update(jobTaskInstance,
                                     new LambdaUpdateWrapper<JobTaskInstance>().eq(JobTaskInstance::getTaskId, jobTimerTaskDTO.getTaskId())),
-                            () -> new EasyRetryServerException("更新任务失败"));
+                            () -> new EasyRetryServerException("更新任务实例失败. [{}]", jobTimerTaskDTO.getTaskId()));
                 }
             });
 
             TaskExecuteDTO taskExecuteDTO = new TaskExecuteDTO();
             taskExecuteDTO.setTaskId(jobTimerTaskDTO.getTaskId());
             taskExecuteDTO.setGroupName(jobTimerTaskDTO.getGroupName());
+            taskExecuteDTO.setJobId(jobTimerTaskDTO.getJobId());
             ActorRef actorRef = ActorGenerator.jobTaskExecutorActor();
             actorRef.tell(taskExecuteDTO, actorRef);
         } catch (Exception e) {

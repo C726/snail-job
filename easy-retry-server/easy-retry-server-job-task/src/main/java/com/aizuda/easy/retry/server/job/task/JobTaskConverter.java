@@ -45,9 +45,7 @@ public interface JobTaskConverter {
     InterruptJobContext toInterruptJobContext(BlockStrategies.BlockStrategyContext context);
     JobLogMessage toJobLogMessage(JobLogDTO jobLogDTO);
     JobLogDTO toJobLogDTO(JobExecutorContext context);
-    @Mappings(
-            @Mapping(source = "errorReason", target = "message")
-    )
+
     JobLogDTO toJobLogDTO(DispatchJobResultRequest request);
 
     ClientCallbackContext toClientCallbackContext(DispatchJobResultRequest request);

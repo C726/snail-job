@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.client.job.core.handler;
 
 import com.aizuda.easy.retry.client.job.core.IJobExecutor;
-import com.aizuda.easy.retry.client.job.core.dto.ExecuteResult;
+import com.aizuda.easy.retry.client.model.ExecuteResult;
 import com.aizuda.easy.retry.client.job.core.dto.JobContext;
 
 /**
