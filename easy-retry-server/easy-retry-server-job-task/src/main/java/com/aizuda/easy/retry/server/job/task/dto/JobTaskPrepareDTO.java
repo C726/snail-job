@@ -106,6 +106,8 @@ public class JobTaskPrepareDTO {
 
     private Long taskId;
 
+    private String clientId;
+
     /**
      * 任务执行时间
      */

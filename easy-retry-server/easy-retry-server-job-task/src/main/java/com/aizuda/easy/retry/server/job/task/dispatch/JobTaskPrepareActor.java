@@ -1,17 +1,10 @@
-package com.aizuda.easy.retry.server.job.task.scan;
+package com.aizuda.easy.retry.server.job.task.dispatch;
 
 import akka.actor.AbstractActor;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
-import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
-import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
-import com.aizuda.easy.retry.server.job.task.BlockStrategy;
-import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
-import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
 import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
-import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGenerator;
-import com.aizuda.easy.retry.server.job.task.handler.timer.JobTimerWheelHandler;
-import com.aizuda.easy.retry.server.job.task.strategy.BlockStrategies;
+import com.aizuda.easy.retry.server.job.task.handler.prepare.JobPrePareHandler;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -21,9 +14,8 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import java.time.ZoneId;
+import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 调度任务准备阶段
@@ -40,8 +32,7 @@ public class JobTaskPrepareActor extends AbstractActor {
     @Autowired
     private JobTaskMapper jobTaskMapper;
     @Autowired
-    protected ClientNodeAllocateHandler clientNodeAllocateHandler;
-
+    private List<JobPrePareHandler> prePareHandlers;
 
     @Override
     public Receive createReceive() {
@@ -61,9 +52,19 @@ public class JobTaskPrepareActor extends AbstractActor {
             .in(JobTask::getTaskStatus,
                 TaskStatusEnum.WAIT.getStatus(), TaskStatusEnum.PROCESSING.getStatus(),
                 TaskStatusEnum.INTERRUPTING.getStatus()));
+
+        Integer status = null;
         if (Objects.nonNull(jobTask)) {
             prepare.setExecutionAt(jobTask.getExecutionAt());
-            prepare.setTaskId(jobTask.getTaskId());
+            prepare.setTaskId(jobTask.getId());
+            status = jobTask.getTaskStatus();
+        }
+
+        for (JobPrePareHandler prePareHandler : prePareHandlers) {
+            if (prePareHandler.matches(status)) {
+                prePareHandler.handler(prepare);
+                return;
+            }
         }
 
     }

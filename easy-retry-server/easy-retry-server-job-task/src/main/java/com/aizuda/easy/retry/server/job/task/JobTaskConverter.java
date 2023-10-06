@@ -1,9 +1,8 @@
 package com.aizuda.easy.retry.server.job.task;
 
+import com.aizuda.easy.retry.client.model.request.DispatchJobRequest;
 import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
-import com.aizuda.easy.retry.server.job.task.dto.JobExecutorResultDTO;
-import com.aizuda.easy.retry.server.job.task.dto.JobLogDTO;
-import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
+import com.aizuda.easy.retry.server.job.task.dto.*;
 import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGeneratorContext;
 import com.aizuda.easy.retry.server.job.task.handler.callback.ClientCallbackContext;
 import com.aizuda.easy.retry.server.job.task.handler.executor.JobExecutorContext;
@@ -34,21 +33,39 @@ public interface JobTaskConverter {
     JobTaskPrepareDTO toJobTaskPrepare(Job job);
 
     JobTaskGeneratorContext toJobTaskGeneratorContext(JobTaskPrepareDTO jobTaskPrepareDTO);
+
     JobTaskGeneratorContext toJobTaskGeneratorContext(BlockStrategies.BlockStrategyContext context);
+
     JobTaskGeneratorContext toJobTaskGeneratorContext(InterruptJobContext context);
+
     JobTaskInstanceGenerateContext toJobTaskInstanceGenerateContext(JobTaskGeneratorContext context);
+
     JobTaskInstance toJobTaskInstance(JobTaskInstanceGenerateContext context);
 
-    @Mappings(
-            @Mapping(source = "id", target = "taskId")
-    )
-    BlockStrategies.BlockStrategyContext toBlockStrategyContext(JobTask jobTask);
+    BlockStrategies.BlockStrategyContext toBlockStrategyContext(JobTaskPrepareDTO prepareDTO);
+
     InterruptJobContext toInterruptJobContext(BlockStrategies.BlockStrategyContext context);
+
     JobLogMessage toJobLogMessage(JobLogDTO jobLogDTO);
+
     JobLogDTO toJobLogDTO(JobExecutorContext context);
+
     JobLogDTO toJobLogDTO(JobExecutorResultDTO resultDTO);
+
+    JobLogDTO toJobLogDTO(BaseDTO baseDTO);
 
     JobLogDTO toJobLogDTO(DispatchJobResultRequest request);
 
     ClientCallbackContext toClientCallbackContext(DispatchJobResultRequest request);
+
+    DispatchJobRequest toDispatchJobRequest(RealJobExecutorDTO realJobExecutorDTO);
+
+    @Mappings({
+            @Mapping(source = "job.groupName", target = "groupName"),
+            @Mapping(source = "jobTaskInstance.id", target = "taskInstanceId"),
+            @Mapping(source = "jobTaskInstance.argsStr", target = "argsStr"),
+            @Mapping(source = "jobTaskInstance.argsType", target = "argsType"),
+            @Mapping(source = "jobTaskInstance.extAttrs", target = "extAttrs")
+    })
+    RealJobExecutorDTO toRealJobExecutorDTO(Job job, JobTaskInstance jobTaskInstance);
 }

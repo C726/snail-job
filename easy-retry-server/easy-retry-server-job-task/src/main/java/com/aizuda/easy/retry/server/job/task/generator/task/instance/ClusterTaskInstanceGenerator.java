@@ -7,7 +7,9 @@ import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
+import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskInstance;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +31,8 @@ public class ClusterTaskInstanceGenerator extends AbstractJobTaskInstanceGenerat
     protected ClientNodeAllocateHandler clientNodeAllocateHandler;
     @Autowired
     private JobTaskInstanceMapper jobTaskInstanceMapper;
+    @Autowired
+    private JobMapper jobMapper;
 
     @Override
     public TaskInstanceTypeEnum getTaskInstanceType() {
@@ -44,9 +48,14 @@ public class ClusterTaskInstanceGenerator extends AbstractJobTaskInstanceGenerat
             return;
         }
 
+        Job job = jobMapper.selectById(context.getJobId());
+
         // 新增任务实例
         JobTaskInstance jobTaskInstance = JobTaskConverter.INSTANCE.toJobTaskInstance(context);
         jobTaskInstance.setClientId(serverNode.getHostId());
+        jobTaskInstance.setArgsType(job.getArgsType());
+        jobTaskInstance.setArgsStr(job.getArgsStr());
+        jobTaskInstance.setExtAttrs(job.getExtAttrs());
         jobTaskInstance.setResultMessage(Optional.ofNullable(jobTaskInstance.getResultMessage()).orElse(StrUtil.EMPTY));
         Assert.isTrue(1 == jobTaskInstanceMapper.insert(jobTaskInstance), () -> new EasyRetryServerException("新增任务实例失败"));
     }

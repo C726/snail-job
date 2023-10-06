@@ -1,10 +1,10 @@
-package com.aizuda.easy.retry.server.job.task.scan.prepare;
+package com.aizuda.easy.retry.server.job.task.handler.prepare;
 
 import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
 import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
 import com.aizuda.easy.retry.server.job.task.handler.timer.JobTimerWheelHandler;
-import com.aizuda.easy.retry.server.job.task.scan.JobTimerTask;
+import com.aizuda.easy.retry.server.job.task.handler.timer.JobTimerTask;
 import org.springframework.stereotype.Component;
 
 import java.time.ZoneId;

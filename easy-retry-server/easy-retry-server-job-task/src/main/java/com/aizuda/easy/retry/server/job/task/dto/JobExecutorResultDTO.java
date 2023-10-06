@@ -2,6 +2,8 @@ package com.aizuda.easy.retry.server.job.task.dto;
 
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author www.byteblogs.com
  * @date 2023-10-05 17:18:38
@@ -14,7 +16,7 @@ public class JobExecutorResultDTO {
 
     private Long taskId;
 
-    private Long taskInstanceId;
+    private List<Long> taskInstanceIds;
 
     private String groupName;
 
@@ -23,7 +25,5 @@ public class JobExecutorResultDTO {
     private String message;
 
     private String clientId;
-
-    private boolean isInterrupted;
 
 }

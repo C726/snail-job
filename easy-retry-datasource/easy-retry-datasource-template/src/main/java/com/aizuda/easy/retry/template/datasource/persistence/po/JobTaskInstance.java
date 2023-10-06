@@ -57,6 +57,11 @@ public class JobTaskInstance implements Serializable {
     private Integer executeStatus;
 
     /**
+     * 重试次数
+     */
+    private Integer retryCount;
+
+    /**
      * 执行结果
      */
     private String resultMessage;
@@ -65,6 +70,21 @@ public class JobTaskInstance implements Serializable {
      * 客户端ID
      */
     private String clientId;
+
+    /**
+     * 执行方法参数
+     */
+    private String argsStr;
+
+    /**
+     * 参数类型 text/json
+     */
+    private String argsType;
+
+    /**
+     * 扩展字段
+     */
+    private String extAttrs;
 
     /**
      * 创建时间

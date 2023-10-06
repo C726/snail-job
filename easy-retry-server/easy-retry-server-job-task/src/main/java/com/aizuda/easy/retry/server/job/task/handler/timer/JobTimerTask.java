@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.job.task.scan;
+package com.aizuda.easy.retry.server.job.task.handler.timer;
 
 import akka.actor.ActorRef;
 import cn.hutool.core.lang.Assert;

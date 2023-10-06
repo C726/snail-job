@@ -28,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.Objects;
 
 /**
@@ -43,8 +44,6 @@ public class ClusterTaskInstanceInterrupt extends AbstractJobTaskInstanceInterru
     protected ClientNodeAllocateHandler clientNodeAllocateHandler;
     @Autowired
     private JobTaskInstanceMapper jobTaskInstanceMapper;
-    @Autowired
-    private JobTaskMapper jobTaskMapper;
 
     @Override
     public TaskInstanceTypeEnum getTaskInstanceType() {
@@ -82,7 +81,7 @@ public class ClusterTaskInstanceInterrupt extends AbstractJobTaskInstanceInterru
 
         ActorRef actorRef = ActorGenerator.jobTaskExecutorResultActor();
         JobExecutorResultDTO jobExecutorResultDTO = new JobExecutorResultDTO();
-        jobExecutorResultDTO.setTaskInstanceId(jobTaskInstance.getId());
+        jobExecutorResultDTO.setTaskInstanceIds(Collections.singletonList(jobTaskInstance.getId()));
         jobExecutorResultDTO.setJobId(jobTaskInstance.getJobId());
         jobExecutorResultDTO.setTaskId(jobTaskInstance.getTaskId());
         jobExecutorResultDTO.setTaskStatus(taskStatus);

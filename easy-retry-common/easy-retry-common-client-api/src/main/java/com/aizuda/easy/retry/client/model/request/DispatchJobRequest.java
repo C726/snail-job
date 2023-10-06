@@ -36,5 +36,8 @@ public class DispatchJobRequest {
     @NotBlank(message = "executorName 不能为空")
     private String executorName;
 
+    private Integer shardingTotal;
+
+    private Integer shardingIndex;
 
 }

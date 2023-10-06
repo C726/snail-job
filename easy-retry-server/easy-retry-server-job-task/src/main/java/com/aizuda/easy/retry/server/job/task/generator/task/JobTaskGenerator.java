@@ -12,7 +12,7 @@ import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
 import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGenerateContext;
 import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGenerator;
 import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGeneratorFactory;
-import com.aizuda.easy.retry.server.job.task.scan.JobTimerTask;
+import com.aizuda.easy.retry.server.job.task.handler.timer.JobTimerTask;
 import com.aizuda.easy.retry.server.job.task.handler.timer.JobTimerWheelHandler;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;

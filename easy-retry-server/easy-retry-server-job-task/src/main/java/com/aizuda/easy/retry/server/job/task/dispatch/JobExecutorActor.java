@@ -1,19 +1,14 @@
-package com.aizuda.easy.retry.server.job.task.scan;
+package com.aizuda.easy.retry.server.job.task.dispatch;
 
 import akka.actor.AbstractActor;
-import cn.hutool.core.lang.Assert;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
-import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.dto.TaskExecuteDTO;
-import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
 import com.aizuda.easy.retry.server.job.task.handler.executor.JobExecutor;
 import com.aizuda.easy.retry.server.job.task.handler.executor.JobExecutorContext;
 import com.aizuda.easy.retry.server.job.task.handler.executor.JobExecutorFactory;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
-import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -39,7 +34,6 @@ public class JobExecutorActor extends AbstractActor {
                 doExecute(taskExecute);
             } catch (Exception e) {
                 LogUtils.error(log, "job executor exception. [{}]", taskExecute, e);
-                // TODO 触发重试机制
             }
         }).build();
     }

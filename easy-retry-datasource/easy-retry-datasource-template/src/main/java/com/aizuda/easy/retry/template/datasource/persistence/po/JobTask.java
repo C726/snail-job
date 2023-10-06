@@ -42,16 +42,6 @@ public class JobTask implements Serializable {
     private Long jobId;
 
     /**
-     * 任务id
-     */
-    private Long taskId;
-
-    /**
-     * 重试次数
-     */
-    private Integer retryCount;
-
-    /**
      * 任务状态 0、失败 1、成功
      */
     private Integer taskStatus;

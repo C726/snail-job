@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.job.task.scan.prepare;
+package com.aizuda.easy.retry.server.job.task.handler.prepare;
 
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
 
