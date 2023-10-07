@@ -59,7 +59,6 @@ public class ReportDispatchResultPostHttpRequestHandler extends PostHttpRequestH
     public String doHandler(String content, UrlQuery query, HttpHeaders headers) {
         LogUtils.info(log, "Client Callback Request. content:[{}]", content);
 
-        String hostId = headers.get(HeadersEnum.HOST_ID.getKey());
         EasyRetryRequest retryRequest = JsonUtil.parseObject(content, EasyRetryRequest.class);
         Object[] args = retryRequest.getArgs();
 
@@ -70,12 +69,12 @@ public class ReportDispatchResultPostHttpRequestHandler extends PostHttpRequestH
         ClientCallbackContext context = JobTaskConverter.INSTANCE.toClientCallbackContext(dispatchJobResultRequest);
         clientCallback.callback(context);
 
-        JobLogDTO jobLogDTO = JobTaskConverter.INSTANCE.toJobLogDTO(dispatchJobResultRequest);
-        ExecuteResult executeResult = dispatchJobResultRequest.getExecuteResult();
-        jobLogDTO.setMessage(executeResult.getMessage());
-        jobLogDTO.setClientId(hostId);
-        ActorRef actorRef = ActorGenerator.jobLogActor();
-        actorRef.tell(jobLogDTO, actorRef);
+//        JobLogDTO jobLogDTO = JobTaskConverter.INSTANCE.toJobLogDTO(dispatchJobResultRequest);
+//        ExecuteResult executeResult = dispatchJobResultRequest.getExecuteResult();
+//        jobLogDTO.setMessage(executeResult.getMessage());
+//        jobLogDTO.setClientId(hostId);
+//        ActorRef actorRef = ActorGenerator.jobLogActor();
+//        actorRef.tell(jobLogDTO, actorRef);
 
         return JsonUtil.toJsonString(new NettyResult(StatusEnum.YES.getStatus(), "Report Dispatch Result Processed Successfully", Boolean.TRUE, retryRequest.getReqId()));
     }

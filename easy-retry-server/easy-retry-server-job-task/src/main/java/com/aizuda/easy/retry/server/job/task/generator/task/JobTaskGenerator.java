@@ -61,7 +61,7 @@ public class JobTaskGenerator {
         }
 
         // 生成一个新的任务
-        jobTask.setTaskStatus(TaskStatusEnum.WAIT.getStatus());
+        jobTask.setTaskStatus(TaskStatusEnum.WAITING.getStatus());
         Assert.isTrue(1 == jobTaskMapper.insert(jobTask), () -> new EasyRetryServerException("新增调度任务失败.jobId:[{}]", context.getJobId()));
 
         // 生成任务实例 集群模式 广播模式 分片模式

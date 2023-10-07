@@ -22,7 +22,7 @@ public class WaitJobPrepareHandler extends AbstractJobPrePareHandler {
 
     @Override
     public boolean matches(Integer status) {
-        return TaskStatusEnum.WAIT.getStatus() == status;
+        return TaskStatusEnum.WAITING.getStatus() == status;
     }
 
     @Override

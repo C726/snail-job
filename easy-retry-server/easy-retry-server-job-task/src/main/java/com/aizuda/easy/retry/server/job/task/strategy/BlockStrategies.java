@@ -6,8 +6,8 @@ import com.aizuda.easy.retry.server.job.task.BlockStrategy;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGenerator;
 import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGeneratorContext;
-import com.aizuda.easy.retry.server.job.task.handler.interrupt.JobTaskInstanceInterrupt;
-import com.aizuda.easy.retry.server.job.task.handler.interrupt.JobTaskInstanceInterruptFactory;
+import com.aizuda.easy.retry.server.job.task.handler.stop.JobTaskInstanceStopHandler;
+import com.aizuda.easy.retry.server.job.task.handler.stop.JobTaskInstanceStopFactory;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -78,7 +78,7 @@ public class BlockStrategies {
         @Override
         public void block(final BlockStrategyContext context) {
             log.warn("阻塞策略为覆盖. jobId:[{}]", context.getJobId());
-            JobTaskInstanceInterrupt instanceInterrupt = JobTaskInstanceInterruptFactory.getJobTaskInstanceInterrupt(context.taskInstanceType);
+            JobTaskInstanceStopHandler instanceInterrupt = JobTaskInstanceStopFactory.getJobTaskInstanceInterrupt(context.taskInstanceType);
             instanceInterrupt.interrupt(JobTaskConverter.INSTANCE.toInterruptJobContext(context));
         }
     }

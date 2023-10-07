@@ -26,4 +26,8 @@ public class JobExecutorResultDTO {
 
     private String clientId;
 
+    private Integer taskInstanceType;
+
+    private Object result;
+
 }

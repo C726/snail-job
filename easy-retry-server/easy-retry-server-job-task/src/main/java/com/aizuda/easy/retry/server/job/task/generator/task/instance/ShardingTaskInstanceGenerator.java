@@ -8,7 +8,6 @@ import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
-import com.aizuda.easy.retry.server.job.task.handler.interrupt.InterruptJobContext;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
@@ -31,7 +30,7 @@ import java.util.*;
  */
 @Component
 @Slf4j
-public class ShardingTaskInstanceGenerator implements JobTaskInstanceGenerator {
+public class ShardingTaskInstanceGenerator extends AbstractJobTaskInstanceGenerator {
 
     @Autowired
     private JobMapper jobMapper;
@@ -46,7 +45,7 @@ public class ShardingTaskInstanceGenerator implements JobTaskInstanceGenerator {
     }
 
     @Override
-    public void generate(JobTaskInstanceGenerateContext context) {
+    public void doGenerate(JobTaskInstanceGenerateContext context) {
 
         Set<RegisterNodeInfo> serverNodes = CacheRegisterTable.getServerNodeSet(context.getGroupName());
         if (CollectionUtils.isEmpty(serverNodes)) {

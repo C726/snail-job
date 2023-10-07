@@ -25,7 +25,7 @@ public class ProcessingJobPrepareHandler extends AbstractJobPrePareHandler {
     private JobTaskInstanceMapper jobTaskInstanceMapper;
     @Override
     public boolean matches(Integer status) {
-        return TaskStatusEnum.PROCESSING.getStatus() == status;
+        return TaskStatusEnum.RUNNING.getStatus() == status;
     }
 
     @Override

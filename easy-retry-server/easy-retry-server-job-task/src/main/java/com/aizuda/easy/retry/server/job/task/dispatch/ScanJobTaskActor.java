@@ -6,6 +6,7 @@ import cn.hutool.core.lang.Assert;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
+import com.aizuda.easy.retry.server.common.cache.CacheConsumerGroup;
 import com.aizuda.easy.retry.server.common.dto.ScanTask;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
@@ -79,7 +80,8 @@ public class ScanJobTaskActor extends AbstractActor {
         lastId.set(jobs.get(jobs.size() - 1).getId());
 
         for (Job job : jobs) {
-
+            // TODO 临时放到这里
+            CacheConsumerGroup.addOrUpdate(job.getGroupName());
             JobTaskPrepareDTO jobTaskPrepare = JobTaskConverter.INSTANCE.toJobTaskPrepare(job);
 
             // 更新下次触发时间

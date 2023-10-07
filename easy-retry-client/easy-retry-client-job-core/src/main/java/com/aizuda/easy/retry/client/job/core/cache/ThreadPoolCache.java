@@ -9,8 +9,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /**
+ * TODO 任务执行完成了，该如何优雅的终止线程池?????
+ *
  * @author: www.byteblogs.com
  * @date : 2023-09-27 17:12
+ * @since : 2.4.0
  */
 @Component
 public class ThreadPoolCache {
@@ -34,4 +37,8 @@ public class ThreadPoolCache {
         return CACHE_THREAD_POOL.get(taskId);
     }
 
+    public static void stopThreadPool(Long taskId) {
+        ThreadPoolExecutor threadPoolExecutor = CACHE_THREAD_POOL.get(taskId);
+        threadPoolExecutor.shutdownNow();
+    }
 }

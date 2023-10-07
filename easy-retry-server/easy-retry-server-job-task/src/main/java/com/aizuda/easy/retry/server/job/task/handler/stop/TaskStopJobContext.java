@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.job.task.handler.interrupt;
+package com.aizuda.easy.retry.server.job.task.handler.stop;
 
 import lombok.Data;
 
@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * @since 2.4.0
  */
 @Data
-public class InterruptJobContext {
+public class TaskStopJobContext {
 
     /**
      * 组名称

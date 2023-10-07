@@ -7,7 +7,7 @@ import com.aizuda.easy.retry.client.model.ExecuteResult;
 import com.aizuda.easy.retry.client.job.core.dto.JobContext;
 import com.aizuda.easy.retry.client.job.core.dto.JobExecutorInfo;
 import com.aizuda.easy.retry.client.model.request.DispatchJobRequest;
-import com.aizuda.easy.retry.client.model.InterruptJobDTO;
+import com.aizuda.easy.retry.client.model.StopJobDTO;
 import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
 import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
@@ -102,18 +102,14 @@ public class JobEndPoint {
         return new Result<>(Boolean.TRUE);
     }
 
-    @PostMapping("/interrupt/v1")
-    public Result<Boolean> dispatchJob(@RequestBody @Validated InterruptJobDTO interruptJob) {
+    @PostMapping("/stop/v1")
+    public Result<Boolean> stopJob(@RequestBody @Validated StopJobDTO interruptJob) {
         ThreadPoolExecutor threadPool = ThreadPoolCache.getThreadPool(interruptJob.getTaskId());
         if (Objects.isNull(threadPool) || threadPool.isShutdown() || threadPool.isTerminated()) {
             return new Result<>(Boolean.TRUE);
         }
 
-        if (threadPool.isTerminating()) {
-            return new Result<>(Boolean.FALSE);
-        }
-
-        threadPool.shutdownNow();
+        ThreadPoolCache.stopThreadPool(interruptJob.getTaskId());
         return new Result<>(threadPool.isShutdown() || threadPool.isTerminated());
     }
 }

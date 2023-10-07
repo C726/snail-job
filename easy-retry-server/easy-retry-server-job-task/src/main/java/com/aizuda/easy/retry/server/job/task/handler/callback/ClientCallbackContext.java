@@ -1,5 +1,6 @@
 package com.aizuda.easy.retry.server.job.task.handler.callback;
 
+import com.aizuda.easy.retry.client.model.ExecuteResult;
 import lombok.Data;
 
 /**
@@ -19,4 +20,8 @@ public class ClientCallbackContext {
     private String groupName;
 
     private Integer taskStatus;
+
+    private ExecuteResult executeResult;
+
+
 }

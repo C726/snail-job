@@ -15,5 +15,5 @@ public class BaseDTO {
     private String groupName;
     private Long taskInstanceId;
     private Integer taskInstanceType;
-
+    private String clientId;
 }

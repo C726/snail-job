@@ -6,12 +6,11 @@ import com.aizuda.easy.retry.server.job.task.dto.*;
 import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGeneratorContext;
 import com.aizuda.easy.retry.server.job.task.handler.callback.ClientCallbackContext;
 import com.aizuda.easy.retry.server.job.task.handler.executor.JobExecutorContext;
-import com.aizuda.easy.retry.server.job.task.handler.interrupt.InterruptJobContext;
+import com.aizuda.easy.retry.server.job.task.handler.stop.TaskStopJobContext;
 import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGenerateContext;
 import com.aizuda.easy.retry.server.job.task.strategy.BlockStrategies;
 import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobLogMessage;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskInstance;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -36,7 +35,7 @@ public interface JobTaskConverter {
 
     JobTaskGeneratorContext toJobTaskGeneratorContext(BlockStrategies.BlockStrategyContext context);
 
-    JobTaskGeneratorContext toJobTaskGeneratorContext(InterruptJobContext context);
+    JobTaskGeneratorContext toJobTaskGeneratorContext(RealStopTaskInstanceDTO context);
 
     JobTaskInstanceGenerateContext toJobTaskInstanceGenerateContext(JobTaskGeneratorContext context);
 
@@ -44,7 +43,7 @@ public interface JobTaskConverter {
 
     BlockStrategies.BlockStrategyContext toBlockStrategyContext(JobTaskPrepareDTO prepareDTO);
 
-    InterruptJobContext toInterruptJobContext(BlockStrategies.BlockStrategyContext context);
+    TaskStopJobContext toInterruptJobContext(BlockStrategies.BlockStrategyContext context);
 
     JobLogMessage toJobLogMessage(JobLogDTO jobLogDTO);
 
@@ -68,4 +67,11 @@ public interface JobTaskConverter {
             @Mapping(source = "jobTaskInstance.extAttrs", target = "extAttrs")
     })
     RealJobExecutorDTO toRealJobExecutorDTO(Job job, JobTaskInstance jobTaskInstance);
+
+    JobExecutorResultDTO toJobExecutorResultDTO(ClientCallbackContext context);
+
+    JobExecutorResultDTO toJobExecutorResultDTO(RealStopTaskInstanceDTO realStopTaskInstanceDTO);
+
+    RealStopTaskInstanceDTO toRealStopTaskInstanceDTO(TaskStopJobContext context);
+
 }

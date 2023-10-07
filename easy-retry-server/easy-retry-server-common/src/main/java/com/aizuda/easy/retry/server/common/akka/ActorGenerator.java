@@ -31,6 +31,7 @@ public class ActorGenerator {
     public static final String JOB_EXECUTOR_RESULT_ACTOR = "JobExecutorResultActor";
     public static final String JOB_LOG_ACTOR = "JobLogActor";
     public static final String REAL_JOB_EXECUTOR_ACTOR = "RealJobExecutorActor";
+    public static final String REAL_STOP_TASK_INSTANCE_ACTOR = "RealStopTaskInstanceActor";
 
     private ActorGenerator() {}
 
@@ -168,6 +169,15 @@ public class ActorGenerator {
      */
     public static ActorRef jobRealTaskExecutorActor() {
         return getJobActorSystem().actorOf(getSpringExtension().props(REAL_JOB_EXECUTOR_ACTOR));
+    }
+
+    /**
+     * Job任务向客户端发起请求阶段actor
+     *
+     * @return actor 引用
+     */
+    public static ActorRef jobRealStopTaskInstanceActor() {
+        return getJobActorSystem().actorOf(getSpringExtension().props(REAL_STOP_TASK_INSTANCE_ACTOR));
     }
 
     /**

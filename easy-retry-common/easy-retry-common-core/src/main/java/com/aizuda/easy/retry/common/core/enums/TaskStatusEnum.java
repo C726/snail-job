@@ -14,39 +14,35 @@ public enum TaskStatusEnum {
     /**
      * 待处理
      */
-    WAIT(10),
+    WAITING(1),
 
     /**
-     * 处理中
+     * 运行中
      */
-    PROCESSING(20),
+    RUNNING(5),
 
     /**
      * 处理成功
      */
-    PROCESSED_SUCCESS(21),
+    SUCCESS(10),
 
     /**
      * 处理失败
      */
-    PROCESSED_FAIL(22),
+    FAIL(15),
 
     /**
-     * 中断中
+     * 任务停止
      */
-    INTERRUPTING(30),
+    STOP(20),
 
     /**
-     * 中断成功
+     * 取消
      */
-    INTERRUPT_SUCCESS(31),
-
-    /**
-     * 中断失败
-     */
-    INTERRUPT_FAIL(32),
-
+    CANCEL(25),
     ;
 
     private final int status;
+
+
 }

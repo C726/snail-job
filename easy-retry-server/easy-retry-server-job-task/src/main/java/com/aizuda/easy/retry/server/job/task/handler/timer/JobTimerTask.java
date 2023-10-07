@@ -8,7 +8,6 @@ import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
 import com.aizuda.easy.retry.server.job.task.dto.TaskExecuteDTO;
 import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
-import com.aizuda.easy.retry.server.job.task.handler.timer.JobTimerWheelHandler;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
@@ -51,14 +50,14 @@ public class JobTimerTask implements TimerTask {
                     JobTask jobTask = new JobTask();
                     jobTask.setId(jobTimerTaskDTO.getTaskId());
                     jobTask.setExecutionAt(LocalDateTime.now());
-                    jobTask.setTaskStatus(TaskStatusEnum.PROCESSING.getStatus());
+                    jobTask.setTaskStatus(TaskStatusEnum.RUNNING.getStatus());
                     Assert.isTrue(1 == jobTaskMapper.updateById(jobTask), () -> new EasyRetryServerException("更新任务失败"));
 
                     JobTaskInstanceMapper jobTaskInstanceMapper = SpringContext.getBeanByType(JobTaskInstanceMapper.class);
                     JobTaskInstance jobTaskInstance = new JobTaskInstance();
                     jobTaskInstance.setTaskId(jobTimerTaskDTO.getTaskId());
-                    jobTaskInstance.setExecuteStatus(TaskStatusEnum.PROCESSING.getStatus());
-                    Assert.isTrue(1 == jobTaskInstanceMapper.update(jobTaskInstance,
+                    jobTaskInstance.setExecuteStatus(TaskStatusEnum.RUNNING.getStatus());
+                    Assert.isTrue(0 < jobTaskInstanceMapper.update(jobTaskInstance,
                                     new LambdaUpdateWrapper<JobTaskInstance>().eq(JobTaskInstance::getTaskId, jobTimerTaskDTO.getTaskId())),
                             () -> new EasyRetryServerException("更新任务实例失败. [{}]", jobTimerTaskDTO.getTaskId()));
                 }

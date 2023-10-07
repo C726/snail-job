@@ -1,12 +1,12 @@
 package com.aizuda.easy.retry.server.job.task.generator.task.instance;
 
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.server.common.cache.CacheRegisterTable;
 import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
-import com.aizuda.easy.retry.server.job.task.handler.interrupt.InterruptJobContext;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -26,7 +27,7 @@ import java.util.Set;
  */
 @Component
 @Slf4j
-public class BroadcastTaskInstanceGenerator implements JobTaskInstanceGenerator{
+public class BroadcastTaskInstanceGenerator extends AbstractJobTaskInstanceGenerator  {
 
     @Autowired
     private JobTaskInstanceMapper jobTaskInstanceMapper;
@@ -40,7 +41,7 @@ public class BroadcastTaskInstanceGenerator implements JobTaskInstanceGenerator{
 
     @Override
     @Transactional
-    public void generate(JobTaskInstanceGenerateContext context) {
+    public void doGenerate(JobTaskInstanceGenerateContext context) {
         Set<RegisterNodeInfo> serverNodes = CacheRegisterTable.getServerNodeSet(context.getGroupName());
         if (CollectionUtils.isEmpty(serverNodes)) {
             log.error("无可执行的客户端信息. jobId:[{}]", context.getJobId());
@@ -55,6 +56,7 @@ public class BroadcastTaskInstanceGenerator implements JobTaskInstanceGenerator{
             jobTaskInstance.setArgsType(job.getArgsType());
             jobTaskInstance.setArgsStr(job.getArgsStr());
             jobTaskInstance.setExtAttrs(job.getExtAttrs());
+            jobTaskInstance.setResultMessage(Optional.ofNullable(jobTaskInstance.getResultMessage()).orElse(StrUtil.EMPTY));
             Assert.isTrue(1 == jobTaskInstanceMapper.insert(jobTaskInstance), () -> new EasyRetryServerException("新增任务实例失败"));
         }
 

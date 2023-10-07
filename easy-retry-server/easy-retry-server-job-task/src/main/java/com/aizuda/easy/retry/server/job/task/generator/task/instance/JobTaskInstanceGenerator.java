@@ -1,7 +1,6 @@
 package com.aizuda.easy.retry.server.job.task.generator.task.instance;
 
 import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
-import com.aizuda.easy.retry.server.job.task.handler.interrupt.InterruptJobContext;
 
 /**
  * @author www.byteblogs.com

@@ -10,7 +10,7 @@ import javax.validation.constraints.NotNull;
  * @date : 2023-09-26 15:10
  */
 @Data
-public class InterruptJobDTO {
+public class StopJobDTO {
 
     @NotNull(message = "jobId 不能为空")
     private Long jobId;

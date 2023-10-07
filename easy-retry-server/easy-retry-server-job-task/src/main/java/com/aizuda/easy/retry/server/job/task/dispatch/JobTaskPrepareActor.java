@@ -50,8 +50,7 @@ public class JobTaskPrepareActor extends AbstractActor {
         JobTask jobTask = jobTaskMapper.selectOne(new LambdaQueryWrapper<JobTask>()
             .eq(JobTask::getJobId, prepare.getJobId())
             .in(JobTask::getTaskStatus,
-                TaskStatusEnum.WAIT.getStatus(), TaskStatusEnum.PROCESSING.getStatus(),
-                TaskStatusEnum.INTERRUPTING.getStatus()));
+                TaskStatusEnum.WAITING.getStatus(), TaskStatusEnum.RUNNING.getStatus()));
 
         Integer status = null;
         if (Objects.nonNull(jobTask)) {

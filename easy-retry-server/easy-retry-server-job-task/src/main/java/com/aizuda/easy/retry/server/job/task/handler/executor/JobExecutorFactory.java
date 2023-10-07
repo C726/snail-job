@@ -1,7 +1,6 @@
 package com.aizuda.easy.retry.server.job.task.handler.executor;
 
 import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
-import com.aizuda.easy.retry.server.job.task.handler.interrupt.JobTaskInstanceInterrupt;
 
 import java.util.concurrent.ConcurrentHashMap;
 
