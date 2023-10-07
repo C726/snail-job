@@ -1,6 +1,6 @@
 package com.aizuda.easy.retry.server.job.task.handler.prepare;
 
-import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.easy.retry.server.job.task.BlockStrategy;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
@@ -25,7 +25,7 @@ public class ProcessingJobPrepareHandler extends AbstractJobPrePareHandler {
     private JobTaskInstanceMapper jobTaskInstanceMapper;
     @Override
     public boolean matches(Integer status) {
-        return TaskStatusEnum.RUNNING.getStatus() == status;
+        return JobTaskBatchStatusEnum.RUNNING.getStatus() == status;
     }
 
     @Override

@@ -248,19 +248,20 @@ CREATE TABLE `job_log_message` (
     `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     `group_name` varchar(64) NOT NULL COMMENT '组名称',
     `job_id` bigint(20) NOT NULL COMMENT '任务信息id',
-    `task_id` bigint(20) NOT NULL COMMENT '任务实例id',
-    `task_instance_id` bigint(20) NOT NULL COMMENT '调度任务id',
+    `task_batch_id` bigint(20) NOT NULL COMMENT '任务批次id',
+    `task_id` bigint(20) NOT NULL COMMENT '调度任务id',
     `client_address` varchar(255) DEFAULT NULL COMMENT '客户端地址',
     `message` text NOT NULL COMMENT '调度信息',
     `create_dt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `ext_attrs`    varchar(256) NULL default '' COMMENT '扩展字段',
     PRIMARY KEY (`id`)
     ) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8mb4 COMMENT='调度日志';
 
-CREATE TABLE `job_task_instance` (
+CREATE TABLE `job_task` (
     `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     `group_name` varchar(64) NOT NULL COMMENT '组名称',
     `job_id` bigint(20) NOT NULL COMMENT '任务信息id',
-    `task_id` bigint(20) NOT NULL COMMENT '调度任务id',
+    `task_batch_id` bigint(20) NOT NULL COMMENT '调度任务id',
     `parent_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '父执行器id',
     `execute_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '执行的状态 0、失败 1、成功',
     `retry_count` int(11) NOT NULL DEFAULT '0' COMMENT '重试次数',
@@ -274,14 +275,16 @@ CREATE TABLE `job_task_instance` (
     PRIMARY KEY (`id`)
     ) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8mb4 COMMENT='任务实例';
 
-CREATE TABLE `job_task` (
+CREATE TABLE `job_task_batch` (
     `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     `group_name` varchar(64) NOT NULL COMMENT '组名称',
     `job_id` bigint(20) NOT NULL COMMENT '任务id',
     `task_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '任务状态 0、失败 1、成功',
+    `fail_reason` tinyint(4) NOT NULL DEFAULT '0' COMMENT '失败原因',
     `execution_at` datetime DEFAULT NULL COMMENT '任务执行时间',
     `create_dt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_dt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
     `deleted` tinyint(4) NOT NULL DEFAULT '0' COMMENT '逻辑删除 1、删除',
+    `ext_attrs`    varchar(256) NULL default '' COMMENT '扩展字段',
     PRIMARY KEY (`id`)
-    ) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8mb4 COMMENT='调度任务';
+    ) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8mb4 COMMENT='任务批次';

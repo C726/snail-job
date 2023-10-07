@@ -10,7 +10,7 @@ import com.aizuda.easy.retry.client.model.request.DispatchJobRequest;
 import com.aizuda.easy.retry.client.model.StopJobDTO;
 import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
-import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.NettyResult;
 import com.aizuda.easy.retry.common.core.model.Result;
@@ -69,9 +69,9 @@ public class JobEndPoint {
                 log.info("任务执行成功 [{}]", JsonUtil.toJsonString(result));
                 DispatchJobResultRequest dispatchJobRequest = new DispatchJobResultRequest();
                 if (result.getStatus() == StatusEnum.NO.getStatus()) {
-                    dispatchJobRequest.setTaskStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
+                    dispatchJobRequest.setTaskStatus(JobTaskBatchStatusEnum.PROCESSED_FAIL.getStatus());
                 } else {
-                    dispatchJobRequest.setTaskStatus(TaskStatusEnum.PROCESSED_SUCCESS.getStatus());
+                    dispatchJobRequest.setTaskStatus(JobTaskBatchStatusEnum.PROCESSED_SUCCESS.getStatus());
                 }
 
                 dispatchJobRequest.setTaskId(dispatchJob.getTaskId());
@@ -92,7 +92,7 @@ public class JobEndPoint {
                 dispatchJobRequest.setGroupName(dispatchJob.getGroupName());
                 dispatchJobRequest.setJobId(dispatchJob.getJobId());
                 dispatchJobRequest.setTaskInstanceId(dispatchJob.getTaskInstanceId());
-                dispatchJobRequest.setTaskStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
+                dispatchJobRequest.setTaskStatus(JobTaskBatchStatusEnum.PROCESSED_FAIL.getStatus());
                 dispatchJobRequest.setTaskInstanceType(dispatchJob.getTaskInstanceType());
                 dispatchJobRequest.setExecuteResult(ExecuteResult.failure(null, t.getMessage()));
                 CLIENT.dispatchResult(dispatchJobRequest);

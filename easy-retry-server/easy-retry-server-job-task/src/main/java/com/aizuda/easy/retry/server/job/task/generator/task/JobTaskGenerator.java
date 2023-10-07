@@ -8,7 +8,7 @@ import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.JobLogDTO;
 import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
-import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGenerateContext;
 import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGenerator;
 import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGeneratorFactory;
@@ -47,7 +47,7 @@ public class JobTaskGenerator {
 
         // 无执行的节点
         if (CollectionUtils.isEmpty(CacheRegisterTable.getServerNodeSet(context.getGroupName()))) {
-            jobTask.setTaskStatus(TaskStatusEnum.PROCESSED_FAIL.getStatus());
+            jobTask.setTaskStatus(JobTaskBatchStatusEnum.PROCESSED_FAIL.getStatus());
             Assert.isTrue(1 == jobTaskMapper.insert(jobTask), () -> new EasyRetryServerException("新增调度任务失败.jobId:[{}]", context.getJobId()));
 
             JobLogDTO jobLogDTO = new JobLogDTO();
@@ -61,7 +61,7 @@ public class JobTaskGenerator {
         }
 
         // 生成一个新的任务
-        jobTask.setTaskStatus(TaskStatusEnum.WAITING.getStatus());
+        jobTask.setTaskStatus(JobTaskBatchStatusEnum.WAITING.getStatus());
         Assert.isTrue(1 == jobTaskMapper.insert(jobTask), () -> new EasyRetryServerException("新增调度任务失败.jobId:[{}]", context.getJobId()));
 
         // 生成任务实例 集群模式 广播模式 分片模式

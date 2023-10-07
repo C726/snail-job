@@ -9,7 +9,7 @@ import lombok.Getter;
  */
 @AllArgsConstructor
 @Getter
-public enum TaskStatusEnum {
+public enum JobTaskBatchStatusEnum {
 
     /**
      * 待处理

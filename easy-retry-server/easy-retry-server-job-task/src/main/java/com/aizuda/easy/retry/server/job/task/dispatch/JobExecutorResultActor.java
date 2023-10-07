@@ -3,7 +3,7 @@ package com.aizuda.easy.retry.server.job.task.dispatch;
 import akka.actor.AbstractActor;
 import akka.actor.ActorRef;
 import cn.hutool.core.lang.Assert;
-import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
@@ -55,7 +55,7 @@ public class JobExecutorResultActor extends AbstractActor {
                 new LambdaQueryWrapper<JobTaskInstance>().select(JobTaskInstance::getId, JobTaskInstance::getExecuteStatus)
                 .eq(JobTaskInstance::getTaskId, result.getTaskId()));
 
-           boolean existOneProcessingTask = jobTaskInstances.stream().filter(jobTaskInstance -> jobTaskInstance.getExecuteStatus().equals(TaskStatusEnum.RUNNING.getStatus())).count() == 1;
+           boolean existOneProcessingTask = jobTaskInstances.stream().filter(jobTaskInstance -> jobTaskInstance.getExecuteStatus().equals(JobTaskBatchStatusEnum.RUNNING.getStatus())).count() == 1;
 
             transactionTemplate.execute(new TransactionCallbackWithoutResult() {
                 @Override
@@ -67,11 +67,11 @@ public class JobExecutorResultActor extends AbstractActor {
                         // TODO 此处考虑JobTaskInstance 和 JobTask的状态是否是相同的，因为JobTaskInstance状态是最细粒度的，
                         // 考虑JobTask 状态为 待处理 处理中 全部成功  部分成功 全部失败 部分失败
                         boolean existFailTask = jobTaskInstances.stream()
-                            .filter(jobTaskInstance -> Lists.newArrayList(TaskStatusEnum.STOP_FAIL.getStatus(), TaskStatusEnum.PROCESSED_FAIL.getStatus())
+                            .filter(jobTaskInstance -> Lists.newArrayList(JobTaskBatchStatusEnum.STOP_FAIL.getStatus(), JobTaskBatchStatusEnum.PROCESSED_FAIL.getStatus())
                                 .contains(jobTaskInstance.getExecuteStatus())).count() > 0;
-                        int status = TaskStatusEnum.PROCESSED_SUCCESS.getStatus();
+                        int status = JobTaskBatchStatusEnum.PROCESSED_SUCCESS.getStatus();
                         if (existFailTask) {
-                            status = TaskStatusEnum.PROCESSED_FAIL.getStatus();
+                            status = JobTaskBatchStatusEnum.PROCESSED_FAIL.getStatus();
                         }
 
                         JobTask task = new JobTask();

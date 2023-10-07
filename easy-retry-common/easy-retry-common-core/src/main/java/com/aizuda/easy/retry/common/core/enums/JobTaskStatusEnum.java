@@ -3,16 +3,13 @@ package com.aizuda.easy.retry.common.core.enums;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.Arrays;
-import java.util.List;
-
 /**
  * @author: www.byteblogs.com
  * @date : 2023-09-26 14:26
  */
 @AllArgsConstructor
 @Getter
-public enum TaskInstanceStatusEnum {
+public enum JobTaskStatusEnum {
 
     /**
      * 待处理

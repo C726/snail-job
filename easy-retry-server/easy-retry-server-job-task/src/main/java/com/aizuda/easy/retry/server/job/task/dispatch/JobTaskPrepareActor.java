@@ -3,7 +3,7 @@ package com.aizuda.easy.retry.server.job.task.dispatch;
 import akka.actor.AbstractActor;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
-import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.easy.retry.server.job.task.handler.prepare.JobPrePareHandler;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
@@ -50,7 +50,7 @@ public class JobTaskPrepareActor extends AbstractActor {
         JobTask jobTask = jobTaskMapper.selectOne(new LambdaQueryWrapper<JobTask>()
             .eq(JobTask::getJobId, prepare.getJobId())
             .in(JobTask::getTaskStatus,
-                TaskStatusEnum.WAITING.getStatus(), TaskStatusEnum.RUNNING.getStatus()));
+                JobTaskBatchStatusEnum.WAITING.getStatus(), JobTaskBatchStatusEnum.RUNNING.getStatus()));
 
         Integer status = null;
         if (Objects.nonNull(jobTask)) {

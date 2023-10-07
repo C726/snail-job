@@ -5,7 +5,7 @@ import akka.actor.ActorRef;
 import com.aizuda.easy.retry.client.model.StopJobDTO;
 import com.aizuda.easy.retry.common.core.context.SpringContext;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
-import com.aizuda.easy.retry.common.core.enums.TaskStatusEnum;
+import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import com.aizuda.easy.retry.server.common.cache.CacheRegisterTable;
@@ -55,18 +55,18 @@ public class RealStopTaskInstanceActor extends AbstractActor {
         if (Objects.nonNull(registerNodeInfo)) {
             Result<Boolean> result = requestClient(realStopTaskInstanceDTO, registerNodeInfo);
             if (result.getStatus() == StatusEnum.YES.getStatus() && Boolean.TRUE.equals(result.getData())) {
-                taskStatus = TaskStatusEnum.STOP_SUCCESS.getStatus();
+                taskStatus = JobTaskBatchStatusEnum.STOP_SUCCESS.getStatus();
                 message = "任务停止成功";
                 // 重新生成任务
                 JobTaskGenerator jobTaskGenerator = SpringContext.getBeanByType(JobTaskGenerator.class);
                 JobTaskGeneratorContext jobTaskGeneratorContext = JobTaskConverter.INSTANCE.toJobTaskGeneratorContext(realStopTaskInstanceDTO);
                 jobTaskGenerator.generateJobTask(jobTaskGeneratorContext);
             } else {
-                taskStatus = TaskStatusEnum.STOP_FAIL.getStatus();
+                taskStatus = JobTaskBatchStatusEnum.STOP_FAIL.getStatus();
                 message = "任务停止失败.";
             }
         } else {
-            taskStatus = TaskStatusEnum.PROCESSED_FAIL.getStatus();
+            taskStatus = JobTaskBatchStatusEnum.PROCESSED_FAIL.getStatus();
             message = "任务停止失败.原因: 无可执行的客户端";
         }
 
