@@ -112,7 +112,7 @@ public class Job implements Serializable {
     /**
      * 任务类型
      */
-    private Integer taskInstanceType;
+    private Integer taskType;
 
     /**
      * 并行数

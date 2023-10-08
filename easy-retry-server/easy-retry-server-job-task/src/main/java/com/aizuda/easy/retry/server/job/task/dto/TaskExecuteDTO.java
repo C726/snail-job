@@ -10,6 +10,6 @@ import lombok.Data;
 public class TaskExecuteDTO {
 
     private Long jobId;
-    private Long taskId;
+    private Long taskBatchId;
     private String groupName;
 }

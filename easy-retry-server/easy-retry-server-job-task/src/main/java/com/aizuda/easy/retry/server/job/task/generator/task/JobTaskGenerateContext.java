@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.job.task.generator.task.instance;
+package com.aizuda.easy.retry.server.job.task.generator.task;
 
 import lombok.Data;
 
@@ -8,8 +8,8 @@ import lombok.Data;
  * @since 2.4.0
  */
 @Data
-public class JobTaskInstanceGenerateContext {
-    private Long taskId;
+public class JobTaskGenerateContext {
+    private Long taskBatchId;
     private String groupName;
     private Long jobId;
 }

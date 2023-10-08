@@ -3,15 +3,15 @@ package com.aizuda.easy.retry.server.job.task;
 import com.aizuda.easy.retry.client.model.request.DispatchJobRequest;
 import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
 import com.aizuda.easy.retry.server.job.task.dto.*;
-import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGeneratorContext;
+import com.aizuda.easy.retry.server.job.task.generator.batch.JobTaskBatchGeneratorContext;
+import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGenerateContext;
 import com.aizuda.easy.retry.server.job.task.handler.callback.ClientCallbackContext;
 import com.aizuda.easy.retry.server.job.task.handler.executor.JobExecutorContext;
 import com.aizuda.easy.retry.server.job.task.handler.stop.TaskStopJobContext;
-import com.aizuda.easy.retry.server.job.task.generator.task.instance.JobTaskInstanceGenerateContext;
 import com.aizuda.easy.retry.server.job.task.strategy.BlockStrategies;
 import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobLogMessage;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskInstance;
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
@@ -31,19 +31,19 @@ public interface JobTaskConverter {
     )
     JobTaskPrepareDTO toJobTaskPrepare(Job job);
 
-    JobTaskGeneratorContext toJobTaskGeneratorContext(JobTaskPrepareDTO jobTaskPrepareDTO);
+    JobTaskBatchGeneratorContext toJobTaskGeneratorContext(JobTaskPrepareDTO jobTaskPrepareDTO);
 
-    JobTaskGeneratorContext toJobTaskGeneratorContext(BlockStrategies.BlockStrategyContext context);
+    JobTaskBatchGeneratorContext toJobTaskGeneratorContext(BlockStrategies.BlockStrategyContext context);
 
-    JobTaskGeneratorContext toJobTaskGeneratorContext(RealStopTaskInstanceDTO context);
+    JobTaskBatchGeneratorContext toJobTaskGeneratorContext(RealStopTaskInstanceDTO context);
 
-    JobTaskInstanceGenerateContext toJobTaskInstanceGenerateContext(JobTaskGeneratorContext context);
+    JobTaskGenerateContext toJobTaskInstanceGenerateContext(JobExecutorContext context);
 
-    JobTaskInstance toJobTaskInstance(JobTaskInstanceGenerateContext context);
+    JobTask toJobTaskInstance(JobTaskGenerateContext context);
 
     BlockStrategies.BlockStrategyContext toBlockStrategyContext(JobTaskPrepareDTO prepareDTO);
 
-    TaskStopJobContext toInterruptJobContext(BlockStrategies.BlockStrategyContext context);
+    TaskStopJobContext toStopJobContext(BlockStrategies.BlockStrategyContext context);
 
     JobLogMessage toJobLogMessage(JobLogDTO jobLogDTO);
 
@@ -61,16 +61,16 @@ public interface JobTaskConverter {
 
     @Mappings({
             @Mapping(source = "job.groupName", target = "groupName"),
-            @Mapping(source = "jobTaskInstance.id", target = "taskInstanceId"),
-            @Mapping(source = "jobTaskInstance.argsStr", target = "argsStr"),
-            @Mapping(source = "jobTaskInstance.argsType", target = "argsType"),
-            @Mapping(source = "jobTaskInstance.extAttrs", target = "extAttrs")
+            @Mapping(source = "jobTask.id", target = "taskInstanceId"),
+            @Mapping(source = "jobTask.argsStr", target = "argsStr"),
+            @Mapping(source = "jobTask.argsType", target = "argsType"),
+            @Mapping(source = "jobTask.extAttrs", target = "extAttrs")
     })
-    RealJobExecutorDTO toRealJobExecutorDTO(Job job, JobTaskInstance jobTaskInstance);
+    RealJobExecutorDTO toRealJobExecutorDTO(Job job, JobTask jobTask);
 
     JobExecutorResultDTO toJobExecutorResultDTO(ClientCallbackContext context);
 
-    JobExecutorResultDTO toJobExecutorResultDTO(RealStopTaskInstanceDTO realStopTaskInstanceDTO);
+    JobExecutorResultDTO toJobExecutorResultDTO(JobTask jobTask);
 
     RealStopTaskInstanceDTO toRealStopTaskInstanceDTO(TaskStopJobContext context);
 

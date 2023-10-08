@@ -1,6 +1,6 @@
 package com.aizuda.easy.retry.server.job.task.handler.stop;
 
-import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.server.job.task.enums.TaskTypeEnum;
 
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -11,13 +11,13 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class JobTaskInstanceStopFactory {
 
-    private static final ConcurrentHashMap<TaskInstanceTypeEnum, JobTaskInstanceStopHandler> CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<TaskTypeEnum, JobTaskStopHandler> CACHE = new ConcurrentHashMap<>();
 
-    public static void registerTaskInstance(TaskInstanceTypeEnum taskInstanceType, JobTaskInstanceStopHandler interrupt) {
+    public static void registerTaskInstance(TaskTypeEnum taskInstanceType, JobTaskStopHandler interrupt) {
         CACHE.put(taskInstanceType, interrupt);
     }
 
-    public static JobTaskInstanceStopHandler getJobTaskInstanceInterrupt(Integer type) {
-        return CACHE.get(TaskInstanceTypeEnum.valueOf(type));
+    public static JobTaskStopHandler getJobTaskInstanceInterrupt(Integer type) {
+        return CACHE.get(TaskTypeEnum.valueOf(type));
     }
 }

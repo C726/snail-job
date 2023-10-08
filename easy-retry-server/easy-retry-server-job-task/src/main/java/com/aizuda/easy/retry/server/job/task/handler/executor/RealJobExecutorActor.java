@@ -3,8 +3,8 @@ package com.aizuda.easy.retry.server.job.task.handler.executor;
 import akka.actor.AbstractActor;
 import akka.actor.ActorRef;
 import com.aizuda.easy.retry.client.model.request.DispatchJobRequest;
+import com.aizuda.easy.retry.common.core.enums.JobTaskStatusEnum;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
-import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.easy.retry.common.core.log.LogUtils;
 import com.aizuda.easy.retry.common.core.model.Result;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
@@ -16,16 +16,21 @@ import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.JobExecutorResultDTO;
 import com.aizuda.easy.retry.server.job.task.dto.JobLogDTO;
 import com.aizuda.easy.retry.server.job.task.dto.RealJobExecutorDTO;
-import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskInstance;
-import com.github.rholder.retry.*;
+import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
+import com.github.rholder.retry.Attempt;
+import com.github.rholder.retry.RetryException;
+import com.github.rholder.retry.RetryListener;
+import com.github.rholder.retry.Retryer;
+import com.github.rholder.retry.RetryerBuilder;
+import com.github.rholder.retry.StopStrategies;
+import com.github.rholder.retry.WaitStrategies;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
@@ -40,7 +45,7 @@ import java.util.concurrent.TimeUnit;
 public class RealJobExecutorActor extends AbstractActor {
 
     @Autowired
-    private JobTaskInstanceMapper jobTaskInstanceMapper;
+    private JobTaskMapper jobTaskMapper;
 
     @Override
     public Receive createReceive() {
@@ -74,7 +79,7 @@ public class RealJobExecutorActor extends AbstractActor {
             if (dispatch.getStatus() == StatusEnum.YES.getStatus() && Objects.equals(dispatch.getData(), Boolean.TRUE)) {
                 jobLogDTO.setMessage("任务调度成功");
             } else {
-                jobLogDTO.setMessage("任务调度失败.原因:" + dispatch.getMessage());
+                jobLogDTO.setMessage(dispatch.getMessage());
             }
 
             ActorRef actorRef = ActorGenerator.jobLogActor();
@@ -101,10 +106,10 @@ public class RealJobExecutorActor extends AbstractActor {
                     public <V> void onRetry(Attempt<V> attempt) {
                         if (attempt.hasException()) {
                             LogUtils.error(log, "任务调度失败. taskInstanceId:[{}] count:[{}]",
-                                    realJobExecutorDTO.getTaskInstanceId(), attempt.getAttemptNumber(), attempt.getExceptionCause());
-                            JobTaskInstance jobTaskInstance = new JobTaskInstance();
-                            jobTaskInstance.setRetryCount((int) attempt.getAttemptNumber());
-                            jobTaskInstanceMapper.updateById(jobTaskInstance);
+                                    realJobExecutorDTO.getTaskBatchId(), attempt.getAttemptNumber(), attempt.getExceptionCause());
+                            JobTask jobTask = new JobTask();
+                            jobTask.setRetryCount((int) attempt.getAttemptNumber());
+                            jobTaskMapper.updateById(jobTask);
                         }
                     }
                 })
@@ -127,11 +132,11 @@ public class RealJobExecutorActor extends AbstractActor {
     private static void taskExecuteFailure(RealJobExecutorDTO realJobExecutorDTO, String message) {
         ActorRef actorRef = ActorGenerator.jobTaskExecutorResultActor();
         JobExecutorResultDTO jobExecutorResultDTO = new JobExecutorResultDTO();
-        jobExecutorResultDTO.setTaskInstanceIds(Collections.singletonList(realJobExecutorDTO.getTaskInstanceId()));
+        jobExecutorResultDTO.setTaskId(realJobExecutorDTO.getTaskBatchId());
         jobExecutorResultDTO.setJobId(realJobExecutorDTO.getJobId());
-        jobExecutorResultDTO.setTaskId(realJobExecutorDTO.getTaskId());
-        jobExecutorResultDTO.setTaskStatus(JobTaskBatchStatusEnum.PROCESSED_FAIL.getStatus());
-        jobExecutorResultDTO.setMessage("中断任务失败.原因: " + message);
+        jobExecutorResultDTO.setTaskBatchId(realJobExecutorDTO.getTaskBatchId());
+        jobExecutorResultDTO.setTaskStatus(JobTaskStatusEnum.FAIL.getStatus());
+        jobExecutorResultDTO.setMessage(message);
         actorRef.tell(jobExecutorResultDTO, actorRef);
     }
 }

@@ -4,9 +4,9 @@ import com.aizuda.easy.retry.common.core.context.SpringContext;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.BlockStrategy;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
-import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGenerator;
-import com.aizuda.easy.retry.server.job.task.generator.task.JobTaskGeneratorContext;
-import com.aizuda.easy.retry.server.job.task.handler.stop.JobTaskInstanceStopHandler;
+import com.aizuda.easy.retry.server.job.task.generator.batch.JobTaskBatchGenerator;
+import com.aizuda.easy.retry.server.job.task.generator.batch.JobTaskBatchGeneratorContext;
+import com.aizuda.easy.retry.server.job.task.handler.stop.JobTaskStopHandler;
 import com.aizuda.easy.retry.server.job.task.handler.stop.JobTaskInstanceStopFactory;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -78,8 +78,17 @@ public class BlockStrategies {
         @Override
         public void block(final BlockStrategyContext context) {
             log.warn("阻塞策略为覆盖. jobId:[{}]", context.getJobId());
-            JobTaskInstanceStopHandler instanceInterrupt = JobTaskInstanceStopFactory.getJobTaskInstanceInterrupt(context.taskInstanceType);
-            instanceInterrupt.interrupt(JobTaskConverter.INSTANCE.toInterruptJobContext(context));
+
+            // 停止任务
+            JobTaskStopHandler instanceInterrupt = JobTaskInstanceStopFactory.getJobTaskInstanceInterrupt(context.taskInstanceType);
+            instanceInterrupt.stop(JobTaskConverter.INSTANCE.toStopJobContext(context));
+
+
+
+            // 重新生成任务
+            JobTaskBatchGenerator jobTaskBatchGenerator = SpringContext.getBeanByType(JobTaskBatchGenerator.class);
+            JobTaskBatchGeneratorContext jobTaskBatchGeneratorContext = JobTaskConverter.INSTANCE.toJobTaskGeneratorContext(context);
+            jobTaskBatchGenerator.generateJobTaskBatch(jobTaskBatchGeneratorContext);
         }
     }
 
@@ -90,9 +99,9 @@ public class BlockStrategies {
             log.warn("阻塞策略为并行执行. jobId:[{}]", context.getJobId());
 
             // 重新生成任务
-            JobTaskGenerator jobTaskGenerator = SpringContext.getBeanByType(JobTaskGenerator.class);
-            JobTaskGeneratorContext jobTaskGeneratorContext = JobTaskConverter.INSTANCE.toJobTaskGeneratorContext(context);
-            jobTaskGenerator.generateJobTask(jobTaskGeneratorContext);
+            JobTaskBatchGenerator jobTaskBatchGenerator = SpringContext.getBeanByType(JobTaskBatchGenerator.class);
+            JobTaskBatchGeneratorContext jobTaskBatchGeneratorContext = JobTaskConverter.INSTANCE.toJobTaskGeneratorContext(context);
+            jobTaskBatchGenerator.generateJobTaskBatch(jobTaskBatchGeneratorContext);
         }
     }
 

@@ -3,6 +3,9 @@ package com.aizuda.easy.retry.common.core.enums;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * @author: www.byteblogs.com
  * @date : 2023-09-26 14:26
@@ -14,7 +17,7 @@ public enum JobTaskStatusEnum {
     /**
      * 待处理
      */
-    WAIT(1),
+    WAITING(1),
 
     /**
      * 处理中
@@ -41,5 +44,7 @@ public enum JobTaskStatusEnum {
 
     private final int status;
 
+    public static final List<Integer> NOT_COMPLETE = Arrays.asList(WAITING.status, RUNNING.status);
 
+    public static final List<Integer> COMPLETED = Arrays.asList(SUCCESS.status, FAIL.status, STOP.status);
 }

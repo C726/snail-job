@@ -3,25 +3,24 @@ package com.aizuda.easy.retry.server.job.task.handler.timer;
 import akka.actor.ActorRef;
 import cn.hutool.core.lang.Assert;
 import com.aizuda.easy.retry.common.core.context.SpringContext;
+import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
 import com.aizuda.easy.retry.server.job.task.dto.TaskExecuteDTO;
-import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
-import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
-import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskInstance;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskBatchMapper;
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskBatch;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.netty.util.Timeout;
 import io.netty.util.TimerTask;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.TransactionStatus;
-import org.springframework.transaction.support.TransactionCallbackWithoutResult;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author: www.byteblogs.com
@@ -34,49 +33,46 @@ public class JobTimerTask implements TimerTask {
 
     private JobTimerTaskDTO jobTimerTaskDTO;
 
+    private static final ThreadPoolExecutor executor = new ThreadPoolExecutor(2, 2, 10, TimeUnit.SECONDS,  new LinkedBlockingQueue<>());
+
     @Override
     public void run(final Timeout timeout) throws Exception {
         // 执行任务调度
-        log.info("开始执行任务调度. 当前时间:[{}] groupName:[{}] taskId:[{}]", LocalDateTime.now(),
-                jobTimerTaskDTO.getGroupName(), jobTimerTaskDTO.getTaskId());
+        log.info("开始执行任务调度. 当前时间:[{}] taskId:[{}]", LocalDateTime.now(), jobTimerTaskDTO.getTaskBatchId());
 
-        try {
-            TransactionTemplate transactionTemplate = SpringContext.getBeanByType(TransactionTemplate.class);
-
-            transactionTemplate.execute(new TransactionCallbackWithoutResult() {
-                @Override
-                protected void doInTransactionWithoutResult(TransactionStatus status) {
-                    JobTaskMapper jobTaskMapper = SpringContext.getBeanByType(JobTaskMapper.class);
-                    JobTask jobTask = new JobTask();
-                    jobTask.setId(jobTimerTaskDTO.getTaskId());
-                    jobTask.setExecutionAt(LocalDateTime.now());
-                    jobTask.setTaskStatus(JobTaskBatchStatusEnum.RUNNING.getStatus());
-                    Assert.isTrue(1 == jobTaskMapper.updateById(jobTask), () -> new EasyRetryServerException("更新任务失败"));
-
-                    JobTaskInstanceMapper jobTaskInstanceMapper = SpringContext.getBeanByType(JobTaskInstanceMapper.class);
-                    JobTaskInstance jobTaskInstance = new JobTaskInstance();
-                    jobTaskInstance.setTaskId(jobTimerTaskDTO.getTaskId());
-                    jobTaskInstance.setExecuteStatus(JobTaskBatchStatusEnum.RUNNING.getStatus());
-                    Assert.isTrue(0 < jobTaskInstanceMapper.update(jobTaskInstance,
-                                    new LambdaUpdateWrapper<JobTaskInstance>().eq(JobTaskInstance::getTaskId, jobTimerTaskDTO.getTaskId())),
-                            () -> new EasyRetryServerException("更新任务实例失败. [{}]", jobTimerTaskDTO.getTaskId()));
+        executor.execute(()->{
+            Long jobId = 0L;
+            String groupName = "";
+            try {
+                JobTaskBatchMapper jobTaskBatchMapper = SpringContext.getBeanByType(JobTaskBatchMapper.class);
+                JobTaskBatch jobTaskBatch = jobTaskBatchMapper.selectOne(new LambdaQueryWrapper<JobTaskBatch>()
+                    .select(JobTaskBatch::getJobId, JobTaskBatch::getGroupName, JobTaskBatch::getId)
+                    .eq(JobTaskBatch::getId, jobTimerTaskDTO.getTaskBatchId()));
+                if (Objects.isNull(jobTaskBatch)) {
+                    return;
                 }
-            });
 
-            TaskExecuteDTO taskExecuteDTO = new TaskExecuteDTO();
-            taskExecuteDTO.setTaskId(jobTimerTaskDTO.getTaskId());
-            taskExecuteDTO.setGroupName(jobTimerTaskDTO.getGroupName());
-            taskExecuteDTO.setJobId(jobTimerTaskDTO.getJobId());
-            ActorRef actorRef = ActorGenerator.jobTaskExecutorActor();
-            actorRef.tell(taskExecuteDTO, actorRef);
-        } catch (Exception e) {
-            log.error("任务调度执行失败", e);
-        } finally {
-            // 先清除时间轮的缓存
-            JobTimerWheelHandler.clearCache(jobTimerTaskDTO.getGroupName(), jobTimerTaskDTO.getJobId());
+                jobId = jobTaskBatch.getJobId();
+                groupName = jobTaskBatch.getGroupName();
+                jobTaskBatch.setExecutionAt(LocalDateTime.now());
+                jobTaskBatch.setTaskStatus(JobTaskBatchStatusEnum.RUNNING.getStatus());
+                Assert.isTrue(1 == jobTaskBatchMapper.updateById(jobTaskBatch),
+                    () -> new EasyRetryServerException("更新任务失败"));
 
-        }
+                TaskExecuteDTO taskExecuteDTO = new TaskExecuteDTO();
+                taskExecuteDTO.setTaskBatchId(jobTimerTaskDTO.getTaskBatchId());
+                taskExecuteDTO.setGroupName(groupName);
+                taskExecuteDTO.setJobId(jobId);
+                ActorRef actorRef = ActorGenerator.jobTaskExecutorActor();
+                actorRef.tell(taskExecuteDTO, actorRef);
+            } catch (Exception e) {
+                log.error("任务调度执行失败", e);
+            } finally {
+                // 清除时间轮的缓存
+                JobTimerWheelHandler.clearCache(groupName, jobId);
+            }
 
+        });
 
     }
 }

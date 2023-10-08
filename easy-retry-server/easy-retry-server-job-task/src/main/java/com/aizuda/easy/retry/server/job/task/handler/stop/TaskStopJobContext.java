@@ -1,8 +1,10 @@
 package com.aizuda.easy.retry.server.job.task.handler.stop;
 
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author www.byteblogs.com
@@ -25,16 +27,23 @@ public class TaskStopJobContext {
     /**
      * 任务id
      */
-    private Long taskId;
+    private Long taskBatchId;
 
     /**
      * 任务类型
      */
-    private Integer taskInstanceType;
+    private Integer taskType;
 
     /**
      * 下次触发时间
      */
     private LocalDateTime nextTriggerAt;
+
+    /**
+     * 是否需要变更任务状态
+     */
+    private boolean needUpdateTaskStatus;
+
+    private List<JobTask> jobTasks;
 
 }

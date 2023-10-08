@@ -1,8 +1,10 @@
 package com.aizuda.easy.retry.server.job.task.handler.executor;
 
+import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
 import lombok.Data;
 
-import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author www.byteblogs.com
@@ -25,11 +27,15 @@ public class JobExecutorContext {
     /**
      * 任务id
      */
-    private Long taskId;
+    private Long taskBatchId;
 
     /**
      * 任务类型
      */
-    private Integer taskInstanceType;
+    private Integer taskType;
+
+    private List<JobTask> taskList;
+
+    private Job job;
 
 }

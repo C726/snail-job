@@ -4,7 +4,7 @@ import akka.actor.ActorRef;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.JobExecutorResultDTO;
-import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.server.job.task.enums.TaskTypeEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -20,18 +20,18 @@ import java.util.Collections;
 public class ShardingClientCallbackHandler extends AbstractClientCallbackHandler {
 
     @Override
-    public TaskInstanceTypeEnum getTaskInstanceType() {
-        return TaskInstanceTypeEnum.SHARDING;
+    public TaskTypeEnum getTaskInstanceType() {
+        return TaskTypeEnum.SHARDING;
     }
 
     @Override
     protected void doCallback(final ClientCallbackContext context) {
 
         JobExecutorResultDTO jobExecutorResultDTO = JobTaskConverter.INSTANCE.toJobExecutorResultDTO(context);
-        jobExecutorResultDTO.setTaskInstanceIds(Collections.singletonList(context.getTaskInstanceId()));
+        jobExecutorResultDTO.setTaskInstanceIds(Collections.singletonList(context.getTaskId()));
         jobExecutorResultDTO.setMessage(context.getExecuteResult().getMessage());
         jobExecutorResultDTO.setResult(context.getExecuteResult().getResult());
-        jobExecutorResultDTO.setTaskInstanceType(getTaskInstanceType().getType());
+        jobExecutorResultDTO.setTaskType(getTaskInstanceType().getType());
 
         ActorRef actorRef = ActorGenerator.jobTaskExecutorResultActor();
         actorRef.tell(jobExecutorResultDTO, actorRef);

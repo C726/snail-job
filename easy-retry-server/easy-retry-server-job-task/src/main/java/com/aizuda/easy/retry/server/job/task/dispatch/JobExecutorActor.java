@@ -34,19 +34,21 @@ public class JobExecutorActor extends AbstractActor {
                 doExecute(taskExecute);
             } catch (Exception e) {
                 LogUtils.error(log, "job executor exception. [{}]", taskExecute, e);
+            } finally {
+                getContext().stop(getSelf());
             }
         }).build();
     }
 
     private void doExecute(final TaskExecuteDTO taskExecute) {
         Job job = jobMapper.selectById(taskExecute.getJobId());
-        JobExecutor jobExecutor = JobExecutorFactory.getJobExecutor(job.getTaskInstanceType());
+        JobExecutor jobExecutor = JobExecutorFactory.getJobExecutor(job.getTaskType());
 
         JobExecutorContext context = new JobExecutorContext();
-        context.setTaskId(taskExecute.getTaskId());
+        context.setTaskBatchId(taskExecute.getTaskBatchId());
         context.setGroupName(taskExecute.getGroupName());
         context.setJobId(job.getId());
-        context.setTaskInstanceType(job.getTaskInstanceType());
+        context.setTaskType(job.getTaskType());
         jobExecutor.execute(context);
 
     }

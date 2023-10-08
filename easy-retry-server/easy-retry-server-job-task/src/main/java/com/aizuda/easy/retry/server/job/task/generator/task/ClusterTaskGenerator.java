@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.server.job.task.generator.task.instance;
+package com.aizuda.easy.retry.server.job.task.generator.task;
 
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
@@ -6,15 +6,17 @@ import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.common.handler.ClientNodeAllocateHandler;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
-import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.server.job.task.enums.TaskTypeEnum;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
-import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
+import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskInstance;
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
+import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -25,39 +27,41 @@ import java.util.Optional;
  */
 @Component
 @Slf4j
-public class ClusterTaskInstanceGenerator extends AbstractJobTaskInstanceGenerator {
+public class ClusterTaskGenerator extends AbstractJobTaskGenerator {
 
     @Autowired
     protected ClientNodeAllocateHandler clientNodeAllocateHandler;
     @Autowired
-    private JobTaskInstanceMapper jobTaskInstanceMapper;
+    private JobTaskMapper jobTaskMapper;
     @Autowired
     private JobMapper jobMapper;
 
     @Override
-    public TaskInstanceTypeEnum getTaskInstanceType() {
-        return TaskInstanceTypeEnum.CLUSTER;
+    public TaskTypeEnum getTaskInstanceType() {
+        return TaskTypeEnum.CLUSTER;
     }
 
     @Override
-    public void doGenerate(JobTaskInstanceGenerateContext context) {
+    public List<JobTask> doGenerate(JobTaskGenerateContext context) {
         // 生成可执行任务
         RegisterNodeInfo serverNode = clientNodeAllocateHandler.getServerNode(context.getGroupName());
         if (Objects.isNull(serverNode)) {
             log.error("无可执行的客户端信息. jobId:[{}]", context.getJobId());
-            return;
+            return Lists.newArrayList();
         }
 
         Job job = jobMapper.selectById(context.getJobId());
 
         // 新增任务实例
-        JobTaskInstance jobTaskInstance = JobTaskConverter.INSTANCE.toJobTaskInstance(context);
-        jobTaskInstance.setClientId(serverNode.getHostId());
-        jobTaskInstance.setArgsType(job.getArgsType());
-        jobTaskInstance.setArgsStr(job.getArgsStr());
-        jobTaskInstance.setExtAttrs(job.getExtAttrs());
-        jobTaskInstance.setResultMessage(Optional.ofNullable(jobTaskInstance.getResultMessage()).orElse(StrUtil.EMPTY));
-        Assert.isTrue(1 == jobTaskInstanceMapper.insert(jobTaskInstance), () -> new EasyRetryServerException("新增任务实例失败"));
+        JobTask jobTask = JobTaskConverter.INSTANCE.toJobTaskInstance(context);
+        jobTask.setClientId(serverNode.getHostId());
+        jobTask.setArgsType(job.getArgsType());
+        jobTask.setArgsStr(job.getArgsStr());
+        jobTask.setExtAttrs(job.getExtAttrs());
+        jobTask.setResultMessage(Optional.ofNullable(jobTask.getResultMessage()).orElse(StrUtil.EMPTY));
+        Assert.isTrue(1 == jobTaskMapper.insert(jobTask), () -> new EasyRetryServerException("新增任务实例失败"));
+
+        return Lists.newArrayList(jobTask);
     }
 
 }

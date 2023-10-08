@@ -11,7 +11,7 @@ import java.time.ZoneId;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 处理处于WAIT状态的任务
+ * 处理处于{@link JobTaskBatchStatusEnum::WAIT}状态的任务
  *
  * @author www.byteblogs.com
  * @date 2023-10-05 18:29:22
@@ -35,7 +35,7 @@ public class WaitJobPrepareHandler extends AbstractJobPrePareHandler {
             long delay = jobPrepareDTO.getNextTriggerAt().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
                     - System.currentTimeMillis();
             JobTimerTaskDTO jobTimerTaskDTO = new JobTimerTaskDTO();
-            jobTimerTaskDTO.setTaskId(jobPrepareDTO.getTaskId());
+            jobTimerTaskDTO.setTaskBatchId(jobPrepareDTO.getTaskBatchId());
             jobTimerTaskDTO.setGroupName(jobPrepareDTO.getGroupName());
             jobTimerTaskDTO.setJobId(jobPrepareDTO.getJobId());
 

@@ -1,6 +1,6 @@
 package com.aizuda.easy.retry.server.job.task.handler.callback;
 
-import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.server.job.task.enums.TaskTypeEnum;
 
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -11,13 +11,13 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ClientCallbackFactory {
 
-    private static final ConcurrentHashMap<TaskInstanceTypeEnum, ClientCallbackHandler> CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<TaskTypeEnum, ClientCallbackHandler> CACHE = new ConcurrentHashMap<>();
 
-    public static void registerJobExecutor(TaskInstanceTypeEnum taskInstanceType, ClientCallbackHandler callbackHandler) {
+    public static void registerJobExecutor(TaskTypeEnum taskInstanceType, ClientCallbackHandler callbackHandler) {
         CACHE.put(taskInstanceType, callbackHandler);
     }
 
     public static ClientCallbackHandler getClientCallback(Integer type) {
-        return CACHE.get(TaskInstanceTypeEnum.valueOf(type));
+        return CACHE.get(TaskTypeEnum.valueOf(type));
     }
 }

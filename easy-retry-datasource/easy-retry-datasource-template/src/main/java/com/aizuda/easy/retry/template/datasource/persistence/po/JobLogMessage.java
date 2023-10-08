@@ -44,12 +44,12 @@ public class JobLogMessage implements Serializable {
     /**
      * 任务实例id
      */
-    private Long taskId;
+    private Long taskBatchId;
 
     /**
      * 调度任务id
      */
-    private Long taskInstanceId;
+    private Long taskId;
 
     /**
      * 创建时间

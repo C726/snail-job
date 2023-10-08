@@ -36,11 +36,11 @@ public class RealJobExecutorDTO extends BaseDTO {
     private String extAttrs;
 
 
+    private Long taskBatchId;
+
     private Long taskId;
 
-    private Long taskInstanceId;
-
-    private Integer taskInstanceType;
+    private Integer taskType;
 
     private String groupName;
 

@@ -10,7 +10,5 @@ import lombok.Data;
 @Data
 public class JobTimerTaskDTO {
 
-    private Long jobId;
-    private Long taskId;
-    private String groupName;
+    private Long taskBatchId;
 }

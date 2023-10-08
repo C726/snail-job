@@ -12,7 +12,7 @@ import lombok.Setter;
 
 /**
  * <p>
- * 任务实例
+ * 调度任务
  * </p>
  *
  * @author www.byteblogs.com
@@ -20,8 +20,8 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName("job_task_instance")
-public class JobTaskInstance implements Serializable {
+@TableName("job_task_batch")
+public class JobTaskBatch implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -42,49 +42,9 @@ public class JobTaskInstance implements Serializable {
     private Long jobId;
 
     /**
-     * 调度任务id
+     * 任务状态 0、失败 1、成功
      */
-    private Long taskId;
-
-    /**
-     * 父执行器id
-     */
-    private Long parentId;
-
-    /**
-     * 执行的状态 0、失败 1、成功
-     */
-    private Integer executeStatus;
-
-    /**
-     * 重试次数
-     */
-    private Integer retryCount;
-
-    /**
-     * 执行结果
-     */
-    private String resultMessage;
-
-    /**
-     * 客户端ID
-     */
-    private String clientId;
-
-    /**
-     * 执行方法参数
-     */
-    private String argsStr;
-
-    /**
-     * 参数类型 text/json
-     */
-    private String argsType;
-
-    /**
-     * 扩展字段
-     */
-    private String extAttrs;
+    private Integer taskStatus;
 
     /**
      * 创建时间
@@ -92,9 +52,24 @@ public class JobTaskInstance implements Serializable {
     private LocalDateTime createDt;
 
     /**
+     * 任务执行时间
+     */
+    private LocalDateTime executionAt;
+
+    /**
+     * 操作原因
+     */
+    private Integer operationReason;
+
+    /**
      * 修改时间
      */
     private LocalDateTime updateDt;
+
+    /**
+     * 逻辑删除 1、删除
+     */
+    private Integer deleted;
 
 
 }

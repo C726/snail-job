@@ -11,7 +11,7 @@ import lombok.Getter;
  */
 @AllArgsConstructor
 @Getter
-public enum TaskInstanceTypeEnum {
+public enum TaskTypeEnum {
 
     CLUSTER(1),
     BROADCAST(2),
@@ -19,8 +19,8 @@ public enum TaskInstanceTypeEnum {
 
     private final int type;
 
-    public static TaskInstanceTypeEnum valueOf(int type) {
-        for (TaskInstanceTypeEnum value : TaskInstanceTypeEnum.values()) {
+    public static TaskTypeEnum valueOf(int type) {
+        for (TaskTypeEnum value : TaskTypeEnum.values()) {
             if (value.getType() == type) {
                 return value;
             }

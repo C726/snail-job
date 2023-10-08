@@ -3,10 +3,9 @@ package com.aizuda.easy.retry.server.job.task.dispatch;
 import akka.actor.AbstractActor;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
-import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.easy.retry.server.job.task.handler.prepare.JobPrePareHandler;
-import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
+import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskBatchMapper;
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskBatch;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +15,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Objects;
+
+import static com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum.NOT_COMPLETE;
 
 /**
  * 调度任务准备阶段
@@ -30,7 +31,7 @@ import java.util.Objects;
 public class JobTaskPrepareActor extends AbstractActor {
 
     @Autowired
-    private JobTaskMapper jobTaskMapper;
+    private JobTaskBatchMapper jobTaskBatchMapper;
     @Autowired
     private List<JobPrePareHandler> prePareHandlers;
 
@@ -41,22 +42,23 @@ public class JobTaskPrepareActor extends AbstractActor {
                 doPrepare(job);
             } catch (Exception e) {
                 log.error("预处理节点异常", e);
+            } finally {
+                getContext().stop(getSelf());
             }
         }).build();
     }
 
     private void doPrepare(JobTaskPrepareDTO prepare) {
 
-        JobTask jobTask = jobTaskMapper.selectOne(new LambdaQueryWrapper<JobTask>()
-            .eq(JobTask::getJobId, prepare.getJobId())
-            .in(JobTask::getTaskStatus,
-                JobTaskBatchStatusEnum.WAITING.getStatus(), JobTaskBatchStatusEnum.RUNNING.getStatus()));
+        JobTaskBatch jobTaskBatch = jobTaskBatchMapper.selectOne(new LambdaQueryWrapper<JobTaskBatch>()
+            .eq(JobTaskBatch::getJobId, prepare.getJobId())
+            .in(JobTaskBatch::getTaskStatus, NOT_COMPLETE));
 
         Integer status = null;
-        if (Objects.nonNull(jobTask)) {
-            prepare.setExecutionAt(jobTask.getExecutionAt());
-            prepare.setTaskId(jobTask.getId());
-            status = jobTask.getTaskStatus();
+        if (Objects.nonNull(jobTaskBatch)) {
+            prepare.setExecutionAt(jobTaskBatch.getExecutionAt());
+            prepare.setTaskBatchId(jobTaskBatch.getId());
+            status = jobTaskBatch.getTaskStatus();
         }
 
         for (JobPrePareHandler prePareHandler : prePareHandlers) {

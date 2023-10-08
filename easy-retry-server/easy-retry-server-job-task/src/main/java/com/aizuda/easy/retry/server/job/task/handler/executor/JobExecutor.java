@@ -1,6 +1,6 @@
 package com.aizuda.easy.retry.server.job.task.handler.executor;
 
-import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.server.job.task.enums.TaskTypeEnum;
 
 /**
  * @author www.byteblogs.com
@@ -9,7 +9,7 @@ import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
  */
 public interface JobExecutor {
 
-    TaskInstanceTypeEnum getTaskInstanceType();
+    TaskTypeEnum getTaskInstanceType();
 
     void execute(JobExecutorContext context);
 }

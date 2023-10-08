@@ -1,6 +1,6 @@
 package com.aizuda.easy.retry.server.job.task.handler.executor;
 
-import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.server.job.task.enums.TaskTypeEnum;
 
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -11,13 +11,13 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class JobExecutorFactory {
 
-    private static final ConcurrentHashMap<TaskInstanceTypeEnum, JobExecutor> CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<TaskTypeEnum, JobExecutor> CACHE = new ConcurrentHashMap<>();
 
-    public static void registerJobExecutor(TaskInstanceTypeEnum taskInstanceType, JobExecutor executor) {
+    public static void registerJobExecutor(TaskTypeEnum taskInstanceType, JobExecutor executor) {
         CACHE.put(taskInstanceType, executor);
     }
 
     public static JobExecutor getJobExecutor(Integer type) {
-        return CACHE.get(TaskInstanceTypeEnum.valueOf(type));
+        return CACHE.get(TaskTypeEnum.valueOf(type));
     }
 }

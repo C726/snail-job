@@ -102,9 +102,9 @@ public class JobTaskPrepareDTO {
     /**
      * 任务类型
      */
-    private Integer taskInstanceType;
+    private Integer taskType;
 
-    private Long taskId;
+    private Long taskBatchId;
 
     private String clientId;
 

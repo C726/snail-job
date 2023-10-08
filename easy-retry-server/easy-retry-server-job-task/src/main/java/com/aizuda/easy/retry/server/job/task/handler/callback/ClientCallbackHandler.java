@@ -1,7 +1,6 @@
 package com.aizuda.easy.retry.server.job.task.handler.callback;
 
-import com.aizuda.easy.retry.client.model.request.DispatchJobResultRequest;
-import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
+import com.aizuda.easy.retry.server.job.task.enums.TaskTypeEnum;
 
 /**
  * @author www.byteblogs.com
@@ -10,7 +9,7 @@ import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
  */
 public interface ClientCallbackHandler {
 
-    TaskInstanceTypeEnum getTaskInstanceType();
+    TaskTypeEnum getTaskInstanceType();
 
     void callback(ClientCallbackContext context);
 }

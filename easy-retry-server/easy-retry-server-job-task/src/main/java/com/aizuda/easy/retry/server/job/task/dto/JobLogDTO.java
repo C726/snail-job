@@ -23,12 +23,12 @@ public class JobLogDTO {
     /**
      * 任务实例id
      */
-    private Long taskId;
+    private Long taskBatchId;
 
     /**
      * 调度任务id
      */
-    private Long taskInstanceId;
+    private Long taskId;
 
     /**
      * 执行的客户端信息

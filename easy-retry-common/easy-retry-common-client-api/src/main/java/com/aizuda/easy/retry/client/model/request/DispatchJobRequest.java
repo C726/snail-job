@@ -15,14 +15,14 @@ public class DispatchJobRequest {
     @NotNull(message = "jobId 不能为空")
     private Long jobId;
 
+    @NotNull(message = "taskBatchId 不能为空")
+    private Long taskBatchId;
+
     @NotNull(message = "taskId 不能为空")
     private Long taskId;
 
-    @NotNull(message = "taskInstanceId 不能为空")
-    private Long taskInstanceId;
-
-    @NotNull(message = "taskInstanceType 不能为空")
-    private Integer taskInstanceType;
+    @NotNull(message = "taskType 不能为空")
+    private Integer taskType;
 
     @NotBlank(message = "group 不能为空")
     private String groupName;

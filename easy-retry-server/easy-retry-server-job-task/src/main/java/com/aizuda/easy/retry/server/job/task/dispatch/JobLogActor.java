@@ -38,6 +38,8 @@ public class JobLogActor extends AbstractActor {
                 saveLogMessage(jobLogDTO);
             } catch (Exception e) {
                 log.error("保存日志异常.", e);
+            } finally {
+                getContext().stop(getSelf());
             }
         })).build();
 
@@ -53,7 +55,7 @@ public class JobLogActor extends AbstractActor {
 
         jobLogMessage.setCreateDt(LocalDateTime.now());
         jobLogMessage.setMessage(Optional.ofNullable(jobLogDTO.getMessage()).orElse(StrUtil.EMPTY));
-        jobLogMessage.setTaskInstanceId(Optional.ofNullable(jobLogMessage.getTaskInstanceId()).orElse(0L));
+        jobLogMessage.setTaskId(Optional.ofNullable(jobLogMessage.getTaskId()).orElse(0L));
         jobLogMessageMapper.insert(jobLogMessage);
     }
 }

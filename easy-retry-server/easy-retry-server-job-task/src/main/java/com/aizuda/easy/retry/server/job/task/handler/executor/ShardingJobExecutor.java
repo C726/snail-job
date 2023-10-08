@@ -1,19 +1,13 @@
 package com.aizuda.easy.retry.server.job.task.handler.executor;
 
 import akka.actor.ActorRef;
-import cn.hutool.core.lang.Assert;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
-import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.RealJobExecutorDTO;
-import com.aizuda.easy.retry.server.job.task.enums.TaskInstanceTypeEnum;
-import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobMapper;
-import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskInstanceMapper;
+import com.aizuda.easy.retry.server.job.task.enums.TaskTypeEnum;
 import com.aizuda.easy.retry.template.datasource.persistence.po.Job;
-import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskInstance;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -29,27 +23,19 @@ import java.util.List;
 @Slf4j
 public class ShardingJobExecutor extends AbstractJobExecutor {
 
-    @Autowired
-    private JobTaskInstanceMapper jobTaskInstanceMapper;
-    @Autowired
-    private JobMapper jobMapper;
-
     @Override
-    public TaskInstanceTypeEnum getTaskInstanceType() {
-        return TaskInstanceTypeEnum.SHARDING;
+    public TaskTypeEnum getTaskInstanceType() {
+        return TaskTypeEnum.SHARDING;
     }
 
     @Override
     protected void doExecute(JobExecutorContext context) {
-        List<JobTaskInstance> jobTaskInstances = jobTaskInstanceMapper.selectList(
-                new LambdaQueryWrapper<JobTaskInstance>().eq(JobTaskInstance::getTaskId, context.getTaskId()));
-        Assert.notEmpty(jobTaskInstances, () -> new EasyRetryServerException("jobTaskInstance is not empty. taskId:[{}]", context.getTaskId()));
-        Job job = jobMapper.selectById(context.getJobId());
-
-        for (int i = 0; i < jobTaskInstances.size(); i++) {
-            RealJobExecutorDTO realJobExecutor = JobTaskConverter.INSTANCE.toRealJobExecutorDTO(job, jobTaskInstances.get(0));
+        Job job = context.getJob();
+        List<JobTask> taskList = context.getTaskList();
+        for (int i = 0; i < taskList.size(); i++) {
+            RealJobExecutorDTO realJobExecutor = JobTaskConverter.INSTANCE.toRealJobExecutorDTO(job, taskList.get(i));
             realJobExecutor.setShardingIndex(i);
-            realJobExecutor.setShardingTotal(jobTaskInstances.size());
+            realJobExecutor.setShardingTotal(taskList.size());
             ActorRef actorRef = ActorGenerator.jobRealTaskExecutorActor();
             actorRef.tell(realJobExecutor, actorRef);
         }

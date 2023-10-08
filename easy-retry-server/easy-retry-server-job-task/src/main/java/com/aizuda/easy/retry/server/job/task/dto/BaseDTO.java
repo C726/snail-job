@@ -11,9 +11,9 @@ import lombok.Data;
 public class BaseDTO {
 
     private Long jobId;
-    private Long taskId;
+    private Long taskBatchId;
     private String groupName;
-    private Long taskInstanceId;
-    private Integer taskInstanceType;
+    private Long taskId;
+    private Integer taskType;
     private String clientId;
 }

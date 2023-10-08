@@ -280,7 +280,7 @@ CREATE TABLE `job_task_batch` (
     `group_name` varchar(64) NOT NULL COMMENT '组名称',
     `job_id` bigint(20) NOT NULL COMMENT '任务id',
     `task_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '任务状态 0、失败 1、成功',
-    `fail_reason` tinyint(4) NOT NULL DEFAULT '0' COMMENT '失败原因',
+    `operation_reason` tinyint(4) NOT NULL DEFAULT '0' COMMENT '操作原因',
     `execution_at` datetime DEFAULT NULL COMMENT '任务执行时间',
     `create_dt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_dt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',

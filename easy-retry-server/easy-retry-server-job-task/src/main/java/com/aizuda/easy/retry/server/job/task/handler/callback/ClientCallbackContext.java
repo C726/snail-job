@@ -13,9 +13,9 @@ public class ClientCallbackContext {
 
     private Long jobId;
 
-    private Long taskId;
+    private Long taskBatchId;
 
-    private Long taskInstanceId;
+    private Long taskId;
 
     private String groupName;
 
