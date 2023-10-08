@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.client.job.core.handler;
+package com.aizuda.easy.retry.client.job.core.executor;
 
 import com.aizuda.easy.retry.client.job.core.cache.JobExecutorInfoCache;
 import com.aizuda.easy.retry.client.job.core.dto.JobContext;

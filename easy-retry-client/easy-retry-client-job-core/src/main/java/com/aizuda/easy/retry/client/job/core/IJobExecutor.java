@@ -11,5 +11,5 @@ import com.aizuda.easy.retry.client.job.core.dto.JobContext;
  * @since 2.4.0
  */
 public interface IJobExecutor {
-    ExecuteResult jobExecute(JobContext jobContext);
+    void jobExecute(JobContext jobContext);
 }

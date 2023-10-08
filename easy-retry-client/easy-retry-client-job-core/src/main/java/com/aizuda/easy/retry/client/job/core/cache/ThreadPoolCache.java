@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 public class ThreadPoolCache {
     private static final ConcurrentHashMap<Long, ThreadPoolExecutor> CACHE_THREAD_POOL = new ConcurrentHashMap<>();
 
-    public static ThreadPoolExecutor createThreadPool(Long taskId, int parallelNum) {
+    public static ThreadPoolExecutor createThreadPool(Long taskBatchId, int parallelNum) {
         Supplier<ThreadPoolExecutor> supplier = () -> {
 
             ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(
@@ -29,16 +29,18 @@ public class ThreadPoolCache {
          };
 
         ThreadPoolExecutor threadPoolExecutor = supplier.get();
-        CACHE_THREAD_POOL.putIfAbsent(taskId, supplier.get());
+        CACHE_THREAD_POOL.putIfAbsent(taskBatchId, supplier.get());
         return threadPoolExecutor;
     }
 
-    public static ThreadPoolExecutor getThreadPool(Long taskId) {
-        return CACHE_THREAD_POOL.get(taskId);
+    public static ThreadPoolExecutor getThreadPool(Long taskBatchId) {
+        return CACHE_THREAD_POOL.get(taskBatchId);
     }
 
-    public static void stopThreadPool(Long taskId) {
-        ThreadPoolExecutor threadPoolExecutor = CACHE_THREAD_POOL.get(taskId);
+    public static void stopThreadPool(Long taskBatchId) {
+        FutureCache.remove(taskBatchId);
+        ThreadPoolExecutor threadPoolExecutor = CACHE_THREAD_POOL.get(taskBatchId);
         threadPoolExecutor.shutdownNow();
+
     }
 }

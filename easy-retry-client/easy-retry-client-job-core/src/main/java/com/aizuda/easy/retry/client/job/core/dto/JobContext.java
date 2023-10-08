@@ -11,6 +11,8 @@ public class JobContext {
 
     private Long jobId;
 
+    private Long taskBatchId;
+
     private Long taskId;
 
     private String groupName;

@@ -59,7 +59,7 @@ public class JobExecutorScanner implements Scanner, ApplicationContextAware {
             // 通过实现接口进行注册
             if (bean.getClass().isAssignableFrom(IJobExecutor.class)) {
                 if (!JobExecutorInfoCache.isExisted(executorClassName)) {
-                    retryerInfoList.add(new JobExecutorInfo(executorClassName, ReflectionUtils.findMethod(bean.getClass(), "jobExecute"), bean));
+                    retryerInfoList.add(new JobExecutorInfo(executorClassName, ReflectionUtils.findMethod(bean.getClass(), "jobExecute"), bean, false));
                 }
 
             }
@@ -73,7 +73,7 @@ public class JobExecutorScanner implements Scanner, ApplicationContextAware {
                             new JobExecutorInfo(
                                     executorName,
                                     ReflectionUtils.findMethod(bean.getClass(), jobExecutor.method(), JobContext.class),
-                                    bean
+                                    bean, true
                             );
                     retryerInfoList.add(jobExecutorInfo);
                 }
@@ -96,7 +96,7 @@ public class JobExecutorScanner implements Scanner, ApplicationContextAware {
                         new JobExecutorInfo(
                                 jobExecutor.name(),
                                 executeMethod,
-                                bean
+                                bean,true
                         );
                 retryerInfoList.add(jobExecutorInfo);
             }
