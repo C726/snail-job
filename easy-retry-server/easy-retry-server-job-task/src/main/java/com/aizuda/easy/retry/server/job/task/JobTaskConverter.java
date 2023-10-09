@@ -35,8 +35,6 @@ public interface JobTaskConverter {
 
     JobTaskBatchGeneratorContext toJobTaskGeneratorContext(BlockStrategies.BlockStrategyContext context);
 
-    JobTaskBatchGeneratorContext toJobTaskGeneratorContext(RealStopTaskInstanceDTO context);
-
     JobTaskGenerateContext toJobTaskInstanceGenerateContext(JobExecutorContext context);
 
     JobTask toJobTaskInstance(JobTaskGenerateContext context);
@@ -61,7 +59,7 @@ public interface JobTaskConverter {
 
     @Mappings({
             @Mapping(source = "job.groupName", target = "groupName"),
-            @Mapping(source = "jobTask.id", target = "taskInstanceId"),
+            @Mapping(source = "jobTask.id", target = "taskId"),
             @Mapping(source = "jobTask.argsStr", target = "argsStr"),
             @Mapping(source = "jobTask.argsType", target = "argsType"),
             @Mapping(source = "jobTask.extAttrs", target = "extAttrs")

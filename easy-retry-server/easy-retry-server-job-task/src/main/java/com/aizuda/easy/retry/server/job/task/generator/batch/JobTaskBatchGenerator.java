@@ -56,8 +56,6 @@ public class JobTaskBatchGenerator {
                 - System.currentTimeMillis();
         JobTimerTaskDTO jobTimerTaskDTO = new JobTimerTaskDTO();
         jobTimerTaskDTO.setTaskBatchId(jobTaskBatch.getId());
-        jobTimerTaskDTO.setGroupName(jobTaskBatch.getGroupName());
-        jobTimerTaskDTO.setJobId(jobTaskBatch.getJobId());
 
         JobTimerWheelHandler.register(context.getGroupName(), context.getJobId(),
                 new JobTimerTask(jobTimerTaskDTO), delay, TimeUnit.MILLISECONDS);

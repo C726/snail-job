@@ -33,14 +33,15 @@ public class JobTimerTask implements TimerTask {
 
     private JobTimerTaskDTO jobTimerTaskDTO;
 
-    private static final ThreadPoolExecutor executor = new ThreadPoolExecutor(2, 2, 10, TimeUnit.SECONDS,  new LinkedBlockingQueue<>());
+    private static final ThreadPoolExecutor executor = new ThreadPoolExecutor(2, 2, 10, TimeUnit.SECONDS,
+        new LinkedBlockingQueue<>());
 
     @Override
     public void run(final Timeout timeout) throws Exception {
         // 执行任务调度
         log.info("开始执行任务调度. 当前时间:[{}] taskId:[{}]", LocalDateTime.now(), jobTimerTaskDTO.getTaskBatchId());
 
-        executor.execute(()->{
+        executor.execute(() -> {
             Long jobId = 0L;
             String groupName = "";
             try {

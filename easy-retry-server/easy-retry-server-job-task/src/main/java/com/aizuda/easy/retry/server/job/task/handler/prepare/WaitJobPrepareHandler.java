@@ -36,8 +36,6 @@ public class WaitJobPrepareHandler extends AbstractJobPrePareHandler {
                     - System.currentTimeMillis();
             JobTimerTaskDTO jobTimerTaskDTO = new JobTimerTaskDTO();
             jobTimerTaskDTO.setTaskBatchId(jobPrepareDTO.getTaskBatchId());
-            jobTimerTaskDTO.setGroupName(jobPrepareDTO.getGroupName());
-            jobTimerTaskDTO.setJobId(jobPrepareDTO.getJobId());
 
             JobTimerWheelHandler.register(jobPrepareDTO.getGroupName(), jobPrepareDTO.getJobId(),
                     new JobTimerTask(jobTimerTaskDTO), delay, TimeUnit.MILLISECONDS);

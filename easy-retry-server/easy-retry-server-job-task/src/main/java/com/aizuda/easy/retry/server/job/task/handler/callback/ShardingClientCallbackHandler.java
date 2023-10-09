@@ -28,7 +28,7 @@ public class ShardingClientCallbackHandler extends AbstractClientCallbackHandler
     protected void doCallback(final ClientCallbackContext context) {
 
         JobExecutorResultDTO jobExecutorResultDTO = JobTaskConverter.INSTANCE.toJobExecutorResultDTO(context);
-        jobExecutorResultDTO.setTaskInstanceIds(Collections.singletonList(context.getTaskId()));
+        jobExecutorResultDTO.setTaskId(context.getTaskId());
         jobExecutorResultDTO.setMessage(context.getExecuteResult().getMessage());
         jobExecutorResultDTO.setResult(context.getExecuteResult().getResult());
         jobExecutorResultDTO.setTaskType(getTaskInstanceType().getType());
