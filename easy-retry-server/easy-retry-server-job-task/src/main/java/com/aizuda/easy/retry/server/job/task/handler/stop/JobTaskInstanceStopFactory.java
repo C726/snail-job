@@ -13,11 +13,11 @@ public class JobTaskInstanceStopFactory {
 
     private static final ConcurrentHashMap<TaskTypeEnum, JobTaskStopHandler> CACHE = new ConcurrentHashMap<>();
 
-    public static void registerTaskInstance(TaskTypeEnum taskInstanceType, JobTaskStopHandler interrupt) {
+    public static void registerTaskStop(TaskTypeEnum taskInstanceType, JobTaskStopHandler interrupt) {
         CACHE.put(taskInstanceType, interrupt);
     }
 
-    public static JobTaskStopHandler getJobTaskInstanceInterrupt(Integer type) {
+    public static JobTaskStopHandler getJobTaskStop(Integer type) {
         return CACHE.get(TaskTypeEnum.valueOf(type));
     }
 }

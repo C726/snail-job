@@ -41,6 +41,7 @@ public class JobEndPoint {
         jobContext.setExecutorName(dispatchJob.getExecutorName());
         jobContext.setParallelNum(dispatchJob.getParallelNum());
         jobContext.setTaskType(dispatchJob.getTaskType());
+        jobContext.setExecutorTimeout(dispatchJob.getExecutorTimeout());
 
         JobExecutorInfo jobExecutorInfo = JobExecutorInfoCache.get(jobContext.getExecutorName());
         if (jobExecutorInfo.isAnnotation()) {

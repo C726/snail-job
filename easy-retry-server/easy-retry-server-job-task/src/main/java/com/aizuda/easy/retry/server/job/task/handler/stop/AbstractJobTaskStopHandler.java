@@ -12,6 +12,7 @@ import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
@@ -29,13 +30,14 @@ public abstract class AbstractJobTaskStopHandler implements JobTaskStopHandler, 
     public void stop(TaskStopJobContext context) {
 
         List<JobTask> jobTasks = jobTaskMapper.selectList(
-            new LambdaQueryWrapper<JobTask>()
-                .eq(JobTask::getTaskBatchId, context.getTaskBatchId())
-                .eq(JobTask::getExecuteStatus, JobTaskStatusEnum.NOT_COMPLETE)
+                new LambdaQueryWrapper<JobTask>()
+                        .eq(JobTask::getTaskBatchId, context.getTaskBatchId())
+                        .eq(JobTask::getExecuteStatus, JobTaskStatusEnum.NOT_COMPLETE)
         );
 
-        Assert.notEmpty(
-            jobTasks, () -> new EasyRetryServerException("jobTaskInstance is not empty. taskId:[{}]", context.getTaskBatchId()));
+        if (CollectionUtils.isEmpty(jobTasks)) {
+            return;
+        }
 
         context.setJobTasks(jobTasks);
 
@@ -58,6 +60,6 @@ public abstract class AbstractJobTaskStopHandler implements JobTaskStopHandler, 
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        JobTaskInstanceStopFactory.registerTaskInstance(getTaskType(), this);
+        JobTaskInstanceStopFactory.registerTaskStop(getTaskType(), this);
     }
 }

@@ -40,4 +40,6 @@ public class DispatchJobRequest {
 
     private Integer shardingIndex;
 
+    private Integer executorTimeout;
+
 }

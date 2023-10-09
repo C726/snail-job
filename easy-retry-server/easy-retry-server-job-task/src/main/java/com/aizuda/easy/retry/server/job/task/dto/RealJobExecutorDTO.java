@@ -66,4 +66,6 @@ public class RealJobExecutorDTO extends BaseDTO {
 
     private Integer shardingIndex;
 
+    private Integer executorTimeout;
+
 }

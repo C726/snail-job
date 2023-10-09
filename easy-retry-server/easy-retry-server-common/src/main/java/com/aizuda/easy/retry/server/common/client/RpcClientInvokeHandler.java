@@ -188,9 +188,10 @@ public class RpcClientInvokeHandler implements InvocationHandler {
         return null;
     }
 
-    private Retryer<Result> buildResultRetryer(Mapping mapping) throws NoSuchMethodException {
-        Class<? extends RetryListener> retryListener = mapping.retryListener();
-        Method method = retryListener.getMethod("onRetry", Attempt.class);
+    private Retryer<Result> buildResultRetryer(Mapping mapping) throws InstantiationException, IllegalAccessException, NoSuchMethodException {
+        Class<? extends RetryListener> retryListenerClazz = mapping.retryListener();
+        RetryListener retryListener = retryListenerClazz.newInstance();
+        Method method = retryListenerClazz.getMethod("onRetry", Attempt.class);
 
         Retryer<Result> retryer = RetryerBuilder.<Result>newBuilder()
             .retryIfException(throwable -> mapping.failRetry())
@@ -199,7 +200,7 @@ public class RpcClientInvokeHandler implements InvocationHandler {
             .withRetryListener(new RetryListener() {
                 @Override
                 public <V> void onRetry(Attempt<V> attempt) {
-                    ReflectionUtils.invokeMethod(method, attempt);
+                    ReflectionUtils.invokeMethod(method, retryListener, attempt);
                 }
             })
             .build();

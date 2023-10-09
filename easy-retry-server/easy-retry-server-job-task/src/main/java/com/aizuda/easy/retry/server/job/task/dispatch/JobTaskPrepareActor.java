@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Objects;
@@ -50,23 +51,24 @@ public class JobTaskPrepareActor extends AbstractActor {
 
     private void doPrepare(JobTaskPrepareDTO prepare) {
 
-        JobTaskBatch jobTaskBatch = jobTaskBatchMapper.selectOne(new LambdaQueryWrapper<JobTaskBatch>()
-            .eq(JobTaskBatch::getJobId, prepare.getJobId())
-            .in(JobTaskBatch::getTaskStatus, NOT_COMPLETE));
+        List<JobTaskBatch> jobTaskBatchList = jobTaskBatchMapper.selectList(new LambdaQueryWrapper<JobTaskBatch>()
+                .eq(JobTaskBatch::getJobId, prepare.getJobId())
+                .in(JobTaskBatch::getTaskStatus, NOT_COMPLETE));
 
         Integer status = null;
-        if (Objects.nonNull(jobTaskBatch)) {
-            prepare.setExecutionAt(jobTaskBatch.getExecutionAt());
-            prepare.setTaskBatchId(jobTaskBatch.getId());
-            status = jobTaskBatch.getTaskStatus();
-        }
-
-        for (JobPrePareHandler prePareHandler : prePareHandlers) {
-            if (prePareHandler.matches(status)) {
-                prePareHandler.handler(prepare);
-                return;
+        // TODO 改造
+        if (!CollectionUtils.isEmpty(jobTaskBatchList)) {
+            for (JobTaskBatch jobTaskBatch : jobTaskBatchList) {
+                prepare.setExecutionAt(jobTaskBatch.getExecutionAt());
+                prepare.setTaskBatchId(jobTaskBatch.getId());
+                status = jobTaskBatch.getTaskStatus();
+                for (JobPrePareHandler prePareHandler : prePareHandlers) {
+                    if (prePareHandler.matches(status)) {
+                        prePareHandler.handler(prepare);
+                        break;
+                    }
+                }
             }
         }
-
     }
 }

@@ -56,7 +56,7 @@ public class BlockStrategies {
         /**
          * 任务类型
          */
-        private Integer taskInstanceType;
+        private Integer taskType;
 
         /**
          * 下次触发时间
@@ -80,10 +80,8 @@ public class BlockStrategies {
             log.warn("阻塞策略为覆盖. jobId:[{}]", context.getJobId());
 
             // 停止任务
-            JobTaskStopHandler instanceInterrupt = JobTaskInstanceStopFactory.getJobTaskInstanceInterrupt(context.taskInstanceType);
+            JobTaskStopHandler instanceInterrupt = JobTaskInstanceStopFactory.getJobTaskStop(context.taskType);
             instanceInterrupt.stop(JobTaskConverter.INSTANCE.toStopJobContext(context));
-
-
 
             // 重新生成任务
             JobTaskBatchGenerator jobTaskBatchGenerator = SpringContext.getBeanByType(JobTaskBatchGenerator.class);
