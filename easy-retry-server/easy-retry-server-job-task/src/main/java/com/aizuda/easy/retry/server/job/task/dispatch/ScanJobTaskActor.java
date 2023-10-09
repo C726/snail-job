@@ -79,7 +79,6 @@ public class ScanJobTaskActor extends AbstractActor {
         lastId.set(jobs.get(jobs.size() - 1).getId());
 
         for (Job job : jobs) {
-            // TODO 临时放到这里
             CacheConsumerGroup.addOrUpdate(job.getGroupName());
             JobTaskPrepareDTO jobTaskPrepare = JobTaskConverter.INSTANCE.toJobTaskPrepare(job);
 
@@ -104,7 +103,6 @@ public class ScanJobTaskActor extends AbstractActor {
                 new LambdaQueryWrapper<Job>()
                         .eq(Job::getJobStatus, StatusEnum.YES.getStatus())
                         .in(Job::getBucketIndex, scanTask.getBuckets())
-                        // TODO 提前10秒把需要执行的任务拉取出来
                         .le(Job::getNextTriggerAt, LocalDateTime.now().plusSeconds(10))
                         .eq(Job::getDeleted, StatusEnum.NO.getStatus())
                         .gt(Job::getId, lastId)
