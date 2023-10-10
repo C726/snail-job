@@ -1,10 +1,8 @@
 package com.aizuda.easy.retry.server.job.task.handler.stop;
 
 import akka.actor.ActorRef;
-import cn.hutool.core.lang.Assert;
 import com.aizuda.easy.retry.common.core.enums.JobTaskStatusEnum;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
-import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.JobExecutorResultDTO;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
@@ -60,6 +58,6 @@ public abstract class AbstractJobTaskStopHandler implements JobTaskStopHandler, 
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        JobTaskInstanceStopFactory.registerTaskStop(getTaskType(), this);
+        JobTaskStopFactory.registerTaskStop(getTaskType(), this);
     }
 }

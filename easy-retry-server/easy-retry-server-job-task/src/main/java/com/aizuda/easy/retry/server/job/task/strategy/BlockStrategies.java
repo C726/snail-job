@@ -7,7 +7,7 @@ import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.generator.batch.JobTaskBatchGenerator;
 import com.aizuda.easy.retry.server.job.task.generator.batch.JobTaskBatchGeneratorContext;
 import com.aizuda.easy.retry.server.job.task.handler.stop.JobTaskStopHandler;
-import com.aizuda.easy.retry.server.job.task.handler.stop.JobTaskInstanceStopFactory;
+import com.aizuda.easy.retry.server.job.task.handler.stop.JobTaskStopFactory;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -80,7 +80,7 @@ public class BlockStrategies {
             log.warn("阻塞策略为覆盖. jobId:[{}]", context.getJobId());
 
             // 停止任务
-            JobTaskStopHandler instanceInterrupt = JobTaskInstanceStopFactory.getJobTaskStop(context.taskType);
+            JobTaskStopHandler instanceInterrupt = JobTaskStopFactory.getJobTaskStop(context.taskType);
             instanceInterrupt.stop(JobTaskConverter.INSTANCE.toStopJobContext(context));
 
             // 重新生成任务

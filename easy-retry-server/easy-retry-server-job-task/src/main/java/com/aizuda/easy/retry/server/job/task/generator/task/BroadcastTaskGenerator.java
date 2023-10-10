@@ -2,6 +2,7 @@ package com.aizuda.easy.retry.server.job.task.generator.task;
 
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
+import com.aizuda.easy.retry.common.core.enums.JobTaskStatusEnum;
 import com.aizuda.easy.retry.server.common.cache.CacheRegisterTable;
 import com.aizuda.easy.retry.server.common.dto.RegisterNodeInfo;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
@@ -60,6 +61,7 @@ public class BroadcastTaskGenerator extends AbstractJobTaskGenerator {
             jobTask.setArgsType(job.getArgsType());
             jobTask.setArgsStr(job.getArgsStr());
             jobTask.setExtAttrs(job.getExtAttrs());
+            jobTask.setExecuteStatus(JobTaskStatusEnum.RUNNING.getStatus());
             jobTask.setResultMessage(Optional.ofNullable(jobTask.getResultMessage()).orElse(StrUtil.EMPTY));
             Assert.isTrue(1 == jobTaskMapper.insert(jobTask), () -> new EasyRetryServerException("新增任务实例失败"));
             jobTasks.add(jobTask);

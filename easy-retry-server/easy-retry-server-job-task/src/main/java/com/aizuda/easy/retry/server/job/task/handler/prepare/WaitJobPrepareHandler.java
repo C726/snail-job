@@ -5,6 +5,7 @@ import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
 import com.aizuda.easy.retry.server.job.task.dto.JobTimerTaskDTO;
 import com.aizuda.easy.retry.server.job.task.handler.timer.JobTimerWheelHandler;
 import com.aizuda.easy.retry.server.job.task.handler.timer.JobTimerTask;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.ZoneId;
@@ -18,6 +19,7 @@ import java.util.concurrent.TimeUnit;
  * @since 2.4.0
  */
 @Component
+@Slf4j
 public class WaitJobPrepareHandler extends AbstractJobPrePareHandler {
 
     @Override
@@ -27,6 +29,7 @@ public class WaitJobPrepareHandler extends AbstractJobPrePareHandler {
 
     @Override
     protected void doHandler(JobTaskPrepareDTO jobPrepareDTO) {
+        log.info("存在待处理任务. taskBatchId:[{}]", jobPrepareDTO.getTaskBatchId());
 
         // 若时间轮中数据不存在则重新加入
         if (!JobTimerWheelHandler.isExisted(jobPrepareDTO.getGroupName(), jobPrepareDTO.getJobId())) {

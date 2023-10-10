@@ -4,6 +4,7 @@ import com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
 import com.aizuda.easy.retry.server.job.task.generator.batch.JobTaskBatchGenerator;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -20,6 +21,7 @@ import java.util.Objects;
  */
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @Component
+@Slf4j
 public class TerminalJobPrepareHandler extends AbstractJobPrePareHandler {
 
     @Autowired
@@ -32,6 +34,8 @@ public class TerminalJobPrepareHandler extends AbstractJobPrePareHandler {
 
     @Override
     protected void doHandler(JobTaskPrepareDTO jobPrepareDTO) {
+        log.info("无处理中的数据. jobId:[{}]", jobPrepareDTO.getJobId());
+
         // 生成任务批次
         jobTaskBatchGenerator.generateJobTaskBatch(JobTaskConverter.INSTANCE.toJobTaskGeneratorContext(jobPrepareDTO));
     }

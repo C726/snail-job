@@ -17,6 +17,8 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
+import java.util.List;
+
 /**
  * @author: www.byteblogs.com
  * @date : 2021-11-26 15:22
@@ -29,7 +31,7 @@ public interface JobTaskConverter {
     @Mappings(
             @Mapping(source = "id", target = "jobId")
     )
-    JobTaskPrepareDTO toJobTaskPrepare(Job job);
+    JobTaskPrepareDTO toJobTaskPrepare(JobPartitionTask job);
 
     JobTaskBatchGeneratorContext toJobTaskGeneratorContext(JobTaskPrepareDTO jobTaskPrepareDTO);
 
@@ -71,5 +73,7 @@ public interface JobTaskConverter {
     JobExecutorResultDTO toJobExecutorResultDTO(JobTask jobTask);
 
     RealStopTaskInstanceDTO toRealStopTaskInstanceDTO(TaskStopJobContext context);
+
+    List<JobPartitionTask> toJobPartitionTasks(List<Job> jobs);
 
 }

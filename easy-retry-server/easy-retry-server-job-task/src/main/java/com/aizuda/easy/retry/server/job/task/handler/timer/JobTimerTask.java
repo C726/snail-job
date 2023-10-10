@@ -48,7 +48,8 @@ public class JobTimerTask implements TimerTask {
                 JobTaskBatchMapper jobTaskBatchMapper = SpringContext.getBeanByType(JobTaskBatchMapper.class);
                 JobTaskBatch jobTaskBatch = jobTaskBatchMapper.selectOne(new LambdaQueryWrapper<JobTaskBatch>()
                     .select(JobTaskBatch::getJobId, JobTaskBatch::getGroupName, JobTaskBatch::getId)
-                    .eq(JobTaskBatch::getId, jobTimerTaskDTO.getTaskBatchId()));
+                    .eq(JobTaskBatch::getId, jobTimerTaskDTO.getTaskBatchId())
+                    .eq(JobTaskBatch::getTaskStatus, JobTaskBatchStatusEnum.WAITING.getStatus()));
                 if (Objects.isNull(jobTaskBatch)) {
                     return;
                 }

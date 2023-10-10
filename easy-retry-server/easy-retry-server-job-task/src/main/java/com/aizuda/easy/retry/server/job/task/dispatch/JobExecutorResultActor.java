@@ -9,6 +9,7 @@ import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.job.task.JobTaskConverter;
 import com.aizuda.easy.retry.server.job.task.dto.JobExecutorResultDTO;
 import com.aizuda.easy.retry.server.job.task.dto.JobLogDTO;
+import com.aizuda.easy.retry.server.job.task.handler.helper.JobTaskBatchHelper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskBatchMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTask;
@@ -39,7 +40,7 @@ public class JobExecutorResultActor extends AbstractActor {
     @Autowired
     private TransactionTemplate transactionTemplate;
     @Autowired
-    private JobTaskBatchMapper jobTaskBatchMapper;
+    private JobTaskBatchHelper jobTaskBatchHelper;
 
     @Override
     public Receive createReceive() {
@@ -59,7 +60,7 @@ public class JobExecutorResultActor extends AbstractActor {
                         ()-> new EasyRetryServerException("更新任务实例失败"));
 
                     // 更新批次上的状态
-                    jobTaskBatchMapper.updateJobTaskBatchStatus(result.getTaskBatchId(), result.getTaskStatus());
+                    jobTaskBatchHelper.complete(result.getTaskBatchId());
                 }
             });
 

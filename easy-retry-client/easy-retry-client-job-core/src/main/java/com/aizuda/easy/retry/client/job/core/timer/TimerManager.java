@@ -14,12 +14,14 @@ import java.util.concurrent.TimeUnit;
  */
 public class TimerManager {
 
-    private static HashedWheelTimer wheelTimer;
+    private static final HashedWheelTimer wheelTimer;
 
-    private TimerManager() {
+    static {
         wheelTimer = new HashedWheelTimer(
-                new CustomizableThreadFactory("job-task-timer-wheel-"), 100,
-                TimeUnit.MILLISECONDS, 1024);
+            new CustomizableThreadFactory("job-task-timer-wheel-"), 1,
+            TimeUnit.SECONDS, 1024);
+    }
+    private TimerManager() {
     }
 
     public static Timeout add(TimerTask task, long delay, TimeUnit unit) {
