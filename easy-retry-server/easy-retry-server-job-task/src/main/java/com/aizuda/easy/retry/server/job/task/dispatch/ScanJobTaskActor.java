@@ -95,7 +95,6 @@ public class ScanJobTaskActor extends AbstractActor {
             ActorRef actorRef = ActorGenerator.jobTaskPrepareActor();
             actorRef.tell(jobTaskPrepare, actorRef);
         }
-
     }
 
     private List<Job> listAvailableJobs(Long lastId, ScanTask scanTask) {

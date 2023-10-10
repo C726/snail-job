@@ -1,9 +1,11 @@
 package com.aizuda.easy.retry.server.job.task.dispatch;
 
 import akka.actor.AbstractActor;
+import com.aizuda.easy.retry.common.core.context.SpringContext;
 import com.aizuda.easy.retry.server.common.akka.ActorGenerator;
 import com.aizuda.easy.retry.server.job.task.dto.JobTaskPrepareDTO;
 import com.aizuda.easy.retry.server.job.task.handler.prepare.JobPrePareHandler;
+import com.aizuda.easy.retry.server.job.task.handler.prepare.TerminalJobPrepareHandler;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobTaskBatchMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.po.JobTaskBatch;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -15,8 +17,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
-import java.util.Objects;
-
 import static com.aizuda.easy.retry.common.core.enums.JobTaskBatchStatusEnum.NOT_COMPLETE;
 
 /**
@@ -51,19 +51,20 @@ public class JobTaskPrepareActor extends AbstractActor {
 
     private void doPrepare(JobTaskPrepareDTO prepare) {
 
-        List<JobTaskBatch> jobTaskBatchList = jobTaskBatchMapper.selectList(new LambdaQueryWrapper<JobTaskBatch>()
+        List<JobTaskBatch> notCompleteJobTaskBatchList = jobTaskBatchMapper.selectList(new LambdaQueryWrapper<JobTaskBatch>()
                 .eq(JobTaskBatch::getJobId, prepare.getJobId())
                 .in(JobTaskBatch::getTaskStatus, NOT_COMPLETE));
 
-        Integer status = null;
-        // TODO 改造
-        if (!CollectionUtils.isEmpty(jobTaskBatchList)) {
-            for (JobTaskBatch jobTaskBatch : jobTaskBatchList) {
+        // 说明所以任务已经完成
+        if (CollectionUtils.isEmpty(notCompleteJobTaskBatchList)) {
+            TerminalJobPrepareHandler terminalJobPrepareHandler = SpringContext.getBeanByType(TerminalJobPrepareHandler.class);
+            terminalJobPrepareHandler.handler(prepare);
+        } else {
+            for (JobTaskBatch jobTaskBatch : notCompleteJobTaskBatchList) {
                 prepare.setExecutionAt(jobTaskBatch.getExecutionAt());
                 prepare.setTaskBatchId(jobTaskBatch.getId());
-                status = jobTaskBatch.getTaskStatus();
                 for (JobPrePareHandler prePareHandler : prePareHandlers) {
-                    if (prePareHandler.matches(status)) {
+                    if (prePareHandler.matches(jobTaskBatch.getTaskStatus())) {
                         prePareHandler.handler(prepare);
                         break;
                     }

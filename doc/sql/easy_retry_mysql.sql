@@ -224,7 +224,7 @@ CREATE TABLE `job` (
     `ext_attrs` text NOT NULL COMMENT '扩展字段',
     `next_trigger_at` datetime NOT NULL COMMENT '下次触发时间',
     `job_status` tinyint(4) NOT NULL DEFAULT '1' COMMENT '重试状态 0、关闭、1、开启',
-    `task_instance_type` varchar(255) DEFAULT NULL COMMENT '任务类型 1、集群 2、广播 3、切片',
+    `task_type` varchar(255) DEFAULT NULL COMMENT '任务类型 1、集群 2、广播 3、切片',
     `route_key` varchar(50) DEFAULT NULL COMMENT '执行器路由策略',
     `executor_type` tinyint(4) NOT NULL DEFAULT '1' COMMENT '执行器类型 1、Java',
     `executor_name` varchar(255) DEFAULT NULL COMMENT '执行器名称',
