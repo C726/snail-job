@@ -24,9 +24,9 @@
             </a-form-item>
           </a-col>
           <a-col :md="8" :sm="24">
-            <a-form-item label="重试状态">
-              <a-select v-model="queryParam.retryStatus" placeholder="请选择状态" allowClear>
-                <a-select-option v-for="(index, value) in retryStatus" :value="value" :key="value">
+            <a-form-item label="状态">
+              <a-select v-model="queryParam.jobStatus" placeholder="请选择状态" allowClear>
+                <a-select-option v-for="(index, value) in jobStatus" :value="value" :key="value">
                   {{ index.name }}</a-select-option
                 >
               </a-select>
@@ -66,8 +66,8 @@
       </a-form>
     </div>
     <div class="table-operator">
-      <a-button type="primary" icon="plus" @click="handleNew()">单个</a-button>
-      <a-button type="primary" icon="plus" @click="handleBatchNew()">批量</a-button>
+      <a-button type="primary" icon="plus" @click="handleNew()">新增</a-button>
+      <!--      <a-button type="primary" icon="plus" @click="handleBatchNew()">批量</a-button>-->
       <a-dropdown v-action:edit v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay" @click="onClick">
           <a-menu-item key="1"><a-icon type="delete" />删除</a-menu-item>
@@ -85,7 +85,6 @@
       :data="loadData"
       :alert="options.alert"
       :rowSelection="options.rowSelection"
-      :scroll="{ x: 2000 }"
     >
       <span slot="serial" slot-scope="text, record">
         {{ record.id }}
@@ -99,6 +98,22 @@
         <a-tag :color="jobStatus[text].color">
           {{ jobStatus[text].name }}
         </a-tag>
+      </span>
+      <span slot="triggerType" slot-scope="text">
+        <a-tag :color="triggerType[text].color">
+          {{ triggerType[text].name }}
+        </a-tag>
+      </span>
+      <span slot="blockStrategy" slot-scope="text">
+        <a-tag :color="blockStrategy[text].color">
+          {{ blockStrategy[text].name }}
+        </a-tag>
+      </span>
+      <span slot="triggerInterval" slot-scope="text">
+        <span>{{ text }}(秒)</span>
+      </span>
+      <span slot="executorTimeout" slot-scope="text">
+        <span>{{ text }}(秒)</span>
       </span>
       <span slot="action" slot-scope="text, record">
         <template>
@@ -152,6 +167,7 @@ import ATextarea from 'ant-design-vue/es/input/TextArea'
 import AInput from 'ant-design-vue/es/input/Input'
 import { STable } from '@/components'
 import { getJobList } from '@/api/jobApi'
+import { getAllGroupNameList } from '@/api/manage'
 
 export default {
   name: 'JobList',
@@ -194,52 +210,78 @@ export default {
           'color': '#e1f52d'
         }
       },
+      triggerType: {
+        '1': {
+          'name': 'CRON表达式',
+          'color': '#d06892'
+        },
+        '2': {
+          'name': '固定时间',
+          'color': '#f5a22d'
+        }
+      },
+      blockStrategy: {
+        '1': {
+          'name': '丢弃策略',
+          'color': '#d06892'
+        },
+        '2': {
+          'name': '覆盖',
+          'color': '#f5a22d'
+        },
+        '3': {
+          'name': '并行',
+          'color': '#e1f52d'
+        }
+      },
       // 表头
       columns: [
         {
           title: 'ID',
-          scopedSlots: { customRender: 'serial' },
-          fixed: 'left'
+          scopedSlots: { customRender: 'serial' }
         },
         {
           title: '组名称',
-          dataIndex: 'groupName',
-          width: '10%'
+          dataIndex: 'groupName'
         },
         {
           title: '任务名称',
           dataIndex: 'jobName',
-          ellipsis: true,
-          width: '10%'
+          ellipsis: true
         },
         {
-          title: '业务编号',
-          dataIndex: 'bizNo',
-          width: '10%'
+          title: '触发时间',
+          dataIndex: 'nextTriggerAt'
         },
         {
-          title: '下次触发时间',
-          dataIndex: 'nextTriggerAt',
-          needTotal: false,
-          width: '10%'
-        },
-        {
-          title: '次数',
-          dataIndex: 'retryCount',
-          sorter: true,
-          width: '6%'
-        },
-        {
-          title: '任务状态',
+          title: '状态',
           dataIndex: 'jobStatus',
-          scopedSlots: { customRender: 'jobStatus' },
-          width: '5%'
+          scopedSlots: { customRender: 'jobStatus' }
         },
         {
           title: '任务类型',
           dataIndex: 'taskType',
-          scopedSlots: { customRender: 'taskType' },
-          width: '5%'
+          scopedSlots: { customRender: 'taskType' }
+        },
+        {
+          title: '触发类型',
+          dataIndex: 'triggerType',
+          scopedSlots: { customRender: 'triggerType' }
+        },
+        {
+          title: '间隔时长',
+          dataIndex: 'triggerInterval',
+          scopedSlots: { customRender: 'triggerInterval' }
+        },
+        {
+          title: '阻塞策略',
+          dataIndex: 'blockStrategy',
+          scopedSlots: { customRender: 'blockStrategy' }
+        },
+        {
+          title: '超时时间',
+          dataIndex: 'executorTimeout',
+          scopedSlots: { customRender: 'executorTimeout' }
         },
         {
           title: '更新时间',
@@ -283,6 +325,14 @@ export default {
     }
   },
   created () {
+    getAllGroupNameList().then((res) => {
+      this.groupNameList = res.data
+      if (this.groupNameList !== null && this.groupNameList.length > 0) {
+        this.queryParam['groupName'] = this.groupNameList[0]
+        this.$refs.table.refresh(true)
+        this.handleChange(this.groupNameList[0])
+      }
+    })
   },
   methods: {
     handleNew () {
@@ -292,15 +342,12 @@ export default {
       this.$refs.batchSaveRetryTask.isShow(true, null)
     },
     handleChange (value) {
-      // getSceneList({ groupName: value }).then((res) => {
-      //   this.sceneList = res.data
-      // })
     },
     toggleAdvanced () {
       this.advanced = !this.advanced
     },
     handleInfo (record) {
-      this.$router.push({ path: '/retry-task/info', query: { id: record.id, groupName: record.groupName } })
+      this.$router.push({ path: '/job/info', query: { id: record.id, groupName: record.groupName } })
     },
     handleOk (record) {},
     handleSuspend (record) {
