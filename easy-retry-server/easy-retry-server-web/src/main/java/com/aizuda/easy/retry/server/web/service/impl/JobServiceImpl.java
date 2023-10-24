@@ -1,5 +1,7 @@
 package com.aizuda.easy.retry.server.web.service.impl;
 
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.common.core.enums.StatusEnum;
@@ -120,32 +122,15 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public boolean saveJob(JobRequestVO jobRequestVO) {
-        Job job = JobConverter.INSTANCE.toJob(jobRequestVO);
         WaitStrategy waitStrategy = WaitStrategyEnum.getWaitStrategy(jobRequestVO.getTriggerType());
         WaitStrategyContext waitStrategyContext = new WaitStrategyContext();
         waitStrategyContext.setTriggerType(jobRequestVO.getTriggerType());
         waitStrategyContext.setTriggerInterval(jobRequestVO.getTriggerInterval());
         waitStrategyContext.setNextTriggerAt(LocalDateTime.now());
-        job.setNextTriggerAt(waitStrategy.computeRetryTime(waitStrategyContext));
 
         // 判断常驻任务
-        if (jobRequestVO.getTriggerType() == WaitStrategyEnum.FIXED.getTriggerType()) {
-            if (Integer.parseInt(jobRequestVO.getTriggerInterval()) < 10) {
-                job.setResident(StatusEnum.YES.getStatus());
-            }
-        } else if(jobRequestVO.getTriggerType() == WaitStrategyEnum.CRON.getTriggerType()) {
-            List<String> timeByCron = getTimeByCron(jobRequestVO.getTriggerInterval());
-            LocalDateTime first = LocalDateTime.parse(timeByCron.get(0), dateTimeFormatter);
-            LocalDateTime second = LocalDateTime.parse(timeByCron.get(1), dateTimeFormatter);
-            Duration duration = Duration.between(first, second);
-            long milliseconds = duration.toMillis();
-            if (milliseconds < 10 * 1000) {
-                job.setResident(StatusEnum.YES.getStatus());
-            }
-        } else {
-            throw new EasyRetryServerException("未知触发类型");
-        }
-
+        Job job = updateJobResident(jobRequestVO);
+        job.setNextTriggerAt(waitStrategy.computeRetryTime(waitStrategyContext));
         return 1 == jobMapper.insert(job);
     }
 
@@ -153,8 +138,29 @@ public class JobServiceImpl implements JobService {
     public boolean updateJob(JobRequestVO jobRequestVO) {
         Assert.notNull(jobRequestVO.getId(), () -> new EasyRetryServerException("id 不能为空"));
         Assert.isTrue(1 == jobMapper.selectCount(new LambdaQueryWrapper<Job>().eq(Job::getId, jobRequestVO.getId())));
-        Job job = JobConverter.INSTANCE.toJob(jobRequestVO);
+
+        // 判断常驻任务
+        Job job = updateJobResident(jobRequestVO);
         return 1 == jobMapper.updateById(job);
+    }
+
+    @Override
+    public Job updateJobResident(JobRequestVO jobRequestVO) {
+        Job job = JobConverter.INSTANCE.toJob(jobRequestVO);
+        if (jobRequestVO.getTriggerType() == WaitStrategyEnum.FIXED.getTriggerType()) {
+            if (Integer.parseInt(jobRequestVO.getTriggerInterval()) < 10) {
+                job.setResident(StatusEnum.YES.getStatus());
+            }
+        } else if (jobRequestVO.getTriggerType() == WaitStrategyEnum.CRON.getTriggerType()) {
+            List<String> timeByCron = getTimeByCron(jobRequestVO.getTriggerInterval());
+            long milliseconds = DateUtil.betweenMs(Convert.toDate(timeByCron.get(0)), Convert.toDate(timeByCron.get(1)));
+            if (milliseconds < 10 * 1000) {
+                job.setResident(StatusEnum.YES.getStatus());
+            }
+        } else {
+            throw new EasyRetryServerException("未知触发类型");
+        }
+        return job;
     }
 
     @Override
