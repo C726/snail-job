@@ -153,7 +153,10 @@ public class JobServiceImpl implements JobService {
             }
         } else if (jobRequestVO.getTriggerType() == WaitStrategyEnum.CRON.getTriggerType()) {
             List<String> timeByCron = getTimeByCron(jobRequestVO.getTriggerInterval());
-            long milliseconds = DateUtil.betweenMs(Convert.toDate(timeByCron.get(0)), Convert.toDate(timeByCron.get(1)));
+            LocalDateTime first = LocalDateTime.parse(timeByCron.get(0), dateTimeFormatter);
+            LocalDateTime second = LocalDateTime.parse(timeByCron.get(1), dateTimeFormatter);
+            Duration duration = Duration.between(first, second);
+            long milliseconds = duration.toMillis();
             if (milliseconds < 10 * 1000) {
                 job.setResident(StatusEnum.YES.getStatus());
             }
