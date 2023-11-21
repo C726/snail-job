@@ -12,6 +12,8 @@ public class NotifyConfig implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
+    private Long namespaceId;
+
     private String groupName;
 
     private String sceneName;
@@ -28,7 +30,7 @@ public class NotifyConfig implements Serializable {
 
     private Integer rateLimiterStatus;
 
-    private int rateLimiterThreshold;
+    private Integer rateLimiterThreshold;
 
     private String description;
 
