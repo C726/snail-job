@@ -42,22 +42,40 @@ export const asyncRouterMap = [
         path: '/namespace',
         name: 'namespace',
         component: () => import('@/views/namespace/NamespaceList'),
-        meta: { title: '命名空间', icon: 'team', permission: ['group'] }
+        meta: { title: '命名空间', icon: 'team', permission: ['namespace'] }
       },
       // profile
       {
-        path: '/basic-config-list',
-        name: 'basicConfigList',
-        component: () => import('@/views/config/GroupList'),
-        meta: { title: '组管理', icon: 'team', permission: ['group'] }
+        path: '/group',
+        name: 'GroupConfigList',
+        component: RouteView,
+        hideChildrenInMenu: true,
+        redirect: '/group/list',
+        meta: { title: '组管理', hideChildrenInMenu: true, icon: 'team', permission: ['group'] },
+        children: [
+          {
+            path: '/group/list',
+            name: 'basicConfigList',
+            component: () => import('@/views/config/GroupList'),
+            meta: { title: '组配置列表', hidden: true, icon: 'team', permission: ['group'] }
+          },
+          {
+            path: '/group/config',
+            name: 'GroupConfig',
+            hidden: true,
+            component: () => import('@/views/config/basicConfigForm/BasicConfigForm'),
+            meta: { title: '组信息配置', hidden: true, hideChildrenInMenu: true, icon: 'profile', permission: ['group'] }
+          },
+          {
+            path: '/group/info',
+            name: 'GroupInfo',
+            hidden: true,
+            component: () => import('@/views/config/GroupInfo'),
+            meta: { title: '组配置详情', hidden: true, hideChildrenInMenu: true, icon: 'profile', permission: ['group'] }
+          }
+        ]
       },
-      {
-        path: '/basic-config',
-        name: 'basicConfig',
-        hidden: true,
-        component: () => import('@/views/config/basicConfigForm/BasicConfigForm'),
-        meta: { title: '基础信息配置', hidden: true, hideChildrenInMenu: true, icon: 'profile', permission: ['basicConfig'] }
-      },
+
       {
         path: '/retry',
         name: 'RetryTask',
@@ -76,20 +94,20 @@ export const asyncRouterMap = [
             name: 'RetryTaskInfo',
             hidden: true,
             component: () => import('@/views/task/RetryTaskInfo'),
-            meta: { title: '任务管理详情', icon: 'profile', keepAlive: true, permission: ['retryTask'] }
+            meta: { title: '重试任务详情', icon: 'profile', keepAlive: true, permission: ['retryTask'] }
           },
           {
             path: '/retry/dead-letter/list',
             name: 'RetryDeadLetterList',
             component: () => import('@/views/task/RetryDeadLetterList'),
-            meta: { title: '死信队列', icon: 'profile', permission: ['retryDeadLetter'] }
+            meta: { title: '死信任务', icon: 'profile', permission: ['retryDeadLetter'] }
           },
           {
             path: '/retry/dead-letter/info',
             name: 'RetryDeadLetterInfo',
             hidden: true,
             component: () => import('@/views/task/RetryDeadLetterInfo'),
-            meta: { title: '死信队列管理详情', icon: 'profile', permission: ['retryDeadLetter'] }
+            meta: { title: '死信任务详情', icon: 'profile', permission: ['retryDeadLetter'] }
           },
           {
             path: '/retry/log/list',
@@ -143,14 +161,14 @@ export const asyncRouterMap = [
             path: '/job/list',
             name: 'JobList',
             component: () => import('@/views/job/JobList'),
-            meta: { title: '任务信息', icon: 'profile', permission: ['job'] }
+            meta: { title: '任务信息', keepAlive: true, icon: 'profile', permission: ['job'] }
           },
           {
             path: '/job/info',
             name: 'JobInfo',
             hidden: true,
             component: () => import('@/views/job/JobInfo'),
-            meta: { title: '定时任务详情', icon: 'profile', permission: ['job'] }
+            meta: { title: '定时任务详情', keepAlive: true, icon: 'profile', permission: ['job'] }
           },
           {
             path: '/job/config',

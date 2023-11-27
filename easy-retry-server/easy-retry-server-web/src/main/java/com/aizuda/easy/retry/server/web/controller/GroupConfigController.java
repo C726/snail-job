@@ -2,9 +2,11 @@ package com.aizuda.easy.retry.server.web.controller;
 
 import cn.hutool.core.util.ReUtil;
 import com.aizuda.easy.retry.server.common.config.SystemProperties;
+import com.aizuda.easy.retry.server.web.annotation.LoginUser;
 import com.aizuda.easy.retry.server.web.model.base.PageResult;
 import com.aizuda.easy.retry.server.web.model.request.GroupConfigQueryVO;
 import com.aizuda.easy.retry.server.web.model.request.GroupConfigRequestVO;
+import com.aizuda.easy.retry.server.web.model.request.UserSessionVO;
 import com.aizuda.easy.retry.server.web.model.response.GroupConfigResponseVO;
 import com.aizuda.easy.retry.server.web.annotation.LoginRequired;
 import com.aizuda.easy.retry.server.web.annotation.RoleEnum;
@@ -37,17 +39,17 @@ public class GroupConfigController {
 
     @LoginRequired(role = RoleEnum.ADMIN)
     @PostMapping("")
-    public Boolean addGroup(@RequestBody @Validated GroupConfigRequestVO groupConfigRequestVO) {
-        return groupConfigService.addGroup(groupConfigRequestVO);
+    public Boolean addGroup(@LoginUser UserSessionVO systemUser, @RequestBody @Validated GroupConfigRequestVO groupConfigRequestVO) {
+        return groupConfigService.addGroup(systemUser, groupConfigRequestVO);
     }
 
-    @LoginRequired
+    @LoginRequired(role = RoleEnum.ADMIN)
     @PutMapping("")
     public Boolean updateGroup(@RequestBody @Validated GroupConfigRequestVO groupConfigRequestVO) {
         return groupConfigService.updateGroup(groupConfigRequestVO);
     }
 
-    @LoginRequired
+    @LoginRequired(role = RoleEnum.ADMIN)
     @PutMapping("status")
     public Boolean updateGroupStatus(@RequestBody @Validated GroupConfigRequestVO groupConfigRequestVO) {
         String groupName = groupConfigRequestVO.getGroupName();
@@ -68,24 +70,30 @@ public class GroupConfigController {
     }
 
     @LoginRequired
-    @PostMapping("/all/group-name/list")
+    @PostMapping("/all/group-config/list")
     public List<GroupConfigResponseVO> getAllGroupNameList(@RequestBody List<String> namespaceIds) {
-        return groupConfigService.getAllGroupNameList(namespaceIds);
-    }
-
-    @Deprecated
-    @LoginRequired
-    @GetMapping("/partition")
-    public Integer getTotalPartition() {
-        // 组分区从0开始,所以是最大值减一
-        return systemProperties.getTotalPartition() - 1;
+        return groupConfigService.getAllGroupConfigList(namespaceIds);
     }
 
     @LoginRequired
+    @GetMapping("/all/group-name/list")
+    public List<String> getAllGroupNameList() {
+        return groupConfigService.getAllGroupNameList();
+    }
+
+    @LoginRequired
+    @GetMapping("/on-line/pods/{groupName}")
+    public List<String> getOnlinePods(@PathVariable("groupName") String groupName) {
+        return groupConfigService.getOnlinePods(groupName);
+    }
+
+    @LoginRequired(role = RoleEnum.ADMIN)
     @GetMapping("/partition-table/list")
     public List<Integer> getTablePartitionList() {
         // https://gitee.com/aizuda/easy-retry/issues/I8DAMH
         List<String> tableList = jdbcTemplate.queryForList("SHOW TABLES LIKE 'retry_task_%'", String.class);
         return tableList.stream().map(ReUtil::getFirstNumber).filter(i -> !Objects.isNull(i) && i <= systemProperties.getTotalPartition()).distinct().collect(Collectors.toList());
     }
+
+
 }

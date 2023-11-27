@@ -12,6 +12,7 @@ import com.aizuda.easy.retry.server.common.config.SystemProperties;
 import com.aizuda.easy.retry.server.common.dto.ServerNodeExtAttrs;
 import com.aizuda.easy.retry.server.common.handler.ServerNodeBalance;
 import com.aizuda.easy.retry.template.datasource.persistence.po.ServerNode;
+import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.web.ServerProperties;
@@ -37,6 +38,7 @@ public class ServerRegister extends AbstractRegister {
     public static final int DELAY_TIME = 30;
     public static final String CURRENT_CID;
     public static final String GROUP_NAME = "DEFAULT_SERVER";
+    public static final String NAMESPACE_ID = "DEFAULT_SERVER_NAMESPACE_ID";
 
     @Autowired
     public ServerNodeBalance serverNodeBalance;
@@ -66,6 +68,7 @@ public class ServerRegister extends AbstractRegister {
         context.setHostIp(HostUtils.getIp());
         context.setHostPort(systemProperties.getNettyPort());
         context.setContextPath(StrUtil.EMPTY);
+        context.setNamespaceId(NAMESPACE_ID);
         context.setExtAttrs(JsonUtil.toJsonString(serverNodeExtAttrs));
     }
 
@@ -76,7 +79,7 @@ public class ServerRegister extends AbstractRegister {
 
     @Override
     protected boolean doRegister(RegisterContext context, ServerNode serverNode) {
-        refreshExpireAt(serverNode);
+        refreshExpireAt(Lists.newArrayList(serverNode));
         return Boolean.TRUE;
     }
 

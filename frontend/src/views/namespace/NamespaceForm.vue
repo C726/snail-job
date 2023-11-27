@@ -7,11 +7,10 @@
           v-decorator="['id']" />
       </a-form-item>
       <a-form-item
-        label="唯一标识"
-        v-if="isEdit">
+        label="唯一标识(默认UUID)">
         <a-input
           placeholder="唯一标识"
-          disabled
+          :disabled="isEdit"
           v-decorator="[
             'uniqueId',
             {rules: [{ required: false, message: '请输入空间名称', whitespace: true}]}
@@ -57,7 +56,6 @@ export default {
   methods: {
     isShow (record) {
       this.formType = record ? 'edit' : 'create'
-      console.log(this.formType)
       this.loadEditInfo(record)
       this.visible = true
       this.form.resetFields()
@@ -66,7 +64,7 @@ export default {
       e.preventDefault()
       this.form.validateFields((err, values) => {
         if (!err) {
-          if (this.formType === 'create') {
+          if (!this.isEdit) {
             addNamespace(values).then(res => {
               this.$message.success('操作成功')
               this.$emit('refreshTable', 1)
@@ -79,6 +77,8 @@ export default {
               this.visible = false
             })
           }
+
+          this.$store.dispatch('GetInfo')
         }
       })
     },

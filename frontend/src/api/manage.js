@@ -11,6 +11,8 @@ const api = {
   saveGroup: '/group',
   groupConfigByGroupName: `/group`,
   allGroupNameList: `/group/all/group-name/list`,
+  allGroupConfigList: `/group/all/group-config/list`,
+  onlinePods: `/group/on-line/pods/`,
   retryTaskPage: '/retry-task/list',
   retryTaskById: '/retry-task/',
   saveRetryTask: '/retry-task',
@@ -35,6 +37,7 @@ const api = {
   delUser: '/user/',
   saveUser: '/user',
   systemUserByUserName: '/user/username/user-info',
+  systemUserPermissionByUserId: '/user-permissions/',
   countTask: '/dashboard/task/count',
   countDispatch: '/dashboard/dispatch/count',
   countActivePod: '/dashboard/active-pod/count',
@@ -56,6 +59,21 @@ const api = {
 
 export default api
 
+export function onlinePods (parameter) {
+  return request({
+    url: api.onlinePods + parameter,
+    method: 'get'
+  })
+}
+
+export function allGroupConfigList (data) {
+  return request({
+    url: api.allGroupConfigList,
+    method: 'post',
+    data
+  })
+}
+
 export function getAllNamespace () {
   return request({
     url: api.allNamespace,
@@ -67,6 +85,14 @@ export function delNamespace (id) {
   return request({
     url: api.delNamespace + id,
     method: 'delete'
+  })
+}
+
+export function updateNamespace (data) {
+  return request({
+    url: api.addNamespace,
+    method: 'put',
+    data
   })
 }
 
@@ -171,13 +197,6 @@ export function getPartitionTableList () {
   })
 }
 
-export function getTotalPartition () {
-  return request({
-    url: api.totalPartition,
-    method: 'get'
-  })
-}
-
 export function getLineDispatchQuantity (parameter) {
   return request({
     url: api.lineDispatchQuantity,
@@ -223,11 +242,10 @@ export function getGroupConfigForPage (parameter) {
   })
 }
 
-export function getAllGroupNameList (data) {
+export function getAllGroupNameList () {
   return request({
     url: api.allGroupNameList,
-    method: 'post',
-    data
+    method: 'get'
   })
 }
 
@@ -347,6 +365,13 @@ export function getSystemUserByUserName (parameter) {
     url: api.systemUserByUserName,
     method: 'get',
     params: parameter
+  })
+}
+
+export function getSystemUserPermissionByUserId (id) {
+  return request({
+    url: api.systemUserPermissionByUserId + id,
+    method: 'get'
   })
 }
 

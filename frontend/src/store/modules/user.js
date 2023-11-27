@@ -1,6 +1,6 @@
 import storage from 'store'
 import { login, getInfo } from '@/api/login'
-import { ACCESS_TOKEN } from '@/store/mutation-types'
+import { ACCESS_TOKEN, APP_NAMESPACE } from '@/store/mutation-types'
 import { welcome, permissionsConfig } from '@/utils/util'
 
 const user = {
@@ -10,7 +10,8 @@ const user = {
     welcome: '',
     avatar: '',
     roles: [],
-    info: {}
+    info: {},
+    namespaces: []
   },
 
   mutations: {
@@ -29,6 +30,13 @@ const user = {
     },
     SET_INFO: (state, info) => {
       state.info = info
+    },
+    SET_NAMESPACES: (state, namespaces) => {
+      state.namespaces = namespaces
+      if (storage.get(APP_NAMESPACE)) {
+      } else {
+        storage.set(APP_NAMESPACE, namespaces[0].uniqueId)
+      }
     }
   },
 
@@ -38,8 +46,9 @@ const user = {
       return new Promise((resolve, reject) => {
         login(userInfo).then(response => {
           const { data } = response
-          storage.set(ACCESS_TOKEN, data.token, 60 * 60 * 1000)
+          storage.set(ACCESS_TOKEN, data.token, 7 * 60 * 60 * 1000)
           commit('SET_TOKEN', data.token)
+          commit('SET_NAMESPACES', data.namespaceIds)
           resolve()
         }).catch(error => {
           reject(error)
@@ -56,15 +65,18 @@ const user = {
             permissions: permissionsConfig(result.role, result.mode)
           }
 
+          commit('SET_NAMESPACES', result.namespaceIds)
+
           if (result.role && result.role.permissions.length > 0) {
             const role = result.role
             role.permissions = result.role.permissions
             role.permissions.map(per => {
               if (per.actionEntitySet != null && per.actionEntitySet.length > 0) {
-                const action = per.actionEntitySet.map(action => {
+                per.actionList = (per.actionEntitySet || {}).map(action => {
                   return action.action
                 })
-                per.actionList = action
+              } else {
+                per.actionList = []
               }
             })
 
@@ -92,6 +104,7 @@ const user = {
         commit('SET_TOKEN', '')
         commit('SET_ROLES', [])
         storage.remove(ACCESS_TOKEN)
+        storage.remove(APP_NAMESPACE)
         resolve()
       })
     }

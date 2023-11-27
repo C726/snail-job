@@ -1,7 +1,12 @@
 package com.aizuda.easy.retry.server.web.interceptor;
 
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
+import com.aizuda.easy.retry.server.web.model.request.UserSessionVO;
+import com.aizuda.easy.retry.template.datasource.persistence.mapper.NamespaceMapper;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.SystemUserMapper;
+import com.aizuda.easy.retry.template.datasource.persistence.po.Namespace;
 import com.aizuda.easy.retry.template.datasource.persistence.po.SystemUser;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
@@ -33,14 +38,18 @@ import java.util.Objects;
 public class AuthenticationInterceptor implements HandlerInterceptor {
 
     public static final String AUTHENTICATION = "EASY-RETRY-AUTH";
+    public static final String NAMESPACE_ID = "EASY-RETRY-NAMESPACE-ID";
 
     @Autowired
     private SystemUserMapper systemUserMapper;
+    @Autowired
+    private NamespaceMapper namespaceMapper;
 
     @Override
     public boolean preHandle(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, Object object) throws Exception {
         // 从 http 请求头中取出 token
         String token = httpServletRequest.getHeader(AUTHENTICATION);
+        String namespaceId = httpServletRequest.getHeader(NAMESPACE_ID);
 
         // 如果不是映射到方法直接通过
         if (!(object instanceof HandlerMethod)) {
@@ -61,6 +70,10 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
                 throw new EasyRetryServerException("登陆过期，请重新登陆");
             }
 
+            if (StrUtil.isBlank(namespaceId)) {
+                throw new EasyRetryServerException("{} 命名空间不存在", namespaceId);
+            }
+
             // 获取 token 中的 user id
             SystemUser systemUser;
             try {
@@ -74,7 +87,16 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
                 throw new EasyRetryServerException("{} 用户不存在", systemUser.getUsername());
             }
 
-            httpServletRequest.setAttribute("currentUser", systemUser);
+            Long count = namespaceMapper.selectCount(
+                new LambdaQueryWrapper<Namespace>().eq(Namespace::getUniqueId, namespaceId));
+            Assert.isTrue(count > 0, ()->new EasyRetryServerException("[{}] 命名空间不存在", namespaceId));
+            UserSessionVO userSessionVO = new UserSessionVO();
+            userSessionVO.setId(systemUser.getId());
+            userSessionVO.setUsername(systemUser.getUsername());
+            userSessionVO.setRole(systemUser.getRole());
+            userSessionVO.setNamespaceId(namespaceId);
+
+            httpServletRequest.setAttribute("currentUser", userSessionVO);
 
             // 验证 token
             JWTVerifier jwtVerifier = JWT.require(Algorithm.HMAC256(systemUser.getPassword())).build();

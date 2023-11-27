@@ -43,7 +43,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Pattern;
 
 /**
  * 请求处理器
@@ -71,10 +70,12 @@ public class RpcClientInvokeHandler implements InvocationHandler {
     private final String allocKey;
     private final Integer executorTimeout;
 
+    private final String namespaceId;
+
     public RpcClientInvokeHandler(final String groupName, final RegisterNodeInfo registerNodeInfo,
         final boolean failRetry, final int retryTimes,
         final int retryInterval, final RetryListener retryListener, final Integer routeKey, final String allocKey,
-        final boolean failover, final Integer executorTimeout) {
+        final boolean failover, final Integer executorTimeout, final String namespaceId) {
         this.groupName = groupName;
         this.hostId = registerNodeInfo.getHostId();
         this.hostPort = registerNodeInfo.getHostPort();
@@ -88,6 +89,7 @@ public class RpcClientInvokeHandler implements InvocationHandler {
         this.routeKey = routeKey;
         this.allocKey = allocKey;
         this.executorTimeout = executorTimeout;
+        this.namespaceId = namespaceId;
     }
 
     @Override
@@ -105,7 +107,7 @@ public class RpcClientInvokeHandler implements InvocationHandler {
     @NotNull
     private Result doFailoverHandler(final Method method, final Object[] args, final Mapping annotation)
         throws Throwable {
-        Set<RegisterNodeInfo> serverNodeSet = CacheRegisterTable.getServerNodeSet(groupName);
+        Set<RegisterNodeInfo> serverNodeSet = CacheRegisterTable.getServerNodeSet(groupName, namespaceId);
 
         // 最多调用size次
         int size = serverNodeSet.size();
@@ -167,11 +169,11 @@ public class RpcClientInvokeHandler implements InvocationHandler {
                     hostId, hostIp, hostPort, HostUtils.getIp(), ex);
 
                 // 进行路由剔除处理
-                CacheRegisterTable.remove(groupName, hostId);
+                CacheRegisterTable.remove(groupName, namespaceId, hostId);
                 // 重新选一个可用的客户端节点
                 ClientNodeAllocateHandler clientNodeAllocateHandler = SpringContext.CONTEXT.getBean(
                     ClientNodeAllocateHandler.class);
-                RegisterNodeInfo serverNode = clientNodeAllocateHandler.getServerNode(allocKey, groupName,
+                RegisterNodeInfo serverNode = clientNodeAllocateHandler.getServerNode(allocKey, groupName, namespaceId,
                     routeKey);
                 // 这里表示无可用节点
                 if (Objects.isNull(serverNode)) {

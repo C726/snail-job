@@ -1,9 +1,10 @@
 package com.aizuda.easy.retry.server.web.service;
 
-import com.aizuda.easy.retry.template.datasource.persistence.po.SystemUser;
+import com.aizuda.easy.retry.server.web.model.request.UserSessionVO;
 import com.aizuda.easy.retry.server.web.model.base.PageResult;
 import com.aizuda.easy.retry.server.web.model.request.SystemUserQueryVO;
 import com.aizuda.easy.retry.server.web.model.request.SystemUserRequestVO;
+import com.aizuda.easy.retry.server.web.model.response.PermissionsResponseVO;
 import com.aizuda.easy.retry.server.web.model.response.SystemUserResponseVO;
 
 import java.util.List;
@@ -20,7 +21,7 @@ public interface SystemUserService {
 
     SystemUserResponseVO login(SystemUserRequestVO requestVO);
 
-    SystemUserResponseVO getUserInfo(SystemUser systemUser);
+    SystemUserResponseVO getUserInfo(UserSessionVO systemUser);
 
     void addUser(SystemUserRequestVO requestVO);
 
@@ -31,4 +32,6 @@ public interface SystemUserService {
     SystemUserResponseVO getSystemUserByUserName(String username);
 
     boolean delUser(Long id);
+
+    List<PermissionsResponseVO> getSystemUserPermissionByUserName(Long id);
 }
