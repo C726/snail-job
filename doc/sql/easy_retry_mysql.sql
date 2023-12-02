@@ -375,3 +375,26 @@ CREATE TABLE `job_task_batch`
 ) ENGINE = InnoDB
   AUTO_INCREMENT = 0
   DEFAULT CHARSET = utf8mb4 COMMENT ='任务批次';
+
+
+CREATE TABLE `job_notify_config`
+(
+    `id`                     bigint(20) unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `namespace_id`           varchar(64)  NOT NULL DEFAULT '764d604ec6fc45f68cd92514c40e9e1a' COMMENT '命名空间id',
+    `group_name`             varchar(64)  NOT NULL COMMENT '组名称',
+    `job_id`                 bigint(20) NOT NULL COMMENT '任务id',
+    `notify_status`          tinyint(4) NOT NULL DEFAULT '0' COMMENT '通知状态 0、未启用 1、启用',
+    `notify_type`            tinyint(4) NOT NULL DEFAULT '0' COMMENT '通知类型 1、钉钉 2、邮件 3、企业微信',
+    `notify_attribute`       varchar(512) NOT NULL COMMENT '配置属性',
+    `notify_threshold`       int(11) NOT NULL DEFAULT '0' COMMENT '通知阈值',
+    `notify_scene`           tinyint(4) NOT NULL DEFAULT '0' COMMENT '通知场景',
+    `rate_limiter_status`    tinyint(4) NOT NULL DEFAULT '0' COMMENT '限流状态 0、未启用 1、启用',
+    `rate_limiter_threshold` int(11) NOT NULL DEFAULT '0' COMMENT '每秒限流阈值',
+    `description`            varchar(256) NOT NULL DEFAULT '' COMMENT '描述',
+    `create_dt`              datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_dt`              datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
+    PRIMARY KEY (`id`),
+    KEY                      `idx_namespace_id_group_name` (`namespace_id`,`group_name`)
+) ENGINE=InnoDB
+  AUTO_INCREMENT=4
+  DEFAULT CHARSET=utf8mb4 COMMENT='job通知配置'
