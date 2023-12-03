@@ -49,43 +49,6 @@
         order by total desc
 
     </select>
-    <select id="lineDispatchQuantity"
-        resultType="com.aizuda.easy.retry.template.datasource.persistence.dataobject.DispatchQuantityResponseDO">
-        select
-        <choose>
-            <when test="type == 'day'">
-                DATE_FORMAT(create_dt,'%H')
-            </when>
-            <when test="type == 'week'">
-                DATE_FORMAT(create_dt,'%Y-%m-%d')
-            </when>
-            <when test="type =='month'">
-                DATE_FORMAT(create_dt,'%Y-%m-%d')
-            </when>
-            <when test="type == 'year'">
-                DATE_FORMAT(create_dt,'%Y-%m')
-            </when>
-            <otherwise>
-                DATE_FORMAT(create_dt,'%Y-%m-%d')
-            </otherwise>
-        </choose>
-        as createDt, count(*) as total
-        from retry_task_log
-        <where>
-            <if test="groupName != '' and groupName != null">
-                group_name = #{groupName}
-            </if>
-            <if test="retryStatus!=null ">
-                and retry_status = #{retryStatus}
-            </if>
-
-            and create_dt >= #{startTime} and create_dt &lt;= #{endTime}
-        </where>
-        group by createDt
-        order by total desc
-
-
-    </select>
 
     <!-- 定义批量新增的 SQL 映射 -->
     <insert id="batchInsert" parameterType="java.util.List">
