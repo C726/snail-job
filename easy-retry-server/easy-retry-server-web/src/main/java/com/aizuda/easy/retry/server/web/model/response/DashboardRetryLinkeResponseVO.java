@@ -1,12 +1,14 @@
 package com.aizuda.easy.retry.server.web.model.response;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 /**
  * @author: wodeyangzipingpingwuqi
  * @date : 2023-11-30
  */
 @Data
+@Accessors(chain = true)
 public class DashboardRetryLinkeResponseVO {
 
     private String createDt;

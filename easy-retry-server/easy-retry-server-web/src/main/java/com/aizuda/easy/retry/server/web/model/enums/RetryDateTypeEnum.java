@@ -5,11 +5,14 @@ import com.aizuda.easy.retry.server.web.model.response.DashboardRetryLinkeRespon
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * @author: byteblogs
@@ -17,9 +20,26 @@ import java.util.function.Function;
  */
 public enum RetryDateTypeEnum {
     /**
-     * 天
+     * 天（按小时）
      */
     DAY(dashboardRetryLinkeResponseVOList -> {
+        Map<String, DashboardRetryLinkeResponseVO> voMap = dashboardRetryLinkeResponseVOList.stream().collect(Collectors.toMap(DashboardRetryLinkeResponseVO::getCreateDt, i -> i));
+        for (int i = 0; i < 24; i++) {
+
+            DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("HH");
+            String format = LocalDateTime.of(LocalDate.now(), LocalTime.MIN).plusHours(i).format(dateTimeFormatter);
+            DashboardRetryLinkeResponseVO vo = voMap.get(format);
+            if (Objects.isNull(vo)) {
+                vo = new DashboardRetryLinkeResponseVO()
+                        .setTotal(0L)
+                        .setMaxCountNum(0L)
+                        .setRunningNum(0L)
+                        .setSuccessNum(0L)
+                        .setSuspendNum(0L)
+                        .setCreateDt(format);
+                dashboardRetryLinkeResponseVOList.add(vo);
+            }
+        }
     }, (startTime) -> {
         return Objects.isNull(startTime) ?
                 LocalDateTime.of(LocalDate.now(), LocalTime.MIN.withNano(0)) :

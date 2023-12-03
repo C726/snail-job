@@ -17,7 +17,7 @@ import java.util.function.Function;
  */
 public enum DateTypeEnum {
     /**
-     * 天
+     * 天（按小时）
      */
     DAY(dispatchQuantityResponseVOList -> {
     }, (startTime) -> {
