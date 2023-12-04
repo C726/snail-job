@@ -98,11 +98,17 @@
     </select>
 
     <select id="retryLineList"
-            resultType="com.aizuda.easy.retry.template.datasource.persistence.dataobject.DashboardRetryLinkeResponseDO">
+            resultType="com.aizuda.easy.retry.template.datasource.persistence.dataobject.DashboardLineResponseDO">
         SELECT
         <choose>
             <when test="type == 'DAY'">
                 DATE_FORMAT(create_dt,'%H')
+            </when>
+            <when test="type == 'WEEK'">
+                DATE_FORMAT(create_dt,'%Y-%m-%d')
+            </when>
+            <when test="type =='MONTH'">
+                DATE_FORMAT(create_dt,'%Y-%m-%d')
             </when>
             <when test="type == 'YEAR'">
                 DATE_FORMAT(create_dt,'%Y-%m')

@@ -65,7 +65,6 @@ export default {
       loading: true,
       rankList: [],
       taskList: [],
-      dateType: 'WEEK',
       type: 'WEEK',
       groupName: '',
       startTime: [],
@@ -112,7 +111,7 @@ export default {
       this.suspendNum = 0
       this.rankList = res.data.rankList
       this.taskList = res.data.taskList
-      res.data.retryLinkeResponseVOList.forEach(res => {
+      res.data.dashboardLineResponseDOList.forEach(res => {
         this.successNum += res.successNum
         this.runningNum += res.runningNum
         this.maxCountNum += res.maxCountNum
@@ -130,7 +129,6 @@ export default {
   methods: {
     moment,
     dataHandler (type) {
-      this.dateType = type
       this.type = type
       this.$refs.viewChart.getDashboardRetryLine(this.groupName, this.type, this.startTime, this.endTime)
     },

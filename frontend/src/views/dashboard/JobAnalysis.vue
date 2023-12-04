@@ -65,8 +65,7 @@ export default {
       loading: true,
       rankList: [],
       taskList: [],
-      dispatchQuantityResponseVOList: [],
-      dateType: 'WEEK',
+      dashboardLineResponseDOList: [],
       type: 'WEEK',
       groupName: '',
       startTime: '',
@@ -118,7 +117,7 @@ export default {
       this.cancelNum = 0
       this.rankList = res.data.rankList
       this.taskList = res.data.taskList
-      res.data.dispatchQuantityResponseVOList.forEach(res => {
+      res.data.dashboardLineResponseDOList.forEach(res => {
         this.successNum += res.successNum
         this.failNum += res.failNum
         this.stopNum += res.stopNum
@@ -136,7 +135,6 @@ export default {
   methods: {
     moment,
     dataHandler (type) {
-      this.dateType = type
       this.type = type
       this.$refs.jobViewChart.getDashboardJobLine(this.groupName, this.type, this.startTime, this.endTime)
     },

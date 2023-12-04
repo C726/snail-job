@@ -75,10 +75,10 @@
         <a-tabs @change="callback">
           <div class="extra-wrapper" slot="tabBarExtraContent">
             <div class="extra-item">
-              <a href="#" @click="dataHandler('DAY')"><a-checkable-tag :checked="dateType == 'DAY'">{{ $t('dashboard.analysis.all-day') }}</a-checkable-tag></a>
-              <a href="#" @click="dataHandler('WEEK')"><a-checkable-tag :checked="dateType == 'WEEK'">{{ $t('dashboard.analysis.all-week') }}</a-checkable-tag></a>
-              <a href="#" @click="dataHandler('MONTH')"><a-checkable-tag :checked="dateType == 'MONTH'">{{ $t('dashboard.analysis.all-month') }}</a-checkable-tag></a>
-              <a href="#" @click="dataHandler('YEAR')"><a-checkable-tag :checked="dateType == 'YEAR'">{{ $t('dashboard.analysis.all-year') }}</a-checkable-tag></a>
+              <a href="#" @click="dataHandler('DAY')"><a-checkable-tag :checked="type == 'DAY'">{{ $t('dashboard.analysis.all-day') }}</a-checkable-tag></a>
+              <a href="#" @click="dataHandler('WEEK')"><a-checkable-tag :checked="type == 'WEEK'">{{ $t('dashboard.analysis.all-week') }}</a-checkable-tag></a>
+              <a href="#" @click="dataHandler('MONTH')"><a-checkable-tag :checked="type == 'MONTH'">{{ $t('dashboard.analysis.all-month') }}</a-checkable-tag></a>
+              <a href="#" @click="dataHandler('YEAR')"><a-checkable-tag :checked="type == 'YEAR'">{{ $t('dashboard.analysis.all-year') }}</a-checkable-tag></a>
             </div>
             <div class="extra-item">
               <a-range-picker @change="dateChange" :show-time="{format: 'HH:mm:ss',defaultValue: [moment('00:00:00', 'HH:mm:ss'),moment('23:59:59', 'HH:mm:ss')]}" format="YYYY-MM-DD HH:mm:ss" :placeholder="['Start Time', 'End Time']" />
@@ -140,7 +140,7 @@ export default {
       height: 100,
       retryTaskBarList: [],
       groupNameList: [],
-      dateType: 'WEEK',
+      type: 'WEEK',
       mode: '',
       retryTask: {
         totalNum: 0,
@@ -173,8 +173,8 @@ export default {
       this.$router.push({ path: '/dashboard/pods' })
     },
     dataHandler (type) {
-      this.dateType = type
-      this.mode === 'ALL' || this.mode === 'RETRY' ? this.$refs.retryAnalysisRef.dataHandler(type) : this.$refs.jobAnalysisRef.dataHandler(type)
+      this.type = type
+      this.mode === 'ALL' || this.mode === 'RETRY' ? this.$refs.retryAnalysisRef.dataHandler(this.type) : this.$refs.jobAnalysisRef.dataHandler(this.type)
     },
     dateChange (date, dateString) {
       this.mode === 'ALL' || this.mode === 'RETRY' ? this.$refs.retryAnalysisRef.dateChange(date, dateString) : this.$refs.jobAnalysisRef.dateChange(date, dateString)
