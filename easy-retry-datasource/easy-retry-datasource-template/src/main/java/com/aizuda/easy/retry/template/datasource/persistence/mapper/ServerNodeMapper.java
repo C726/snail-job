@@ -15,8 +15,6 @@ public interface ServerNodeMapper extends BaseMapper<ServerNode> {
 
     int insertOrUpdate(@Param("records") List<ServerNode> records);
 
-    int insertOrUpdate(List<ServerNode> records);
-
     int deleteByExpireAt(@Param("endTime") LocalDateTime endTime);
 
     List<ActivePodQuantityResponseDO> countActivePod(@Param("namespaceId") String namespaceId);
