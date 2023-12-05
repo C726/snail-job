@@ -129,7 +129,12 @@
         ifnull(SUM(suspend_num), 0) AS suspendNum,
         ifnull(SUM(finish_num + running_num + max_count_num + suspend_num), 0) AS total
         FROM retry_summary
-        WHERE namespace_id = #{namespaceId} AND group_name = #{groupName} AND trigger_at BETWEEN #{from} AND #{to}
+        <where>
+            <if test="groupName != null and groupName != '' ">
+                AND group_name = #{groupName}
+            </if>
+            AND namespace_id = #{namespaceId} AND trigger_at BETWEEN #{from} AND #{to}
+        </where>
         GROUP BY createDt
     </select>
 

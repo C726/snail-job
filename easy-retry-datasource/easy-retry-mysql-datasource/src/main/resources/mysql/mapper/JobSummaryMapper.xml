@@ -100,7 +100,12 @@
         ifnull(SUM(fail_num + stop_num + cancel_num), 0) AS fail,
         ifnull(SUM(success_num + fail_num + stop_num + cancel_num), 0) AS total
         FROM job_summary
-        WHERE namespace_id = #{namespaceId} AND group_name = #{groupName} AND trigger_at BETWEEN #{from} AND #{to}
+        <where>
+            <if test="groupName != null and groupName != '' ">
+                AND group_name = #{groupName}
+            </if>
+            AND namespace_id = #{namespaceId} AND trigger_at BETWEEN #{from} AND #{to}
+        </where>
         GROUP BY createDt
     </select>
 
