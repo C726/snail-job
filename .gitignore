@@ -1,5 +1,5 @@
 HELP.md
-/target/
+target/
 !.mvn/wrapper/maven-wrapper.jar
 
 ### STS ###
@@ -30,3 +30,5 @@ HELP.md
 
 # Maven ignore
 .flattened-pom.xml
+
+data/
