@@ -1,9 +1,8 @@
 package com.aizuda.easy.retry.client.core.expression;
 
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.ArrayUtil;
 import com.aizuda.easy.retry.client.core.ExpressionEngine;
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 
 import java.lang.reflect.Method;
@@ -21,13 +20,13 @@ public abstract class AbstractExpressionEngine implements ExpressionEngine {
     @Override
     public Object eval(String expression, Object[] args, Method method) {
 
-        if (StringUtils.isBlank(expression)) {
+        if (StrUtil.isBlank(expression)) {
             return StrUtil.EMPTY;
         }
 
         // 获取参数名称
         String[] paramNameArr = DISCOVERER.getParameterNames(method);
-        if (ArrayUtils.isEmpty(paramNameArr)) {
+        if (ArrayUtil.isEmpty(paramNameArr)) {
             return null;
         }
 
