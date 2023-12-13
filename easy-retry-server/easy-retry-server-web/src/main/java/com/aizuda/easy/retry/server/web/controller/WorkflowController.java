@@ -18,7 +18,6 @@ public class WorkflowController {
 
     private final WorkflowService workflowService;
 
-    @Autowired
     @PostMapping
     public Boolean saveWorkflow(@RequestBody WorkflowRequestVO workflowRequestVO) {
         return workflowService.saveWorkflow(workflowRequestVO);
