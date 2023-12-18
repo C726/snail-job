@@ -26,7 +26,7 @@ import java.util.Map;
 @Component
 public class QiYeWechatAlarm extends AbstractAlarm<AlarmContext> {
 
-    public static final String atLabel = "<@{0}>";
+    public static final String AT_LABEL = "<@{0}>";
 
     @Override
     public Integer getAlarmType() {
@@ -50,19 +50,22 @@ public class QiYeWechatAlarm extends AbstractAlarm<AlarmContext> {
             }
             Map<String, Object> map = MapUtil.newHashMap();
             QiYeWechatMessageContent messageContent = new QiYeWechatMessageContent();
-            messageContent.setContent(StrUtil.sub(DingDingUtils.getAtText(qiYeWechatAttribute.getAts(), context.getText(), atLabel), 0, 4096));
+            messageContent.setContent(StrUtil.sub(DingDingUtils.getAtText(qiYeWechatAttribute.getAts(), context.getText(), AT_LABEL), 0, 4096));
             map.put("msgtype", "markdown");
             map.put("markdown", messageContent);
             HttpRequest post = HttpUtil.createPost(webhookUrl);
             HttpRequest request = post.body(JsonUtil.toJsonString(map), ContentType.JSON.toString());
             HttpResponse execute = request.execute();
             LogUtils.debug(log, JsonUtil.toJsonString(execute));
+            if (execute.isOk()) {
+                return true;
+            }
+            LogUtils.error(log, "发送企业微信消息失败:{}", execute.body());
+            return false;
         } catch (Exception e) {
             log.error("发送企业微信消息失败", e);
             return false;
         }
-        return true;
-
     }
 
     @Override
