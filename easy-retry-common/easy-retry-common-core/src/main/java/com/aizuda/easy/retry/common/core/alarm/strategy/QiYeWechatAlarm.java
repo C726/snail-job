@@ -60,7 +60,7 @@ public class QiYeWechatAlarm extends AbstractAlarm<AlarmContext> {
             if (execute.isOk()) {
                 return true;
             }
-            log.error("发送企业微信消息失败:{}", execute.body());
+            LogUtils.error(log, "发送企业微信消息失败:{}", execute.body());
             return false;
         } catch (Exception e) {
             log.error("发送企业微信消息失败", e);

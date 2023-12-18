@@ -70,7 +70,7 @@ public class LarkAlarm extends AbstractAlarm<AlarmContext> {
             if (execute.isOk()) {
                 return true;
             }
-            log.error("发送lark消息失败:{}", execute.body());
+            LogUtils.error(log, "发送lark消息失败:{}", execute.body());
             return false;
         } catch (Exception e) {
             log.error("发送lark消息失败", e);
