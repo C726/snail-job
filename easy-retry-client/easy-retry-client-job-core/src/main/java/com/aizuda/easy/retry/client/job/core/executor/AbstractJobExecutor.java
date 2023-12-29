@@ -1,10 +1,11 @@
 package com.aizuda.easy.retry.client.job.core.executor;
 
+import com.aizuda.easy.retry.client.common.dto.JobContext;
+import com.aizuda.easy.retry.client.common.util.ThreadLocalUtil;
 import com.aizuda.easy.retry.client.job.core.IJobExecutor;
 import com.aizuda.easy.retry.client.job.core.cache.FutureCache;
 import com.aizuda.easy.retry.client.job.core.cache.ThreadPoolCache;
 import com.aizuda.easy.retry.client.job.core.dto.JobArgs;
-import com.aizuda.easy.retry.client.job.core.dto.JobContext;
 import com.aizuda.easy.retry.client.job.core.dto.ShardingJobArgs;
 import com.aizuda.easy.retry.client.job.core.timer.StopTaskTimerTask;
 import com.aizuda.easy.retry.client.job.core.timer.TimerManager;
@@ -16,7 +17,6 @@ import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.concurrent.Callable;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
@@ -48,6 +48,9 @@ public abstract class AbstractJobExecutor implements IJobExecutor {
             } else {
                 jobArgs = buildJobArgs(jobContext);
             }
+
+            // 初始化调度信息（日志上报LogUtil）
+            ThreadLocalUtil.setJobContext(jobContext);
 
             return doJobExecute(jobArgs);
         });

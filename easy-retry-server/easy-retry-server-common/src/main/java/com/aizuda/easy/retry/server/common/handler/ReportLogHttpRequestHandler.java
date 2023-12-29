@@ -8,7 +8,7 @@ import com.aizuda.easy.retry.common.core.model.EasyRetryRequest;
 import com.aizuda.easy.retry.common.core.model.NettyResult;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
-import com.aizuda.easy.retry.server.model.dto.LogDTO;
+import com.aizuda.easy.retry.server.model.dto.LogTaskDTO;
 import io.netty.handler.codec.http.HttpHeaders;
 import io.netty.handler.codec.http.HttpMethod;
 import lombok.extern.slf4j.Slf4j;
@@ -49,10 +49,9 @@ public class ReportLogHttpRequestHandler extends PostHttpRequestHandler {
         Object[] args = retryRequest.getArgs();
 
         Assert.notEmpty(args, () -> new EasyRetryServerException("日志上报的数据不能为空. ReqId:[{}]", retryRequest.getReqId()));
-        List<LogDTO> logDTOList = JsonUtil.parseList(JsonUtil.toJsonString(args[0]), LogDTO.class);
+        List<LogTaskDTO> logDTOList = JsonUtil.parseList(JsonUtil.toJsonString(args[0]), LogTaskDTO.class);
 
-
-        LogUtils.info(log, "Begin Handler Log Report Data. <|>{}<|>", JsonUtil.toJsonString(logDTOList));
+        LogUtils.info(log, "Begin Handler Log Report Data. <|>{}<|>", logDTOList);
         return JsonUtil.toJsonString(new NettyResult(StatusEnum.YES.getStatus(), "Batch Log Retry Data Upload Processed Successfully", Boolean.TRUE, retryRequest.getReqId()));
     }
 }

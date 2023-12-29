@@ -4,7 +4,7 @@ import com.aizuda.easy.retry.client.common.annotation.Mapping;
 import com.aizuda.easy.retry.client.common.netty.RequestMethod;
 import com.aizuda.easy.retry.common.core.constant.SystemConstants.HTTP_PATH;
 import com.aizuda.easy.retry.common.core.model.NettyResult;
-import com.aizuda.easy.retry.server.model.dto.LogDTO;
+import com.aizuda.easy.retry.server.model.dto.LogTaskDTO;
 import com.aizuda.easy.retry.server.model.dto.RetryTaskDTO;
 
 import java.util.List;
@@ -26,6 +26,6 @@ public interface NettyClient {
     NettyResult reportRetryInfo(List<RetryTaskDTO> list);
 
     @Mapping(method = RequestMethod.POST, path = HTTP_PATH.BATCH_LOG_REPORT)
-    NettyResult reportLog(List<LogDTO> list);
+    NettyResult reportLogTask(List<LogTaskDTO> list);
 
 }

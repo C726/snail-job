@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * @date : 2023-12-26
  */
 @Data
-public class LogDTO implements Serializable {
+public class LogTaskDTO implements Serializable {
 
     /**
      * 主键
