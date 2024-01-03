@@ -6,6 +6,8 @@ import lombok.Data;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * @author wodeyangzipingpingwuqi
@@ -30,6 +32,11 @@ public class LogContentDTO {
 
     public void addTimeStamp(Long timeStamp) {
         this.addField(LogFieldConstant.TIME_STAMP, String.valueOf(timeStamp));
+    }
+
+    public Long getTimeStamp() {
+        return Long.parseLong(fieldList.stream().filter(taskLogFieldDTO -> !Objects.isNull(taskLogFieldDTO.getValue()))
+                .collect(Collectors.toMap(TaskLogFieldDTO::getName, TaskLogFieldDTO::getValue)).get(LogFieldConstant.TIME_STAMP));
     }
 
     public void addLevelField(String level) {

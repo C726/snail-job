@@ -87,9 +87,7 @@ public class ReportLogHttpRequestHandler extends PostHttpRequestHandler {
         }
 
         // 批量新增日志数据
-        for (JobLogMessage jobLogMessage : jobLogMessageList) {
-            jobLogMessageMapper.insert(jobLogMessage);
-        }
+        jobLogMessageMapper.batchInsert(jobLogMessageList);
         LogUtils.info(log, "Begin Handler Log Report Data. <|>{}<|>", logTaskDTOMap);
         return JsonUtil.toJsonString(new NettyResult(StatusEnum.YES.getStatus(), "Batch Log Retry Data Upload Processed Successfully", Boolean.TRUE, retryRequest.getReqId()));
     }

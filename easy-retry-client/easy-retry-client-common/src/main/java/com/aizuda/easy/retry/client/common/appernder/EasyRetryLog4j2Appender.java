@@ -34,7 +34,7 @@ public class EasyRetryLog4j2Appender extends AbstractAppender {
         if (Objects.isNull(ThreadLocalLogUtil.getContext())) {
             return;
         }
-
+        
         LogContentDTO logContentDTO = new LogContentDTO();
         logContentDTO.addTimeStamp(event.getTimeMillis());
         logContentDTO.addLevelField(event.getLevel().name());

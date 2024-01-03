@@ -12,8 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.Objects;
 
 /**
@@ -77,12 +75,12 @@ public class AsyncReportLog implements Lifecycle, Report {
         JobContext context = ThreadLocalLogUtil.getContext();
 
         LogTaskDTO logTaskDTO = new LogTaskDTO();
-        logTaskDTO.setRealTime(LocalDateTime.now().toInstant(ZoneOffset.of("+8")).toEpochMilli());
+        logTaskDTO.setJobId(context.getJobId());
+        logTaskDTO.setTaskId(context.getTaskId());
+        logTaskDTO.setTaskBatchId(context.getTaskBatchId());
+        logTaskDTO.setRealTime(logContentDTO.getTimeStamp());
         logTaskDTO.setNamespaceId(context.getNamespaceId());
         logTaskDTO.setGroupName(context.getGroupName());
-        logTaskDTO.setJobId(context.getJobId());
-        logTaskDTO.setTaskBatchId(context.getTaskBatchId());
-        logTaskDTO.setTaskId(context.getTaskId());
         logTaskDTO.setFieldList(logContentDTO.getFieldList());
         return logTaskDTO;
     }
