@@ -15,6 +15,8 @@ public class JobContext {
 
     private Long taskId;
 
+    private String namespaceId;
+
     private String groupName;
 
     private String executorInfo;

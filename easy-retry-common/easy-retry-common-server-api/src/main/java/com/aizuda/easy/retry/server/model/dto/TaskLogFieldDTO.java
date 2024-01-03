@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.client.common.dto;
+package com.aizuda.easy.retry.server.model.dto;
 
 import lombok.Data;
 

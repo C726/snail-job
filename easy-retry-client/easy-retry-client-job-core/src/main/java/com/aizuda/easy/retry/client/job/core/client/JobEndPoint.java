@@ -56,6 +56,7 @@ public class JobEndPoint {
     private static JobContext buildJobContext(DispatchJobRequest dispatchJob) {
         JobContext jobContext = new JobContext();
         jobContext.setJobId(dispatchJob.getJobId());
+        jobContext.setNamespaceId(dispatchJob.getNamespaceId());
         jobContext.setTaskId(dispatchJob.getTaskId());
         jobContext.setTaskBatchId(dispatchJob.getTaskBatchId());
         jobContext.setGroupName(dispatchJob.getGroupName());

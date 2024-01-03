@@ -2,7 +2,7 @@ package com.aizuda.easy.retry.client.job.core.executor;
 
 import com.aizuda.easy.retry.client.common.dto.JobContext;
 import com.aizuda.easy.retry.client.common.proxy.RequestBuilder;
-import com.aizuda.easy.retry.client.common.util.ThreadLocalUtil;
+import com.aizuda.easy.retry.client.common.util.ThreadLocalLogUtil;
 import com.aizuda.easy.retry.client.job.core.cache.ThreadPoolCache;
 import com.aizuda.easy.retry.client.job.core.client.JobNettyClient;
 import com.aizuda.easy.retry.client.model.ExecuteResult;
@@ -59,7 +59,7 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
             log.error("执行结果上报异常.[{}]", jobContext.getTaskId(), e);
         } finally {
             stopThreadPool();
-            ThreadLocalUtil.removeJobContext();
+            ThreadLocalLogUtil.removeContext();
         }
     }
 
@@ -83,7 +83,7 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
             log.error("执行结果上报异常.[{}]", jobContext.getTaskId(), e);
         } finally {
             stopThreadPool();
-            ThreadLocalUtil.removeJobContext();
+            ThreadLocalLogUtil.removeContext();
         }
     }
 

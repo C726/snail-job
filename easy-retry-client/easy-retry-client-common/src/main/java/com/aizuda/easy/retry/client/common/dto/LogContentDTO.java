@@ -1,5 +1,6 @@
 package com.aizuda.easy.retry.client.common.dto;
 
+import com.aizuda.easy.retry.server.model.dto.TaskLogFieldDTO;
 import com.aizuda.easy.retry.server.model.dto.constant.LogFieldConstant;
 import lombok.Data;
 

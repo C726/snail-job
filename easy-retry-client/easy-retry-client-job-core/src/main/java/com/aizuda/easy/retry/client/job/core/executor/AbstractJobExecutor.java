@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.client.job.core.executor;
 
 import com.aizuda.easy.retry.client.common.dto.JobContext;
-import com.aizuda.easy.retry.client.common.util.ThreadLocalUtil;
+import com.aizuda.easy.retry.client.common.util.ThreadLocalLogUtil;
 import com.aizuda.easy.retry.client.job.core.IJobExecutor;
 import com.aizuda.easy.retry.client.job.core.cache.FutureCache;
 import com.aizuda.easy.retry.client.job.core.cache.ThreadPoolCache;
@@ -50,7 +50,7 @@ public abstract class AbstractJobExecutor implements IJobExecutor {
             }
 
             // 初始化调度信息（日志上报LogUtil）
-            ThreadLocalUtil.setJobContext(jobContext);
+            ThreadLocalLogUtil.setContext(jobContext);
 
             return doJobExecute(jobArgs);
         });

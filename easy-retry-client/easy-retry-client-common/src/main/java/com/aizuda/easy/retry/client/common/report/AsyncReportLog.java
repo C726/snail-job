@@ -3,14 +3,17 @@ package com.aizuda.easy.retry.client.common.report;
 import com.aizuda.easy.retry.client.common.Lifecycle;
 import com.aizuda.easy.retry.client.common.Report;
 import com.aizuda.easy.retry.client.common.config.EasyRetryProperties;
+import com.aizuda.easy.retry.client.common.dto.JobContext;
 import com.aizuda.easy.retry.client.common.dto.LogContentDTO;
+import com.aizuda.easy.retry.client.common.util.ThreadLocalLogUtil;
 import com.aizuda.easy.retry.client.common.window.SlidingWindow;
-import com.aizuda.easy.retry.common.core.util.JsonUtil;
 import com.aizuda.easy.retry.server.model.dto.LogTaskDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Objects;
 
 /**
@@ -42,14 +45,14 @@ public class AsyncReportLog implements Lifecycle, Report {
     @Override
     public void start() {
 
-        EasyRetryProperties.SlidingWindowConfig slidingWindowConfig = easyRetryProperties.getSlidingWindow();
+        EasyRetryProperties.LogSlidingWindowConfig logSlidingWindow = easyRetryProperties.getLogSlidingWindow();
 
         slidingWindow = SlidingWindow
                 .Builder
                 .<LogTaskDTO>newBuilder()
-                .withTotalThreshold(slidingWindowConfig.getTotalThreshold())
-                .withWindowTotalThreshold(slidingWindowConfig.getWindowTotalThreshold())
-                .withDuration(slidingWindowConfig.getDuration(), slidingWindowConfig.getChronoUnit())
+                .withTotalThreshold(logSlidingWindow.getTotalThreshold())
+                .withWindowTotalThreshold(logSlidingWindow.getWindowTotalThreshold())
+                .withDuration(logSlidingWindow.getDuration(), logSlidingWindow.getChronoUnit())
                 .withListener(new ReportLogListener())
                 .build();
 
@@ -70,9 +73,17 @@ public class AsyncReportLog implements Lifecycle, Report {
      *
      * @return logContent 上报服务端对象
      */
-    protected LogTaskDTO buildLogTaskDTO(LogContentDTO logContent) {
+    protected LogTaskDTO buildLogTaskDTO(LogContentDTO logContentDTO) {
+        JobContext context = ThreadLocalLogUtil.getContext();
+
         LogTaskDTO logTaskDTO = new LogTaskDTO();
-        logTaskDTO.setMessage(JsonUtil.toJsonString(logContent.getFieldList()));
+        logTaskDTO.setRealTime(LocalDateTime.now().toInstant(ZoneOffset.of("+8")).toEpochMilli());
+        logTaskDTO.setNamespaceId(context.getNamespaceId());
+        logTaskDTO.setGroupName(context.getGroupName());
+        logTaskDTO.setJobId(context.getJobId());
+        logTaskDTO.setTaskBatchId(context.getTaskBatchId());
+        logTaskDTO.setTaskId(context.getTaskId());
+        logTaskDTO.setFieldList(logContentDTO.getFieldList());
         return logTaskDTO;
     }
 

@@ -1,4 +1,4 @@
-package com.aizuda.easy.retry.client.common.logappender;
+package com.aizuda.easy.retry.client.common.appernder;
 
 import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.classic.spi.LoggingEvent;
@@ -6,10 +6,9 @@ import ch.qos.logback.classic.spi.StackTraceElementProxy;
 import ch.qos.logback.classic.spi.ThrowableProxyUtil;
 import ch.qos.logback.core.CoreConstants;
 import ch.qos.logback.core.UnsynchronizedAppenderBase;
-import ch.qos.logback.core.encoder.Encoder;
 import com.aizuda.easy.retry.client.common.dto.LogContentDTO;
 import com.aizuda.easy.retry.client.common.report.AsyncReportLog;
-import com.aizuda.easy.retry.client.common.util.LogUtil;
+import com.aizuda.easy.retry.client.common.util.ThreadLocalLogUtil;
 import com.aizuda.easy.retry.common.core.context.SpringContext;
 
 import java.util.Objects;
@@ -20,8 +19,6 @@ import java.util.Objects;
  * @since 2.6.0
  */
 public class EasyRetryLogbackAppender<E> extends UnsynchronizedAppenderBase<E> {
-
-    protected Encoder<E> encoder;
 
     @Override
     public void start() {
@@ -35,40 +32,28 @@ public class EasyRetryLogbackAppender<E> extends UnsynchronizedAppenderBase<E> {
             return;
         }
 
-        // Prepare processing
-        ((LoggingEvent) eventObject).prepareForDeferredProcessing();
-
-        LoggingEvent event = (LoggingEvent) eventObject;
-        LogContentDTO logContentDTO = LogUtil.getLogContent();
-
         // Not job context
-        if (Objects.isNull(logContentDTO)) {
+        if (Objects.isNull(ThreadLocalLogUtil.getContext())) {
             return;
         }
+        LogContentDTO logContentDTO = new LogContentDTO();
 
-        // Timezone
-        logContentDTO.addTimeField(event.getTimeStamp() + "");
+        // Prepare processing
+        ((LoggingEvent) eventObject).prepareForDeferredProcessing();
+        LoggingEvent event = (LoggingEvent) eventObject;
+
         logContentDTO.addTimeStamp(event.getTimeStamp());
         logContentDTO.addLevelField(event.getLevel().levelStr);
         logContentDTO.addThreadField(event.getThreadName());
         logContentDTO.addMessageField(event.getFormattedMessage());
         logContentDTO.addLocationField(getLocationField(event));
         logContentDTO.addThrowableField(getThrowableField(event));
-        logContentDTO.addLogField(getLogField(event, eventObject));
 
         // Merge property map
         event.getMDCPropertyMap().forEach(logContentDTO::addField);
 
         // slidingWindow syncReportLog
         SpringContext.getBeanByType(AsyncReportLog.class).syncReportLog(logContentDTO);
-    }
-
-    private String getLogField(LoggingEvent event, E eventObject) {
-        if (this.encoder != null) {
-            return new String(this.encoder.encode(eventObject));
-        } else {
-            return event.getMessage();
-        }
     }
 
     private String getThrowableField(LoggingEvent event) {

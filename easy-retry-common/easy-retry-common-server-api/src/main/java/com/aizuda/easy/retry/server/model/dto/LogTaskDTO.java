@@ -4,6 +4,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 日志上报DTO
@@ -54,4 +55,11 @@ public class LogTaskDTO implements Serializable {
      */
     private String message;
 
+    /**
+     * 上报时间
+     */
+    private Long realTime;
+
+    private List<TaskLogFieldDTO> fieldList;
+    
 }
