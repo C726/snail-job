@@ -60,6 +60,9 @@ public class LogTaskDTO implements Serializable {
      */
     private Long realTime;
 
+    /**
+     * 日志模型集合
+     */
     private List<TaskLogFieldDTO> fieldList;
     
 }

@@ -9,6 +9,7 @@ import com.aizuda.easy.retry.common.core.model.NettyResult;
 import com.aizuda.easy.retry.common.core.util.JsonUtil;
 import com.aizuda.easy.retry.server.common.exception.EasyRetryServerException;
 import com.aizuda.easy.retry.server.common.handler.PostHttpRequestHandler;
+import com.aizuda.easy.retry.server.job.task.support.JobTaskConverter;
 import com.aizuda.easy.retry.server.model.dto.LogTaskDTO;
 import com.aizuda.easy.retry.server.model.dto.TaskLogFieldDTO;
 import com.aizuda.easy.retry.template.datasource.persistence.mapper.JobLogMessageMapper;
@@ -56,39 +57,30 @@ public class ReportLogHttpRequestHandler extends PostHttpRequestHandler {
     @Override
     @Transactional
     public String doHandler(String content, UrlQuery urlQuery, HttpHeaders headers) {
-        LogUtils.info(log, "Batch Log Report Retry Data. Content:[{}]", content);
 
+        LogUtils.info(log, "Begin Handler Log Report Data. <|>{}<|>", content);
         EasyRetryRequest retryRequest = JsonUtil.parseObject(content, EasyRetryRequest.class);
         Object[] args = retryRequest.getArgs();
 
         Assert.notEmpty(args, () -> new EasyRetryServerException("日志上报的数据不能为空. ReqId:[{}]", retryRequest.getReqId()));
-        Map<Long, List<LogTaskDTO>> logTaskDTOMap = JsonUtil.parseList(JsonUtil.toJsonString(args[0]), LogTaskDTO.class).stream().collect(
-                Collectors.groupingBy(i -> i.getTaskId(), Collectors.toList()));
+        Map<Long, List<LogTaskDTO>> logTaskDTOMap = JsonUtil.parseList(JsonUtil.toJsonString(args[0]), LogTaskDTO.class).stream().collect(Collectors.groupingBy(i -> i.getTaskId(), Collectors.toList()));
 
         List<JobLogMessage> jobLogMessageList = new ArrayList<>();
         for (List<LogTaskDTO> logTaskDTOList : logTaskDTOMap.values()) {
 
-            LogTaskDTO logTaskDTO = logTaskDTOList.get(0);
-            JobLogMessage jobLogMessage = new JobLogMessage();
+            JobLogMessage jobLogMessage = JobTaskConverter.INSTANCE.toJobLogMessage(logTaskDTOList.get(0));
             jobLogMessage.setCreateDt(LocalDateTime.now());
-            jobLogMessage.setNamespaceId(logTaskDTO.getNamespaceId());
-            jobLogMessage.setGroupName(logTaskDTO.getGroupName());
-            jobLogMessage.setJobId(logTaskDTO.getJobId());
-            jobLogMessage.setTaskBatchId(logTaskDTO.getTaskBatchId());
-            jobLogMessage.setTaskId(logTaskDTO.getTaskId());
             jobLogMessage.setLogNum(logTaskDTOList.size());
-            jobLogMessage.setRealTime(logTaskDTO.getRealTime());
-
-            jobLogMessage.setMessage(JsonUtil.toJsonString(logTaskDTOList.stream().map(taskDTO -> taskDTO.getFieldList()
+            List<Map<String, String>> messageMapList = logTaskDTOList.stream().map(taskDTO -> taskDTO.getFieldList()
                     .stream().filter(logTaskDTO_ -> !Objects.isNull(logTaskDTO_.getValue()))
-                    .collect(Collectors.toMap(TaskLogFieldDTO::getName, TaskLogFieldDTO::getValue))).collect(Collectors.toList())));
+                    .collect(Collectors.toMap(TaskLogFieldDTO::getName, TaskLogFieldDTO::getValue))).collect(Collectors.toList());
+            jobLogMessage.setMessage(JsonUtil.toJsonString(messageMapList));
 
             jobLogMessageList.add(jobLogMessage);
         }
 
         // 批量新增日志数据
         jobLogMessageMapper.batchInsert(jobLogMessageList);
-        LogUtils.info(log, "Begin Handler Log Report Data. <|>{}<|>", logTaskDTOMap);
         return JsonUtil.toJsonString(new NettyResult(StatusEnum.YES.getStatus(), "Batch Log Retry Data Upload Processed Successfully", Boolean.TRUE, retryRequest.getReqId()));
     }
 }
