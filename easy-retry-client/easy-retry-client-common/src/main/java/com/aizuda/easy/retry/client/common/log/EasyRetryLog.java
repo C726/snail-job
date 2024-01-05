@@ -177,7 +177,7 @@ public final class EasyRetryLog {
             return;
         }
 
-        log.warn(FQCN, e, format, arguments);
+        log.warn(FQCN, e, format, false, arguments);
     }
 
     // ------------------------ error
@@ -269,7 +269,7 @@ public final class EasyRetryLog {
             return;
         }
 
-        log.error(FQCN, e, format, arguments);
+        log.error(FQCN, e, format, false, arguments);
     }
 
     // ------------------------ Log
@@ -287,7 +287,7 @@ public final class EasyRetryLog {
             return;
         }
 
-        LogFactory.get(LogCaller.getCallerCaller()).log(FQCN, level, t, format, arguments);
+        LogFactory.get(LogCaller.getCallerCaller()).log(FQCN, level, t, format, false, arguments);
     }
 
     /**
