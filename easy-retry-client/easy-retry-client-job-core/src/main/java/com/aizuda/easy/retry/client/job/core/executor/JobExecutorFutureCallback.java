@@ -1,7 +1,6 @@
 package com.aizuda.easy.retry.client.job.core.executor;
 
 import com.aizuda.easy.retry.client.common.dto.JobContext;
-import com.aizuda.easy.retry.client.common.log.EasyRetryLog;
 import com.aizuda.easy.retry.client.common.log.Remote;
 import com.aizuda.easy.retry.client.common.proxy.RequestBuilder;
 import com.aizuda.easy.retry.client.common.util.ThreadLocalLogUtil;
@@ -90,7 +89,7 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
     }
 
     private void stopThreadPool() {
-        if (jobContext.getTaskType() == TaskTypeEnum.CLUSTER.getType()) {
+        if (jobContext.getTaskType() == JobTaskTypeEnum.CLUSTER.getType()) {
             ThreadPoolCache.stopThreadPool(jobContext.getTaskBatchId());
         }
     }

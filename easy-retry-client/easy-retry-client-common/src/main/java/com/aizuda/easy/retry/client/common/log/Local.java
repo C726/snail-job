@@ -8,10 +8,11 @@ import org.springframework.core.env.Environment;
 
 /**
  * @author zhengweilin
- * @version 1.0.0
+ * @version 2.6.0
  * @date 2024/01/09
  */
-public class Local {
+public final class Local {
+
 
     // 完全限定类名
     private static final String FQCN = Local.class.getName();
@@ -292,7 +293,7 @@ public class Local {
      *
      * @return
      */
-    private static Boolean getLogStatus() {
+    private static boolean getLogStatus() {
 
         try {
             Environment environment = SpringContext.CONTEXT.getBean(Environment.class);

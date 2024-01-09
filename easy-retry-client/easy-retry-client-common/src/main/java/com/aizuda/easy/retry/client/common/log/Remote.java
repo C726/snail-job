@@ -8,10 +8,10 @@ import org.springframework.core.env.Environment;
 
 /**
  * @author zhengweilin
- * @version 1.0.0
+ * @version 2.6.0
  * @date 2024/01/09
  */
-public class Remote {
+public final class Remote {
 
     // 完全限定类名
     private static final String FQCN = Remote.class.getName();
