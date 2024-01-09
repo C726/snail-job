@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.client.common.dto;
 
-import com.aizuda.easy.retry.server.model.dto.TaskLogFieldDTO;
-import com.aizuda.easy.retry.server.model.dto.constant.LogFieldConstant;
+import com.aizuda.easy.retry.common.core.constant.LogFieldConstant;
+import com.aizuda.easy.retry.common.core.log.TaskLogFieldDTO;
 import lombok.Data;
 
 import java.util.ArrayList;
