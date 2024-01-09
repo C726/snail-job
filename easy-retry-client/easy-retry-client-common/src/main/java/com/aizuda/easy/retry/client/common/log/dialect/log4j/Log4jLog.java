@@ -40,8 +40,8 @@ public class Log4jLog extends AbstractLog {
     }
 
     @Override
-    public void trace(String fqcn, Throwable t, String format, Object... arguments) {
-        log(fqcn, com.aizuda.easy.retry.client.common.log.level.Level.TRACE, t, format, arguments);
+    public void trace(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        log(fqcn, com.aizuda.easy.retry.client.common.log.level.Level.TRACE, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Debug
@@ -51,8 +51,8 @@ public class Log4jLog extends AbstractLog {
     }
 
     @Override
-    public void debug(String fqcn, Throwable t, String format, Object... arguments) {
-        log(fqcn, com.aizuda.easy.retry.client.common.log.level.Level.DEBUG, t, format, arguments);
+    public void debug(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        log(fqcn, com.aizuda.easy.retry.client.common.log.level.Level.DEBUG, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Info
@@ -62,8 +62,8 @@ public class Log4jLog extends AbstractLog {
     }
 
     @Override
-    public void info(String fqcn, Throwable t, String format, Object... arguments) {
-        log(fqcn, com.aizuda.easy.retry.client.common.log.level.Level.INFO, t, format, arguments);
+    public void info(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        log(fqcn, com.aizuda.easy.retry.client.common.log.level.Level.INFO, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Warn
@@ -73,8 +73,8 @@ public class Log4jLog extends AbstractLog {
     }
 
     @Override
-    public void warn(String fqcn, Throwable t, String format, Object... arguments) {
-        log(fqcn, com.aizuda.easy.retry.client.common.log.level.Level.WARN, t, format, arguments);
+    public void warn(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        log(fqcn, com.aizuda.easy.retry.client.common.log.level.Level.WARN, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Error
@@ -84,13 +84,13 @@ public class Log4jLog extends AbstractLog {
     }
 
     @Override
-    public void error(String fqcn, Throwable t, String format, Object... arguments) {
-        log(fqcn, com.aizuda.easy.retry.client.common.log.level.Level.ERROR, t, format, arguments);
+    public void error(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        log(fqcn, com.aizuda.easy.retry.client.common.log.level.Level.ERROR, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Log
     @Override
-    public void log(String fqcn, com.aizuda.easy.retry.client.common.log.level.Level level, Throwable t, String format, Object... arguments) {
+    public void log(String fqcn, com.aizuda.easy.retry.client.common.log.level.Level level, Throwable t, String format, Boolean remote, Object... arguments) {
         org.apache.log4j.Level log4jLevel;
         switch (level) {
             case TRACE:

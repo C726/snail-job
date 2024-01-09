@@ -36,112 +36,112 @@ public abstract class AbstractLog implements Log, Serializable {
     }
 
     @Override
-    public void trace(Throwable t) {
-        trace(t, ExceptionUtil.getSimpleMessage(t));
+    public void trace(Throwable t, Boolean remote) {
+        trace(t, ExceptionUtil.getSimpleMessage(t), remote);
     }
 
     @Override
-    public void trace(String format, Object... arguments) {
-        trace(null, format, arguments);
+    public void trace(String format, Boolean remote, Object... arguments) {
+        trace(null, format, remote, arguments);
     }
 
     @Override
-    public void trace(Throwable t, String format, Object... arguments) {
-        trace(FQCN, t, format, arguments);
+    public void trace(Throwable t, String format, Boolean remote, Object... arguments) {
+        trace(FQCN, t, format, remote, arguments);
     }
 
     @Override
-    public void debug(Throwable t) {
-        debug(t, ExceptionUtil.getSimpleMessage(t));
+    public void debug(Throwable t, Boolean remote) {
+        debug(t, ExceptionUtil.getSimpleMessage(t), remote);
     }
 
     @Override
-    public void debug(String format, Object... arguments) {
+    public void debug(String format, Boolean remote, Object... arguments) {
         if (null != arguments && 1 == arguments.length && arguments[0] instanceof Throwable) {
             // 兼容Slf4j中的xxx(String message, Throwable e)
-            debug((Throwable) arguments[0], format);
+            debug((Throwable) arguments[0], format, remote);
         } else {
-            debug(null, format, arguments);
+            debug(null, format, remote, arguments);
         }
     }
 
     @Override
-    public void debug(Throwable t, String format, Object... arguments) {
-        debug(FQCN, t, format, arguments);
+    public void debug(Throwable t, String format, Boolean remote, Object... arguments) {
+        debug(FQCN, t, format, remote, arguments);
     }
 
     @Override
-    public void info(Throwable t) {
-        info(t, ExceptionUtil.getSimpleMessage(t));
+    public void info(Throwable t, Boolean remote) {
+        info(t, ExceptionUtil.getSimpleMessage(t), remote);
     }
 
     @Override
-    public void info(String format, Object... arguments) {
+    public void info(String format, Boolean remote, Object... arguments) {
         if (null != arguments && 1 == arguments.length && arguments[0] instanceof Throwable) {
             // 兼容Slf4j中的xxx(String message, Throwable e)
-            info((Throwable) arguments[0], format);
+            info((Throwable) arguments[0], format, remote);
         } else {
-            info(null, format, arguments);
+            info(null, format, remote, arguments);
         }
     }
 
     @Override
-    public void info(Throwable t, String format, Object... arguments) {
-        info(FQCN, t, format, arguments);
+    public void info(Throwable t, String format, Boolean remote, Object... arguments) {
+        info(FQCN, t, format, remote, arguments);
     }
 
     @Override
-    public void warn(Throwable t) {
-        warn(t, ExceptionUtil.getSimpleMessage(t));
+    public void warn(Throwable t, Boolean remote) {
+        warn(t, ExceptionUtil.getSimpleMessage(t), remote);
     }
 
     @Override
-    public void warn(String format, Object... arguments) {
+    public void warn(String format, Boolean remote, Object... arguments) {
         if (null != arguments && 1 == arguments.length && arguments[0] instanceof Throwable) {
             // 兼容Slf4j中的xxx(String message, Throwable e)
-            warn((Throwable) arguments[0], format);
+            warn((Throwable) arguments[0], format, remote);
         } else {
-            warn(null, format, arguments);
+            warn(null, format, remote, arguments);
         }
     }
 
     @Override
-    public void warn(Throwable t, String format, Object... arguments) {
-        warn(FQCN, t, format, arguments);
+    public void warn(Throwable t, String format, Boolean remote, Object... arguments) {
+        warn(FQCN, t, format, remote, arguments);
     }
 
     @Override
-    public void error(Throwable t) {
-        this.error(t, ExceptionUtil.getSimpleMessage(t));
+    public void error(Throwable t, Boolean remote) {
+        this.error(t, ExceptionUtil.getSimpleMessage(t), remote);
     }
 
     @Override
-    public void error(String format, Object... arguments) {
+    public void error(String format, Boolean remote, Object... arguments) {
         if (null != arguments && 1 == arguments.length && arguments[0] instanceof Throwable) {
             // 兼容Slf4j中的xxx(String message, Throwable e)
-            error((Throwable) arguments[0], format);
+            error((Throwable) arguments[0], format, remote);
         } else {
-            error(null, format, arguments);
+            error(null, format, remote, arguments);
         }
     }
 
     @Override
-    public void error(Throwable t, String format, Object... arguments) {
-        error(FQCN, t, format, arguments);
+    public void error(Throwable t, String format, Boolean remote, Object... arguments) {
+        error(FQCN, t, format, remote, arguments);
     }
 
     @Override
-    public void log(Level level, String format, Object... arguments) {
+    public void log(Level level, String format, Boolean remote, Object... arguments) {
         if (null != arguments && 1 == arguments.length && arguments[0] instanceof Throwable) {
             // 兼容Slf4j中的xxx(String message, Throwable e)
-            log(level, (Throwable) arguments[0], format);
+            log(level, (Throwable) arguments[0], format, remote);
         } else {
-            log(level, null, format, arguments);
+            log(level, null, format, remote, arguments);
         }
     }
 
     @Override
-    public void log(Level level, Throwable t, String format, Object... arguments) {
-        this.log(FQCN, level, t, format, arguments);
+    public void log(Level level, Throwable t, String format, Boolean remote, Object... arguments) {
+        this.log(FQCN, level, t, format, remote, arguments);
     }
 }

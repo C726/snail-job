@@ -75,7 +75,7 @@ public class ConsoleColorLog extends ConsoleLog {
 	}
 
 	@Override
-	public synchronized void log(String fqcn, Level level, Throwable t, String format, Object... arguments) {
+	public synchronized void log(String fqcn, Level level, Throwable t, String format, Boolean remote, Object... arguments) {
 		if (false == isEnabled(level)) {
 			return;
 		}

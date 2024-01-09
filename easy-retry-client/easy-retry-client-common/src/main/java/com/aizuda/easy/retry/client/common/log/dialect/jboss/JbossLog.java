@@ -56,7 +56,7 @@ public class JbossLog extends AbstractLog {
     }
 
     @Override
-    public void trace(String fqcn, Throwable t, String format, Object... arguments) {
+    public void trace(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         if (isTraceEnabled()) {
             logger.trace(fqcn, StrUtil.format(format, arguments), t);
         }
@@ -69,7 +69,7 @@ public class JbossLog extends AbstractLog {
     }
 
     @Override
-    public void debug(String fqcn, Throwable t, String format, Object... arguments) {
+    public void debug(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         if (isDebugEnabled()) {
             logger.debug(fqcn, StrUtil.format(format, arguments), t);
         }
@@ -82,7 +82,7 @@ public class JbossLog extends AbstractLog {
     }
 
     @Override
-    public void info(String fqcn, Throwable t, String format, Object... arguments) {
+    public void info(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         if (isInfoEnabled()) {
             logger.info(fqcn, StrUtil.format(format, arguments), t);
         }
@@ -95,7 +95,7 @@ public class JbossLog extends AbstractLog {
     }
 
     @Override
-    public void warn(String fqcn, Throwable t, String format, Object... arguments) {
+    public void warn(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         if (isWarnEnabled()) {
             logger.warn(fqcn, StrUtil.format(format, arguments), t);
         }
@@ -108,7 +108,7 @@ public class JbossLog extends AbstractLog {
     }
 
     @Override
-    public void error(String fqcn, Throwable t, String format, Object... arguments) {
+    public void error(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         if (isErrorEnabled()) {
             logger.error(fqcn, StrUtil.format(format, arguments), t);
         }
@@ -116,22 +116,22 @@ public class JbossLog extends AbstractLog {
 
     // ------------------------------------------------------------------------- Log
     @Override
-    public void log(String fqcn, Level level, Throwable t, String format, Object... arguments) {
+    public void log(String fqcn, Level level, Throwable t, String format, Boolean remote, Object... arguments) {
         switch (level) {
             case TRACE:
-                trace(fqcn, t, format, arguments);
+                trace(fqcn, t, format, remote, arguments);
                 break;
             case DEBUG:
-                debug(fqcn, t, format, arguments);
+                debug(fqcn, t, format, remote, arguments);
                 break;
             case INFO:
-                info(fqcn, t, format, arguments);
+                info(fqcn, t, format, remote, arguments);
                 break;
             case WARN:
-                warn(fqcn, t, format, arguments);
+                warn(fqcn, t, format, remote, arguments);
                 break;
             case ERROR:
-                error(fqcn, t, format, arguments);
+                error(fqcn, t, format, remote, arguments);
                 break;
             default:
                 throw new Error(StrUtil.format("Can not identify level: {}", level));

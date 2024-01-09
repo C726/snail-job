@@ -42,8 +42,8 @@ public class LogTubeLog extends AbstractLog {
     }
 
     @Override
-    public void trace(String fqcn, Throwable t, String format, Object... arguments) {
-        log(fqcn, Level.TRACE, t, format, arguments);
+    public void trace(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        log(fqcn, Level.TRACE, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Debug
@@ -53,8 +53,8 @@ public class LogTubeLog extends AbstractLog {
     }
 
     @Override
-    public void debug(String fqcn, Throwable t, String format, Object... arguments) {
-        log(fqcn, Level.DEBUG, t, format, arguments);
+    public void debug(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        log(fqcn, Level.DEBUG, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Info
@@ -64,8 +64,8 @@ public class LogTubeLog extends AbstractLog {
     }
 
     @Override
-    public void info(String fqcn, Throwable t, String format, Object... arguments) {
-        log(fqcn, Level.INFO, t, format, arguments);
+    public void info(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        log(fqcn, Level.INFO, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Warn
@@ -75,8 +75,8 @@ public class LogTubeLog extends AbstractLog {
     }
 
     @Override
-    public void warn(String fqcn, Throwable t, String format, Object... arguments) {
-        log(fqcn, Level.WARN, t, format, arguments);
+    public void warn(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        log(fqcn, Level.WARN, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Error
@@ -86,12 +86,12 @@ public class LogTubeLog extends AbstractLog {
     }
 
     @Override
-    public void error(String fqcn, Throwable t, String format, Object... arguments) {
-        log(fqcn, Level.ERROR, t, format, arguments);
+    public void error(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        log(fqcn, Level.ERROR, t, format, remote, arguments);
     }
 
     @Override
-    public void log(String fqcn, Level level, Throwable t, String format, Object... arguments) {
+    public void log(String fqcn, Level level, Throwable t, String format, Boolean remote, Object... arguments) {
         final String topic = level.name().toLowerCase();
         logger.topic(topic)
                 .xStackTraceElement(ExceptionUtil.getStackElement(6), null)

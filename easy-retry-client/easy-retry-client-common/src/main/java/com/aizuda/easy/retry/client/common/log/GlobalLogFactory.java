@@ -60,7 +60,7 @@ public class GlobalLogFactory {
      * @see com.aizuda.easy.retry.client.common.log.dialect.console.ConsoleLogFactory
      */
     public static LogFactory set(LogFactory logFactory) {
-        logFactory.getLog(GlobalLogFactory.class).debug("Custom Use [{}] Logger.", logFactory.name);
+        logFactory.getLog(GlobalLogFactory.class).debug("Custom Use [{}] Logger.", false, logFactory.name);
         currentLogFactory = logFactory;
         return currentLogFactory;
     }

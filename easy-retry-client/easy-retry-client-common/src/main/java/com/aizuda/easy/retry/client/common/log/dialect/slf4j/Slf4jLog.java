@@ -1,12 +1,20 @@
 package com.aizuda.easy.retry.client.common.log.dialect.slf4j;
 
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.aizuda.easy.retry.client.common.log.AbstractLog;
 import com.aizuda.easy.retry.client.common.log.level.Level;
+import com.aizuda.easy.retry.server.model.dto.constant.LogFieldConstant;
+import com.google.common.collect.Maps;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.slf4j.Marker;
 import org.slf4j.spi.LocationAwareLogger;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * <a href="http://www.slf4j.org/">SLF4J</a> log.<br>
@@ -49,10 +57,10 @@ public class Slf4jLog extends AbstractLog {
     }
 
     @Override
-    public void trace(String fqcn, Throwable t, String format, Object... arguments) {
+    public void trace(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         if (isTraceEnabled()) {
             if (this.isLocationAwareLogger) {
-                locationAwareLog((LocationAwareLogger) this.logger, fqcn, LocationAwareLogger.TRACE_INT, t, format, arguments);
+                locationAwareLog((LocationAwareLogger) this.logger, fqcn, LocationAwareLogger.TRACE_INT, t, format, remote, arguments);
             } else {
                 logger.trace(StrUtil.format(format, arguments), t);
             }
@@ -66,10 +74,10 @@ public class Slf4jLog extends AbstractLog {
     }
 
     @Override
-    public void debug(String fqcn, Throwable t, String format, Object... arguments) {
+    public void debug(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         if (isDebugEnabled()) {
             if (this.isLocationAwareLogger) {
-                locationAwareLog((LocationAwareLogger) this.logger, fqcn, LocationAwareLogger.DEBUG_INT, t, format, arguments);
+                locationAwareLog((LocationAwareLogger) this.logger, fqcn, LocationAwareLogger.DEBUG_INT, t, format, remote, arguments);
             } else {
                 logger.debug(StrUtil.format(format, arguments), t);
             }
@@ -83,10 +91,10 @@ public class Slf4jLog extends AbstractLog {
     }
 
     @Override
-    public void info(String fqcn, Throwable t, String format, Object... arguments) {
+    public void info(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         if (isInfoEnabled()) {
             if (this.isLocationAwareLogger) {
-                locationAwareLog((LocationAwareLogger) this.logger, fqcn, LocationAwareLogger.INFO_INT, t, format, arguments);
+                locationAwareLog((LocationAwareLogger) this.logger, fqcn, LocationAwareLogger.INFO_INT, t, format, remote, arguments);
             } else {
                 logger.info(StrUtil.format(format, arguments), t);
             }
@@ -100,10 +108,10 @@ public class Slf4jLog extends AbstractLog {
     }
 
     @Override
-    public void warn(String fqcn, Throwable t, String format, Object... arguments) {
+    public void warn(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         if (isWarnEnabled()) {
             if (this.isLocationAwareLogger) {
-                locationAwareLog((LocationAwareLogger) this.logger, fqcn, LocationAwareLogger.WARN_INT, t, format, arguments);
+                locationAwareLog((LocationAwareLogger) this.logger, fqcn, LocationAwareLogger.WARN_INT, t, format, remote, arguments);
             } else {
                 logger.warn(StrUtil.format(format, arguments), t);
             }
@@ -117,10 +125,10 @@ public class Slf4jLog extends AbstractLog {
     }
 
     @Override
-    public void error(String fqcn, Throwable t, String format, Object... arguments) {
+    public void error(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         if (isErrorEnabled()) {
             if (this.isLocationAwareLogger) {
-                locationAwareLog((LocationAwareLogger) this.logger, fqcn, LocationAwareLogger.ERROR_INT, t, format, arguments);
+                locationAwareLog((LocationAwareLogger) this.logger, fqcn, LocationAwareLogger.ERROR_INT, t, format, remote, arguments);
             } else {
                 logger.error(StrUtil.format(format, arguments), t);
             }
@@ -129,22 +137,22 @@ public class Slf4jLog extends AbstractLog {
 
     // ------------------------------------------------------------------------- Log
     @Override
-    public void log(String fqcn, Level level, Throwable t, String format, Object... arguments) {
+    public void log(String fqcn, Level level, Throwable t, String format, Boolean remote, Object... arguments) {
         switch (level) {
             case TRACE:
-                trace(fqcn, t, format, arguments);
+                trace(fqcn, t, format, remote, arguments);
                 break;
             case DEBUG:
-                debug(fqcn, t, format, arguments);
+                debug(fqcn, t, format, remote, arguments);
                 break;
             case INFO:
-                info(fqcn, t, format, arguments);
+                info(fqcn, t, format, remote, arguments);
                 break;
             case WARN:
-                warn(fqcn, t, format, arguments);
+                warn(fqcn, t, format, remote, arguments);
                 break;
             case ERROR:
-                error(fqcn, t, format, arguments);
+                error(fqcn, t, format, remote, arguments);
                 break;
             case OFF:
                 break;
@@ -166,10 +174,15 @@ public class Slf4jLog extends AbstractLog {
      * @param msgTemplate 消息模板
      * @param arguments   参数
      */
-    private void locationAwareLog(LocationAwareLogger logger, String fqcn, int level_int, Throwable t, String msgTemplate, Object[] arguments) {
+    private void locationAwareLog(LocationAwareLogger logger, String fqcn, int level_int, Throwable t, String msgTemplate, Boolean remote, Object[] arguments) {
         // ((LocationAwareLogger)this.logger).log(null, fqcn, level_int, msgTemplate, arguments, t);
         // 由于slf4j-log4j12中此方法的实现存在bug，故在此拼接参数
-        logger.log(null, fqcn, level_int, StrUtil.format(msgTemplate, arguments), new Object[]{arguments}, t);
+        if (remote) {
+            Map<String, String> map = new LinkedHashMap<>();
+            map.put(LogFieldConstant.MDC_REMOTE, remote.toString());
+            MDC.getMDCAdapter().setContextMap(map);
+        }
+        logger.log(null, fqcn, level_int, StrUtil.format(msgTemplate, arguments), null, t);
     }
 
     /**

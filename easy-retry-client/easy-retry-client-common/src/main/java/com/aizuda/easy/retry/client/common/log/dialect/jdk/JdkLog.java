@@ -42,7 +42,7 @@ public class JdkLog extends AbstractLog {
     }
 
     @Override
-    public void trace(String fqcn, Throwable t, String format, Object... arguments) {
+    public void trace(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         logIfEnabled(fqcn, Level.FINEST, t, format, arguments);
     }
 
@@ -53,7 +53,7 @@ public class JdkLog extends AbstractLog {
     }
 
     @Override
-    public void debug(String fqcn, Throwable t, String format, Object... arguments) {
+    public void debug(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         logIfEnabled(fqcn, java.util.logging.Level.FINE, t, format, arguments);
     }
 
@@ -64,7 +64,7 @@ public class JdkLog extends AbstractLog {
     }
 
     @Override
-    public void info(String fqcn, Throwable t, String format, Object... arguments) {
+    public void info(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         logIfEnabled(fqcn, java.util.logging.Level.INFO, t, format, arguments);
     }
 
@@ -75,7 +75,7 @@ public class JdkLog extends AbstractLog {
     }
 
     @Override
-    public void warn(String fqcn, Throwable t, String format, Object... arguments) {
+    public void warn(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         logIfEnabled(fqcn, java.util.logging.Level.WARNING, t, format, arguments);
     }
 
@@ -86,13 +86,13 @@ public class JdkLog extends AbstractLog {
     }
 
     @Override
-    public void error(String fqcn, Throwable t, String format, Object... arguments) {
+    public void error(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
         logIfEnabled(fqcn, java.util.logging.Level.SEVERE, t, format, arguments);
     }
 
     // ------------------------------------------------------------------------- Log
     @Override
-    public void log(String fqcn, com.aizuda.easy.retry.client.common.log.level.Level level, Throwable t, String format, Object... arguments) {
+    public void log(String fqcn, com.aizuda.easy.retry.client.common.log.level.Level level, Throwable t, String format, Boolean remote, Object... arguments) {
         java.util.logging.Level jdkLevel;
         switch (level) {
             case TRACE:

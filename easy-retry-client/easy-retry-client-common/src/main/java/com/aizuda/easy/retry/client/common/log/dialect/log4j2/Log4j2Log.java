@@ -42,8 +42,8 @@ public class Log4j2Log extends AbstractLog {
     }
 
     @Override
-    public void trace(String fqcn, Throwable t, String format, Object... arguments) {
-        logIfEnabled(fqcn, Level.TRACE, t, format, arguments);
+    public void trace(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        logIfEnabled(fqcn, Level.TRACE, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Debug
@@ -53,8 +53,8 @@ public class Log4j2Log extends AbstractLog {
     }
 
     @Override
-    public void debug(String fqcn, Throwable t, String format, Object... arguments) {
-        logIfEnabled(fqcn, Level.DEBUG, t, format, arguments);
+    public void debug(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        logIfEnabled(fqcn, Level.DEBUG, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Info
@@ -64,8 +64,8 @@ public class Log4j2Log extends AbstractLog {
     }
 
     @Override
-    public void info(String fqcn, Throwable t, String format, Object... arguments) {
-        logIfEnabled(fqcn, Level.INFO, t, format, arguments);
+    public void info(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        logIfEnabled(fqcn, Level.INFO, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Warn
@@ -75,8 +75,8 @@ public class Log4j2Log extends AbstractLog {
     }
 
     @Override
-    public void warn(String fqcn, Throwable t, String format, Object... arguments) {
-        logIfEnabled(fqcn, Level.WARN, t, format, arguments);
+    public void warn(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        logIfEnabled(fqcn, Level.WARN, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Error
@@ -86,13 +86,13 @@ public class Log4j2Log extends AbstractLog {
     }
 
     @Override
-    public void error(String fqcn, Throwable t, String format, Object... arguments) {
-        logIfEnabled(fqcn, Level.ERROR, t, format, arguments);
+    public void error(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
+        logIfEnabled(fqcn, Level.ERROR, t, format, remote, arguments);
     }
 
     // ------------------------------------------------------------------------- Log
     @Override
-    public void log(String fqcn, com.aizuda.easy.retry.client.common.log.level.Level level, Throwable t, String format, Object... arguments) {
+    public void log(String fqcn, com.aizuda.easy.retry.client.common.log.level.Level level, Throwable t, String format, Boolean remote, Object... arguments) {
         Level log4j2Level;
         switch (level) {
             case TRACE:

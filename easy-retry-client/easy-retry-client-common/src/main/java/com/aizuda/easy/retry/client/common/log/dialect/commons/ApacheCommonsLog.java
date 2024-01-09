@@ -42,7 +42,7 @@ public class ApacheCommonsLog extends AbstractLog {
 	}
 
 	@Override
-	public void trace(String fqcn, Throwable t, String format, Object... arguments) {
+	public void trace(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
 		// fqcn此处无效
 		if(isTraceEnabled()){
 			logger.trace(StrUtil.format(format, arguments), t);
@@ -56,7 +56,7 @@ public class ApacheCommonsLog extends AbstractLog {
 	}
 
 	@Override
-	public void debug(String fqcn, Throwable t, String format, Object... arguments) {
+	public void debug(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
 		// fqcn此处无效
 		if(isDebugEnabled()){
 			logger.debug(StrUtil.format(format, arguments), t);
@@ -70,7 +70,7 @@ public class ApacheCommonsLog extends AbstractLog {
 	}
 
 	@Override
-	public void info(String fqcn, Throwable t, String format, Object... arguments) {
+	public void info(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
 		// fqcn此处无效
 		if(isInfoEnabled()){
 			logger.info(StrUtil.format(format, arguments), t);
@@ -84,18 +84,18 @@ public class ApacheCommonsLog extends AbstractLog {
 	}
 
 	@Override
-	public void warn(String format, Object... arguments) {
+	public void warn(String format, Boolean remote, Object... arguments) {
 		if(isWarnEnabled()){
 			logger.warn(StrUtil.format(format, arguments));
 		}
 	}
 
 	@Override
-	public void warn(Throwable t, String format, Object... arguments) {
+	public void warn(Throwable t, String format, Boolean remote, Object... arguments) {
 	}
 	
 	@Override
-	public void warn(String fqcn, Throwable t, String format, Object... arguments) {
+	public void warn(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
 		// fqcn此处无效
 		if(isWarnEnabled()){
 			logger.warn(StrUtil.format(format, arguments), t);
@@ -109,7 +109,7 @@ public class ApacheCommonsLog extends AbstractLog {
 	}
 
 	@Override
-	public void error(String fqcn, Throwable t, String format, Object... arguments) {
+	public void error(String fqcn, Throwable t, String format, Boolean remote, Object... arguments) {
 		// fqcn此处无效
 		if(isErrorEnabled()){
 			logger.warn(StrUtil.format(format, arguments), t);
@@ -119,22 +119,22 @@ public class ApacheCommonsLog extends AbstractLog {
 	
 	// ------------------------------------------------------------------------- Log
 	@Override
-	public void log(String fqcn, com.aizuda.easy.retry.client.common.log.level.Level level, Throwable t, String format, Object... arguments) {
+	public void log(String fqcn, com.aizuda.easy.retry.client.common.log.level.Level level, Throwable t, String format, Boolean remote, Object... arguments) {
 		switch (level) {
 		case TRACE:
-			trace(t, format, arguments);
+			trace(t, format, remote, arguments);
 			break;
 		case DEBUG:
-			debug(t, format, arguments);
+			debug(t, format, remote, arguments);
 			break;
 		case INFO:
-			info(t, format, arguments);
+			info(t, format, remote, arguments);
 			break;
 		case WARN:
-			warn(t, format, arguments);
+			warn(t, format, remote, arguments);
 			break;
 		case ERROR:
-			error(t, format, arguments);
+			error(t, format, remote, arguments);
 			break;
 		default:
 			throw new Error(StrUtil.format("Can not identify level: {}", level));

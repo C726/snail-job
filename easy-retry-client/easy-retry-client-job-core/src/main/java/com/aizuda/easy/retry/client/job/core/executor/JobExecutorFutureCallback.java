@@ -1,6 +1,8 @@
 package com.aizuda.easy.retry.client.job.core.executor;
 
 import com.aizuda.easy.retry.client.common.dto.JobContext;
+import com.aizuda.easy.retry.client.common.log.EasyRetryLog;
+import com.aizuda.easy.retry.client.common.log.Remote;
 import com.aizuda.easy.retry.client.common.proxy.RequestBuilder;
 import com.aizuda.easy.retry.client.common.util.ThreadLocalLogUtil;
 import com.aizuda.easy.retry.client.job.core.cache.ThreadPoolCache;
@@ -40,7 +42,7 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
     @Override
     public void onSuccess(ExecuteResult result) {
         // 上报执行成功
-        log.warn("任务执行成功 taskBatchId:[{}] [{}]", jobContext.getTaskBatchId(), JsonUtil.toJsonString(result));
+        Remote.warn("任务执行成功 taskBatchId:[{}] [{}]", jobContext.getTaskBatchId(), JsonUtil.toJsonString(result));
 
         if (Objects.isNull(result)) {
             result = ExecuteResult.success();
@@ -56,7 +58,7 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
         try {
             CLIENT.dispatchResult(buildDispatchJobResultRequest(result, taskStatus));
         } catch (Exception e) {
-            log.error("执行结果上报异常.[{}]", jobContext.getTaskId(), e);
+            Remote.error("执行结果上报异常.[{}]", jobContext.getTaskId(), e);
         } finally {
             stopThreadPool();
             ThreadLocalLogUtil.removeContext();

@@ -6,6 +6,9 @@ package com.aizuda.easy.retry.server.model.dto.constant;
  * @since 2.6.0
  */
 public class LogFieldConstant {
+    
+    public static final String MDC_REMOTE = "remote";
+
     public static final String TIME = "time";
 
     public static final String TIME_STAMP = "time_stamp";

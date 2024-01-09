@@ -7,17 +7,14 @@ import com.aizuda.easy.retry.common.core.context.SpringContext;
 import org.springframework.core.env.Environment;
 
 /**
- * 静态日志上报类，用于在不引入日志对象的情况下打印日志
- *
- * @author wodeyangzipingpingwuqi
+ * @author zhengweilin
+ * @version 1.0.0
+ * @date 2024/01/09
  */
-public final class EasyRetryReportLog {
+public class Local {
 
     // 完全限定类名
-    private static final String FQCN = EasyRetryReportLog.class.getName();
-
-    private EasyRetryReportLog() {
-    }
+    private static final String FQCN = Local.class.getName();
 
     // ----------------------------------------------------------- Log method start
     // ------------------------ Trace
@@ -49,7 +46,7 @@ public final class EasyRetryReportLog {
             return;
         }
 
-        log.trace(FQCN, null, format, true, arguments);
+        log.trace(FQCN, null, format, false, arguments);
     }
 
     // ------------------------ debug
@@ -66,7 +63,7 @@ public final class EasyRetryReportLog {
             return;
         }
 
-        debug(LogFactory.get(LogCaller.getCallerCaller()), format, arguments);
+        debug(LogFactory.get(LogCaller.getCallerCaller()), format, false, arguments);
     }
 
     /**
@@ -81,7 +78,7 @@ public final class EasyRetryReportLog {
             return;
         }
 
-        log.debug(FQCN, null, format, arguments);
+        log.debug(FQCN, null, format, false, arguments);
     }
 
     // ------------------------ info
@@ -113,7 +110,7 @@ public final class EasyRetryReportLog {
             return;
         }
 
-        log.info(FQCN, null, format, true, arguments);
+        log.info(FQCN, null, format, false, arguments);
     }
 
     // ------------------------ warn
@@ -130,7 +127,7 @@ public final class EasyRetryReportLog {
             return;
         }
 
-        warn(LogFactory.get(LogCaller.getCallerCaller()), format, arguments);
+        warn(LogFactory.get(LogCaller.getCallerCaller()), format, false, arguments);
     }
 
     /**
@@ -146,7 +143,7 @@ public final class EasyRetryReportLog {
             return;
         }
 
-        warn(LogFactory.get(LogCaller.getCallerCaller()), e, StrUtil.format(format, arguments));
+        warn(LogFactory.get(LogCaller.getCallerCaller()), e, StrUtil.format(format, arguments), false);
     }
 
     /**
@@ -177,7 +174,7 @@ public final class EasyRetryReportLog {
             return;
         }
 
-        log.warn(FQCN, e, format, true, arguments);
+        log.warn(FQCN, e, format, false, arguments);
     }
 
     // ------------------------ error
@@ -238,7 +235,7 @@ public final class EasyRetryReportLog {
             return;
         }
 
-        error(log, e, e.getMessage());
+        error(log, e, e.getMessage(), false);
     }
 
     /**
@@ -269,7 +266,7 @@ public final class EasyRetryReportLog {
             return;
         }
 
-        log.error(FQCN, e, format, true, arguments);
+        log.error(FQCN, e, format, false, arguments);
     }
 
     // ------------------------ Log
@@ -282,12 +279,12 @@ public final class EasyRetryReportLog {
      * @param format    格式文本，{} 代表变量
      * @param arguments 变量对应的参数
      */
-    public static void log(Level level, Throwable t, String format, Object... arguments) {
+    public static void log(Level level, Throwable t, String format, Boolean remote, Object... arguments) {
         if (!getLogStatus()) {
             return;
         }
 
-        LogFactory.get(LogCaller.getCallerCaller()).log(FQCN, level, t, format, true, arguments);
+        LogFactory.get(LogCaller.getCallerCaller()).log(FQCN, level, t, format, remote, arguments);
     }
 
     /**

@@ -4,6 +4,7 @@ import com.aizuda.easy.retry.client.common.dto.LogContentDTO;
 import com.aizuda.easy.retry.client.common.report.AsyncReportLog;
 import com.aizuda.easy.retry.client.common.util.ThreadLocalLogUtil;
 import com.aizuda.easy.retry.common.core.context.SpringContext;
+import com.aizuda.easy.retry.server.model.dto.constant.LogFieldConstant;
 import org.apache.logging.log4j.core.Filter;
 import org.apache.logging.log4j.core.Layout;
 import org.apache.logging.log4j.core.LogEvent;
@@ -31,10 +32,11 @@ public class EasyRetryLog4j2Appender extends AbstractAppender {
     public void append(LogEvent event) {
 
         // Not job context
-        if (Objects.isNull(ThreadLocalLogUtil.getContext())) {
+        if (Objects.isNull(ThreadLocalLogUtil.getContext()) || Objects.isNull(MDC.get(LogFieldConstant.MDC_REMOTE))) {
             return;
         }
-        
+
+        MDC.remove(LogFieldConstant.MDC_REMOTE);
         LogContentDTO logContentDTO = new LogContentDTO();
         logContentDTO.addTimeStamp(event.getTimeMillis());
         logContentDTO.addLevelField(event.getLevel().name());
@@ -42,9 +44,6 @@ public class EasyRetryLog4j2Appender extends AbstractAppender {
         logContentDTO.addLocationField(getLocationField(event));
         logContentDTO.addThrowableField(getThrowableField(event));
         logContentDTO.addMessageField(event.getMessage().getFormattedMessage());
-
-        // Merge property map
-        MDC.getCopyOfContextMap().forEach(logContentDTO::addField);
 
         // slidingWindow syncReportLog
         SpringContext.getBeanByType(AsyncReportLog.class).syncReportLog(logContentDTO);
