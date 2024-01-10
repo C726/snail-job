@@ -41,5 +41,9 @@ public class JobLogDTO {
      */
     private String message;
 
+    /**
+     * 真实上报时间
+     */
+    private Long realTime;
 
 }
