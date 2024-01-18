@@ -331,7 +331,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         Assert.notNull(realExpressionEngine, () -> new EasyRetryServerException("表达式引擎不存在"));
         ExpressionInvocationHandler invocationHandler = new ExpressionInvocationHandler(realExpressionEngine);
         ExpressionEngine expressionEngine = ExpressionFactory.getExpressionEngine(invocationHandler);
-        expressionEngine.eval(decisionConfig.getNodeExpression(), new HashMap<>());
+        expressionEngine.eval(decisionConfig.getNodeExpression(), StrUtil.EMPTY);
     }
 
 }
