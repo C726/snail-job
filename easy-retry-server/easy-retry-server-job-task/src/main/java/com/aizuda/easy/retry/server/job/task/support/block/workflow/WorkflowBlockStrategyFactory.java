@@ -1,7 +1,7 @@
 package com.aizuda.easy.retry.server.job.task.support.block.workflow;
 
 import com.aizuda.easy.retry.server.job.task.support.BlockStrategy;
-import com.aizuda.easy.retry.server.job.task.support.block.job.BlockStrategies.BlockStrategyEnum;
+import com.aizuda.easy.retry.server.job.task.enums.BlockStrategyEnum;
 
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -16,11 +16,11 @@ public final class WorkflowBlockStrategyFactory {
     private WorkflowBlockStrategyFactory() {
     }
 
-    protected static void registerTaskStop(BlockStrategyEnum blockStrategyEnum, BlockStrategy blockStrategy) {
+    static void registerBlockStrategy(BlockStrategyEnum blockStrategyEnum, BlockStrategy blockStrategy) {
         CACHE.put(blockStrategyEnum, blockStrategy);
     }
 
-    public static BlockStrategy getJobTaskStop(Integer  blockStrategy) {
+    public static BlockStrategy getBlockStrategy(Integer  blockStrategy) {
         return CACHE.get(BlockStrategyEnum.valueOf(blockStrategy));
     }
 
