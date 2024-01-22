@@ -18,10 +18,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author www.byteblogs.com
@@ -49,15 +48,23 @@ public class BroadcastTaskGenerator extends AbstractJobTaskGenerator {
             return Lists.newArrayList();
         }
 
+        Set<String> clientInfoSet = new HashSet<>(serverNodes.size());
         List<JobTask> jobTasks = new ArrayList<>(serverNodes.size());
         for (RegisterNodeInfo serverNode : serverNodes) {
+            String clientInfo = ClientInfoUtils.generate(serverNode);
+            // 若存在相同的IP信息则去重
+            if (clientInfoSet.contains(clientInfo)) {
+                continue;
+            }
+
             JobTask jobTask = JobTaskConverter.INSTANCE.toJobTaskInstance(context);
-            jobTask.setClientInfo(ClientInfoUtils.generate(serverNode));
+            jobTask.setClientInfo(clientInfo);
             jobTask.setArgsType(context.getArgsType());
             jobTask.setArgsStr(context.getArgsStr());
             jobTask.setTaskStatus(JobTaskStatusEnum.RUNNING.getStatus());
             jobTask.setResultMessage(Optional.ofNullable(jobTask.getResultMessage()).orElse(StrUtil.EMPTY));
             Assert.isTrue(1 == jobTaskMapper.insert(jobTask), () -> new EasyRetryServerException("新增任务实例失败"));
+            clientInfoSet.add(clientInfo);
             jobTasks.add(jobTask);
         }
 
