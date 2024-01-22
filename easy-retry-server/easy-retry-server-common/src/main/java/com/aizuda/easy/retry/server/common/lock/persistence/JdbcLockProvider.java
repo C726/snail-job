@@ -106,11 +106,12 @@ public class JdbcLockProvider implements LockStorage, Lifecycle {
         return Boolean.TRUE.equals(transactionTemplate.execute(status -> {
             for (int i = 0; i < 10; i++) {
                 try {
-                    CacheLockRecord.remove(lockName);
                     return distributedLockMapper.delete(new LambdaUpdateWrapper<DistributedLock>()
                             .eq(DistributedLock::getName, lockName)) > 0;
                 } catch (Exception e) {
                     EasyRetryLog.LOCAL.error("unlock error. retrying attempt [{}] ", i, e);
+                } finally {
+                    CacheLockRecord.remove(lockName);
                 }
             }
             return false;
