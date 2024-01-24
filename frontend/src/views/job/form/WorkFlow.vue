@@ -1,7 +1,7 @@
 <template>
   <iframe
     ref="iframe"
-    :src="`/lib?id=${id}&x1c2Hdd6=${value}`"
+    :src="`${process.env.VUE_APP_API_BASE_URL}/lib/index.html?id=${id}&x1c2Hdd6=${value}`"
     marginwidth="0"
     frameborder="no"
     :style="`width: 100%;height:calc(99vh - 60px)`"
