@@ -64,8 +64,8 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
         } catch (Exception e) {
             EasyRetryLog.REMOTE.error("执行结果上报异常.[{}]", jobContext.getTaskId(), e);
         } finally {
-            stopThreadPool();
             ThreadLocalLogUtil.removeContext();
+            stopThreadPool();
         }
     }
 
@@ -92,8 +92,8 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
         } catch (Exception e) {
             EasyRetryLog.REMOTE.error("执行结果上报异常.[{}]", jobContext.getTaskId(), e);
         } finally {
-            stopThreadPool();
             ThreadLocalLogUtil.removeContext();
+            stopThreadPool();
         }
     }
 
