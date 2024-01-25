@@ -62,6 +62,7 @@ public class WorkflowTimerTask implements TimerTask {
         jobTaskBatch.setExecutionAt(DateUtils.toNowMilli());
         jobTaskBatch.setTaskBatchStatus(taskStatus);
         jobTaskBatch.setOperationReason(operationReason);
+        jobTaskBatch.setUpdateDt(LocalDateTime.now());
         Assert.isTrue(1 ==  SpringContext.getBeanByType(WorkflowTaskBatchMapper.class).updateById(jobTaskBatch),
             () -> new EasyRetryServerException("更新任务失败"));
 
