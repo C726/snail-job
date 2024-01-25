@@ -257,6 +257,7 @@ public class WorkflowBatchHandler {
                 jobTaskPrepare.setTaskExecutorScene(JobTaskExecutorSceneEnum.AUTO_WORKFLOW.getType());
                 jobTaskPrepare.setNextTriggerAt(DateUtils.toNowMilli() + DateUtils.toNowMilli() % 1000);
                 jobTaskPrepare.setWorkflowTaskBatchId(workflowTaskBatchId);
+                jobTaskPrepare.setWorkflowNodeId(successor);
                 jobTaskPrepare.setParentWorkflowNodeId(parentId);
                 // 执行预处理阶段
                 ActorRef actorRef = ActorGenerator.jobTaskPrepareActor();
