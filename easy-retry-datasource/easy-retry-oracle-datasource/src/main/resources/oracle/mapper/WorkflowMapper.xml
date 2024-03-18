@@ -15,17 +15,20 @@
         <result column="deleted" property="deleted" />
         <result column="ext_attrs" property="extAttrs" />
     </resultMap>
+
     <update id="updateBatchNextTriggerAtById" parameterType="java.util.List">
-        UPDATE workflow AS rt
-        SET next_trigger_at = tt.next_trigger_at
-        FROM (
-        <foreach collection="list" item="item" index="index" separator=" union all ">
-            select
-            #{item.nextTriggerAt} as next_trigger_at,
-            #{item.id} as id
-        </foreach>
-        ) AS tt
-        WHERE rt.id = tt.id
+        MERGE INTO workflow dest
+        USING (
+            <foreach collection="list" item="item" index="index" separator=" UNION ALL ">
+                SELECT
+                    #{item.nextTriggerAt} AS next_trigger_at,
+                    #{item.id} AS id
+                FROM DUAL
+            </foreach>
+        ) src
+        ON (dest.id = src.id)
+        WHEN MATCHED THEN
+        UPDATE SET dest.next_trigger_at = src.next_trigger_at
     </update>
 
 
