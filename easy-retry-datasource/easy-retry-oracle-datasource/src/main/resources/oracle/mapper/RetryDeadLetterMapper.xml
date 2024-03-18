@@ -21,19 +21,20 @@
   </sql>
 
   <insert id="insertBatch">
-      INSERT INTO retry_dead_letter (namespace_id, unique_id, group_name, scene_name,
-                                     idempotent_id, biz_no, executor_name, args_str,
-                                     ext_attrs, create_dt)
-      VALUES
-      <foreach collection="retryDeadLetters" item="retryDeadLetter" separator=",">
-          (
-              #{retryDeadLetter.namespaceId,jdbcType=VARCHAR}, #{retryDeadLetter.uniqueId,jdbcType=VARCHAR},
-              #{retryDeadLetter.groupName,jdbcType=VARCHAR}, #{retryDeadLetter.sceneName,jdbcType=VARCHAR},
-              #{retryDeadLetter.idempotentId,jdbcType=VARCHAR}, #{retryDeadLetter.bizNo,jdbcType=VARCHAR},
-              #{retryDeadLetter.executorName,jdbcType=VARCHAR}, #{retryDeadLetter.argsStr,jdbcType=VARCHAR},
-              #{retryDeadLetter.extAttrs,jdbcType=VARCHAR}, #{retryDeadLetter.createDt,jdbcType=TIMESTAMP}
-          )
-      </foreach>
+    INSERT ALL
+    <foreach collection="retryDeadLetters" item="retryDeadLetter" separator="">
+        INTO retry_dead_letter (namespace_id, unique_id, group_name, scene_name,
+                                idempotent_id, biz_no, executor_name, args_str,
+                                ext_attrs, create_dt)
+        VALUES (
+            #{retryDeadLetter.namespaceId,jdbcType=VARCHAR}, #{retryDeadLetter.uniqueId,jdbcType=VARCHAR},
+            #{retryDeadLetter.groupName,jdbcType=VARCHAR}, #{retryDeadLetter.sceneName,jdbcType=VARCHAR},
+            #{retryDeadLetter.idempotentId,jdbcType=VARCHAR}, #{retryDeadLetter.bizNo,jdbcType=VARCHAR},
+            #{retryDeadLetter.executorName,jdbcType=VARCHAR}, #{retryDeadLetter.argsStr,jdbcType=VARCHAR},
+            #{retryDeadLetter.extAttrs,jdbcType=VARCHAR}, #{retryDeadLetter.createDt,jdbcType=TIMESTAMP}
+        )
+    </foreach>
+    SELECT * FROM DUAL
   </insert>
 
   <select id="countRetryDeadLetterByCreateAt" resultType="int">
