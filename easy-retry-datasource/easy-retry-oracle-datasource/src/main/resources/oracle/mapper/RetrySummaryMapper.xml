@@ -36,25 +36,25 @@
                     AND dest.scene_name = src.scene_name
                     AND dest.trigger_at = src.trigger_at)
         WHEN MATCHED THEN
-            SET dest.running_num = src.running_num,
+            UPDATE SET
+                dest.running_num = src.running_num,
                 dest.finish_num = src.finish_num,
                 dest.max_count_num = src.max_count_num,
                 dest.suspend_num = src.suspend_num
         WHEN NOT MATCHED THEN
-            INSERT
-                retry_summary (namespace_id, group_name, scene_name, trigger_at,
-                               running_num, finish_num, max_count_num, suspend_num)
+            INSERT (namespace_id, group_name, scene_name, trigger_at,
+                    running_num, finish_num, max_count_num, suspend_num)
             VALUES
                 <foreach collection="list" item="item" separator=",">
                     (
-                    #{item.namespaceId},
-                    #{item.groupName},
-                    #{item.sceneName},
-                    #{item.triggerAt},
-                    #{item.runningNum},
-                    #{item.finishNum},
-                    #{item.maxCountNum},
-                    #{item.suspendNum}
+                        #{item.namespaceId},
+                        #{item.groupName},
+                        #{item.sceneName},
+                        #{item.triggerAt},
+                        #{item.runningNum},
+                        #{item.finishNum},
+                        #{item.maxCountNum},
+                        #{item.suspendNum}
                     )
                 </foreach>
     </insert>

@@ -47,26 +47,29 @@
             VALUES
                 <foreach collection="records" item="item" index="index" separator=",">
                     (#{item.namespaceId,jdbcType=VARCHAR}, #{item.groupName,jdbcType=VARCHAR}, #{item.hostId,jdbcType=VARCHAR}, #{item.hostIp,jdbcType=VARCHAR},
-                    #{item.hostPort,jdbcType=INTEGER}, #{item.expireAt,jdbcType=TIMESTAMP}, #{item.nodeType,jdbcType=TINYINT},
-                    #{item.extAttrs,jdbcType=VARCHAR},  #{item.contextPath,jdbcType=VARCHAR},  #{item.createDt,jdbcType=TIMESTAMP})
+                     #{item.hostPort,jdbcType=INTEGER}, #{item.expireAt,jdbcType=TIMESTAMP}, #{item.nodeType,jdbcType=TINYINT},
+                     #{item.extAttrs,jdbcType=VARCHAR}, #{item.contextPath,jdbcType=VARCHAR}, #{item.createDt,jdbcType=TIMESTAMP})
                 </foreach>
 
     </insert>
 
     <delete id="deleteByExpireAt">
-        delete
-        from server_node
-        where expire_at &lt;= #{endTime,jdbcType=TIMESTAMP}
+        DELETE
+          FROM server_node
+         WHERE expire_at &lt;= #{endTime,jdbcType=TIMESTAMP}
     </delete>
 
     <select id="countActivePod"
             resultType="com.aizuda.easy.retry.template.datasource.persistence.dataobject.ActivePodQuantityResponseDO">
-        SELECT node_type as nodeType, count(*) as total
-        from server_node where namespace_id in
-        <foreach collection="namespaceIds" item="namespaceId" separator="," open="(" close=")">
-            #{namespaceId}
-        </foreach>
-        GROUP BY node_type
+        SELECT
+            node_type AS nodeType,
+            COUNT(*) AS total
+          FROM server_node
+         WHERE namespace_id IN
+            <foreach collection="namespaceIds" item="namespaceId" separator="," open="(" close=")">
+                #{namespaceId}
+            </foreach>
+         GROUP BY node_type
     </select>
 
 </mapper>

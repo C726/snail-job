@@ -28,8 +28,7 @@
         ) src
         ON (dest.id = src.id)
         WHEN MATCHED THEN
-        UPDATE SET dest.next_trigger_at = src.next_trigger_at
+        UPDATE SET
+            dest.next_trigger_at = src.next_trigger_at
     </update>
-
-
 </mapper>

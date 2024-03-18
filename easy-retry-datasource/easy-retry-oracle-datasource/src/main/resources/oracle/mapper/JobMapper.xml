@@ -31,8 +31,8 @@
         USING (
             <foreach collection="list" item="item" index="index" separator=" UNION ALL ">
                 SELECT
-                #{item.nextTriggerAt} AS next_trigger_at,
-                #{item.id} AS id
+                    #{item.nextTriggerAt} AS next_trigger_at,
+                    #{item.id} AS id
                 FROM DUAL
             </foreach>
         ) src

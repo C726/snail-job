@@ -39,7 +39,8 @@
             ) src
             ON (dest.job_id = src.job_id AND dest.trigger_at = src.trigger_at)
         WHEN MATCHED THEN
-            SET dest.success_num = src.success_num,
+            UPDATE SET
+                dest.success_num = src.success_num,
                 dest.fail_num = src.fail_num,
                 dest.fail_reason = src.fail_reason,
                 dest.stop_num = src.stop_num,
@@ -47,7 +48,7 @@
                 dest.cancel_num = src.cancel_num,
                 dest.cancel_reason = src.cancel_reason
         WHEN NOT MATCHED THEN
-            INSERT job_summary (namespace_id, group_name, job_id, trigger_at,
+            INSERT (namespace_id, group_name, job_id, trigger_at,
                         success_num,fail_num,fail_reason,stop_num,stop_reason, cancel_num,cancel_reason)
             VALUES
                 <foreach collection="list" item="item" separator=",">
@@ -167,7 +168,7 @@
             resultType="com.aizuda.easy.retry.template.datasource.persistence.dataobject.DashboardRetryLineResponseDO$Task">
         SELECT group_name                                        AS groupName,
                SUM(CASE WHEN (job_status = 1) THEN 1 ELSE 0 END) AS run,
-               count(*)                                          AS total
+               COUNT(*)                                          AS total
         FROM job
         WHERE namespace_id = #{namespaceId}
         <if test="groupNames != null and groupNames.size > 0">

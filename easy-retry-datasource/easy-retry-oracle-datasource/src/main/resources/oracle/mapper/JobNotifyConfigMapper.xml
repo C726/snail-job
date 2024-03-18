@@ -25,19 +25,21 @@
   <select id="selectJobNotifyConfigList"
           resultType="com.aizuda.easy.retry.template.datasource.persistence.dataobject.JobNotifyConfigResponseDO">
     SELECT a.*, b.job_name
-    FROM job_notify_config a join job b on a.job_id = b.id
+      FROM
+          job_notify_config a
+              JOIN job b ON a.job_id = b.id
     <where>
-      a.namespace_id = #{queryDO.namespaceId}
-      <if test="queryDO.jobId != null">
-        and a.job_id = #{queryDO.jobId}
-      </if>
-      <if test="queryDO.groupNames != null and queryDO.groupNames.size > 0">
-        and a.group_name IN
-        <foreach collection="queryDO.groupNames" item="groupName"  open="("  separator="," close=")">
-          #{groupName}
-        </foreach>
-      </if>
-      order by a.id desc
+        a.namespace_id = #{queryDO.namespaceId}
+        <if test="queryDO.jobId != null">
+            AND a.job_id = #{queryDO.jobId}
+        </if>
+        <if test="queryDO.groupNames != null and queryDO.groupNames.size > 0">
+            AND a.group_name IN
+                <foreach collection="queryDO.groupNames" item="groupName"  open="("  separator="," close=")">
+                  #{groupName}
+                </foreach>
+        </if>
     </where>
+    ORDER BY a.id DESC
   </select>
 </mapper>
