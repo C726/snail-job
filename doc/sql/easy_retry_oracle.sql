@@ -1,5 +1,6 @@
 -- Oracle DDL
 
+-- namespace
 CREATE TABLE er_namespace
 (
     id          NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -11,8 +12,9 @@ CREATE TABLE er_namespace
     deleted     SMALLINT      DEFAULT 0
 );
 
-CREATE UNIQUE INDEX uk_namespace_unique_id ON er_namespace (unique_id);
+CREATE UNIQUE INDEX uk_namespace_1 ON er_namespace (unique_id);
 
+COMMENT ON TABLE er_namespace IS '命名空间';
 COMMENT ON COLUMN er_namespace.id IS '主键';
 COMMENT ON COLUMN er_namespace.name IS '名称';
 COMMENT ON COLUMN er_namespace.unique_id IS '唯一id';
@@ -20,11 +22,11 @@ COMMENT ON COLUMN er_namespace.description IS '描述';
 COMMENT ON COLUMN er_namespace.create_dt IS '创建时间';
 COMMENT ON COLUMN er_namespace.update_dt IS '修改时间';
 COMMENT ON COLUMN er_namespace.deleted IS '逻辑删除 1、删除';
-COMMENT ON TABLE er_namespace IS '命名空间';
 
 INSERT INTO er_namespace (name, unique_id, create_dt, update_dt, deleted)
 VALUES ('Default', '764d604ec6fc45f68cd92514c40e9e1a', sysdate, sysdate, 0);
 
+-- group_config
 CREATE TABLE er_group_config
 (
     id                NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -41,8 +43,9 @@ CREATE TABLE er_group_config
     update_dt         TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX uk_group_config ON er_group_config (namespace_id, group_name);
+CREATE UNIQUE INDEX uk_group_config_1 ON er_group_config (namespace_id, group_name);
 
+COMMENT ON TABLE er_group_config IS '组配置';
 COMMENT ON COLUMN er_group_config.id IS '主键';
 COMMENT ON COLUMN er_group_config.namespace_id IS '命名空间';
 COMMENT ON COLUMN er_group_config.group_name IS '组名称';
@@ -55,8 +58,8 @@ COMMENT ON COLUMN er_group_config.init_scene IS '是否初始化场景 0:否 1:�
 COMMENT ON COLUMN er_group_config.bucket_index IS 'bucket';
 COMMENT ON COLUMN er_group_config.create_dt IS '创建时间';
 COMMENT ON COLUMN er_group_config.update_dt IS '修改时间';
-COMMENT ON TABLE er_group_config IS '组配置';
 
+-- notify_config
 CREATE TABLE er_notify_config
 (
     id                     NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -75,8 +78,9 @@ CREATE TABLE er_notify_config
     update_dt              TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_notify_config ON er_notify_config (namespace_id, group_name);
+CREATE INDEX idx_notify_config_1 ON er_notify_config (namespace_id, group_name);
 
+COMMENT ON TABLE er_notify_config IS '通知配置';
 COMMENT ON COLUMN er_notify_config.id IS '主键';
 COMMENT ON COLUMN er_notify_config.group_name IS '组名称';
 COMMENT ON COLUMN er_notify_config.namespace_id IS '命名空间id';
@@ -91,9 +95,8 @@ COMMENT ON COLUMN er_notify_config.rate_limiter_threshold IS '每秒限流阈值
 COMMENT ON COLUMN er_notify_config.description IS '描述';
 COMMENT ON COLUMN er_notify_config.create_dt IS '创建时间';
 COMMENT ON COLUMN er_notify_config.update_dt IS '修改时间';
-COMMENT ON TABLE er_notify_config IS '通知配置';
 
-
+-- retry_dead_letter
 CREATE TABLE er_retry_dead_letter_0
 (
     id            NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -104,18 +107,19 @@ CREATE TABLE er_retry_dead_letter_0
     idempotent_id VARCHAR2(64) NOT NULL,
     biz_no        VARCHAR2(64)  DEFAULT '',
     executor_name VARCHAR2(512) DEFAULT '',
-    args_str      VARCHAR2(256) DEFAULT '',
-    ext_attrs     VARCHAR2(256) DEFAULT '',
+    args_str      CLOB          DEFAULT '',
+    ext_attrs     CLOB          DEFAULT '',
     task_type     SMALLINT      DEFAULT 1,
     create_dt     TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX uk_retry_dead_letter_0 ON er_retry_dead_letter_0 (namespace_id, group_name, unique_id);
+CREATE UNIQUE INDEX uk_retry_dead_letter_0_1 ON er_retry_dead_letter_0 (namespace_id, group_name, unique_id);
 CREATE INDEX idx_retry_dead_letter_0_1 ON er_retry_dead_letter_0 (namespace_id, group_name, scene_name);
 CREATE INDEX idx_retry_dead_letter_0_2 ON er_retry_dead_letter_0 (idempotent_id);
 CREATE INDEX idx_retry_dead_letter_0_3 ON er_retry_dead_letter_0 (biz_no);
 CREATE INDEX idx_retry_dead_letter_0_4 ON er_retry_dead_letter_0 (create_dt);
 
+COMMENT ON TABLE er_retry_dead_letter_0 IS '死信队列表';
 COMMENT ON COLUMN er_retry_dead_letter_0.id IS '主键';
 COMMENT ON COLUMN er_retry_dead_letter_0.unique_id IS '同组下id唯一';
 COMMENT ON COLUMN er_retry_dead_letter_0.namespace_id IS '命名空间id';
@@ -128,8 +132,8 @@ COMMENT ON COLUMN er_retry_dead_letter_0.args_str IS '执行方法参数';
 COMMENT ON COLUMN er_retry_dead_letter_0.ext_attrs IS '扩展字段';
 COMMENT ON COLUMN er_retry_dead_letter_0.task_type IS '任务类型 1、重试数据 2、回调数据';
 COMMENT ON COLUMN er_retry_dead_letter_0.create_dt IS '创建时间';
-COMMENT ON TABLE er_retry_dead_letter_0 IS '死信队列表';
 
+-- retry_task
 CREATE TABLE er_retry_task_0
 (
     id              NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -140,8 +144,8 @@ CREATE TABLE er_retry_task_0
     idempotent_id   VARCHAR2(64) NOT NULL,
     biz_no          VARCHAR2(64)  DEFAULT '',
     executor_name   VARCHAR2(512) DEFAULT '',
-    args_str        VARCHAR2(256) DEFAULT '',
-    ext_attrs       VARCHAR2(256) DEFAULT '',
+    args_str        CLOB          DEFAULT '',
+    ext_attrs       CLOB          DEFAULT '',
     next_trigger_at TIMESTAMP    NOT NULL,
     retry_count     INT           DEFAULT 0,
     retry_status    SMALLINT      DEFAULT 0,
@@ -150,13 +154,14 @@ CREATE TABLE er_retry_task_0
     update_dt       TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX uk_retry_task_0 ON er_retry_task_0 (namespace_id, group_name, unique_id);
+CREATE UNIQUE INDEX uk_retry_task_0_1 ON er_retry_task_0 (namespace_id, group_name, unique_id);
 CREATE INDEX idx_retry_task_0_1 ON er_retry_task_0 (namespace_id, group_name, scene_name);
 CREATE INDEX idx_retry_task_0_2 ON er_retry_task_0 (namespace_id, group_name, retry_status);
 CREATE INDEX idx_retry_task_0_3 ON er_retry_task_0 (idempotent_id);
 CREATE INDEX idx_retry_task_0_4 ON er_retry_task_0 (biz_no);
 CREATE INDEX idx_retry_task_0_5 ON er_retry_task_0 (create_dt);
 
+COMMENT ON TABLE er_retry_task_0 IS '任务表';
 COMMENT ON COLUMN er_retry_task_0.id IS '主键';
 COMMENT ON COLUMN er_retry_task_0.unique_id IS '同组下id唯一';
 COMMENT ON COLUMN er_retry_task_0.namespace_id IS '命名空间id';
@@ -173,8 +178,8 @@ COMMENT ON COLUMN er_retry_task_0.retry_status IS '重试状态 0、重试中 1�
 COMMENT ON COLUMN er_retry_task_0.task_type IS '任务类型 1、重试数据 2、回调数据';
 COMMENT ON COLUMN er_retry_task_0.create_dt IS '创建时间';
 COMMENT ON COLUMN er_retry_task_0.update_dt IS '修改时间';
-COMMENT ON TABLE er_retry_task_0 IS '任务表';
 
+-- retry_task_log
 CREATE TABLE er_retry_task_log
 (
     id            NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -185,8 +190,8 @@ CREATE TABLE er_retry_task_log
     idempotent_id VARCHAR2(64) NOT NULL,
     biz_no        VARCHAR2(64)  DEFAULT '',
     executor_name VARCHAR2(512) DEFAULT '',
-    args_str      VARCHAR2(256) DEFAULT '',
-    ext_attrs     VARCHAR2(256) DEFAULT '',
+    args_str      CLOB          DEFAULT '',
+    ext_attrs     CLOB          DEFAULT '',
     retry_status  SMALLINT      DEFAULT 0,
     task_type     SMALLINT      DEFAULT 1,
     create_dt     TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
@@ -199,6 +204,7 @@ CREATE INDEX idx_retry_task_log_4 ON er_retry_task_log (namespace_id, group_name
 CREATE INDEX idx_retry_task_log_5 ON er_retry_task_log (biz_no);
 CREATE INDEX idx_retry_task_log_6 ON er_retry_task_log (create_dt);
 
+COMMENT ON TABLE er_retry_task_log IS '任务日志基础信息表';
 COMMENT ON COLUMN er_retry_task_log.id IS '主键';
 COMMENT ON COLUMN er_retry_task_log.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_retry_task_log.unique_id IS '同组下id唯一';
@@ -212,8 +218,8 @@ COMMENT ON COLUMN er_retry_task_log.ext_attrs IS '扩展字段';
 COMMENT ON COLUMN er_retry_task_log.retry_status IS '重试状态 0、重试中 1、成功 2、最大次数';
 COMMENT ON COLUMN er_retry_task_log.task_type IS '任务类型 1、重试数据 2、回调数据';
 COMMENT ON COLUMN er_retry_task_log.create_dt IS '创建时间';
-COMMENT ON TABLE er_retry_task_log IS '任务日志基础信息表';
 
+-- retry_task_log_message
 CREATE TABLE er_retry_task_log_message
 (
     id           NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -227,6 +233,8 @@ CREATE TABLE er_retry_task_log_message
 
 CREATE INDEX idx_retry_task_log_message_1 ON er_retry_task_log_message (namespace_id, group_name, unique_id);
 CREATE INDEX idx_retry_task_log_message_2 ON er_retry_task_log_message (create_dt);
+
+COMMENT ON TABLE er_retry_task_log_message IS '任务调度日志信息记录表';
 COMMENT ON COLUMN er_retry_task_log_message.id IS '主键';
 COMMENT ON COLUMN er_retry_task_log_message.namespace_id IS '命名空间';
 COMMENT ON COLUMN er_retry_task_log_message.group_name IS '组名称';
@@ -234,8 +242,8 @@ COMMENT ON COLUMN er_retry_task_log_message.unique_id IS '同组下id唯一';
 COMMENT ON COLUMN er_retry_task_log_message.create_dt IS '创建时间';
 COMMENT ON COLUMN er_retry_task_log_message.message IS '异常信息';
 COMMENT ON COLUMN er_retry_task_log_message.client_info IS '客户端地址 clientId#ip:port';
-COMMENT ON TABLE er_retry_task_log_message IS '任务调度日志信息记录表';
 
+-- scene_config
 CREATE TABLE er_scene_config
 (
     id               NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -254,7 +262,9 @@ CREATE TABLE er_scene_config
     update_dt        TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX uk_scene_config ON er_scene_config (namespace_id, group_name, scene_name);
+CREATE UNIQUE INDEX uk_scene_config_1 ON er_scene_config (namespace_id, group_name, scene_name);
+
+COMMENT ON TABLE er_scene_config IS '场景配置';
 COMMENT ON COLUMN er_scene_config.id IS '主键';
 COMMENT ON COLUMN er_scene_config.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_scene_config.scene_name IS '场景名称';
@@ -269,8 +279,8 @@ COMMENT ON COLUMN er_scene_config.route_key IS '路由策略';
 COMMENT ON COLUMN er_scene_config.executor_timeout IS '超时时间';
 COMMENT ON COLUMN er_scene_config.create_dt IS '创建时间';
 COMMENT ON COLUMN er_scene_config.update_dt IS '修改时间';
-COMMENT ON TABLE er_scene_config IS '场景配置';
 
+-- server_node
 CREATE TABLE er_server_node
 (
     id           NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -287,10 +297,11 @@ CREATE TABLE er_server_node
     update_dt    TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX uk_server_node ON er_server_node (host_id, host_ip);
+CREATE UNIQUE INDEX uk_server_node_1 ON er_server_node (host_id, host_ip);
 CREATE INDEX idx_server_node_1 ON er_server_node (expire_at, node_type);
 CREATE INDEX idx_server_node_2 ON er_server_node (namespace_id, group_name);
 
+COMMENT ON TABLE er_server_node IS '服务器节点';
 COMMENT ON COLUMN er_server_node.id IS '主键';
 COMMENT ON COLUMN er_server_node.group_name IS '组名称';
 COMMENT ON COLUMN er_server_node.namespace_id IS '命名空间id';
@@ -303,8 +314,8 @@ COMMENT ON COLUMN er_server_node.node_type IS '节点类型 1、客户端 2、�
 COMMENT ON COLUMN er_server_node.ext_attrs IS '扩展字段';
 COMMENT ON COLUMN er_server_node.create_dt IS '创建时间';
 COMMENT ON COLUMN er_server_node.update_dt IS '修改时间';
-COMMENT ON TABLE er_server_node IS '服务器节点';
 
+-- distributed_lock
 CREATE TABLE er_distributed_lock
 (
     id         NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -319,6 +330,7 @@ CREATE TABLE er_distributed_lock
 ALTER TABLE er_distributed_lock
     ADD CONSTRAINT uk_name_distributed_lock UNIQUE (name);
 
+COMMENT ON TABLE er_distributed_lock IS '锁定表';
 COMMENT ON COLUMN er_distributed_lock.id IS '主键';
 COMMENT ON COLUMN er_distributed_lock.name IS '锁名称';
 COMMENT ON COLUMN er_distributed_lock.lock_until IS '锁定时长';
@@ -326,8 +338,8 @@ COMMENT ON COLUMN er_distributed_lock.locked_at IS '锁定时间';
 COMMENT ON COLUMN er_distributed_lock.locked_by IS '锁定者';
 COMMENT ON COLUMN er_distributed_lock.create_dt IS '创建时间';
 COMMENT ON COLUMN er_distributed_lock.update_dt IS '修改时间';
-COMMENT ON TABLE er_distributed_lock IS '锁定表';
 
+-- system_user
 CREATE TABLE er_system_user
 (
     id        NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -338,19 +350,21 @@ CREATE TABLE er_system_user
     update_dt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX uk_system_user ON er_system_user (username);
+CREATE UNIQUE INDEX uk_system_user_1 ON er_system_user (username);
+
+COMMENT ON TABLE er_system_user IS '系统用户表';
 COMMENT ON COLUMN er_system_user.id IS '主键';
 COMMENT ON COLUMN er_system_user.username IS '账号';
 COMMENT ON COLUMN er_system_user.password IS '密码';
 COMMENT ON COLUMN er_system_user.role IS '角色：1-普通用户、2-管理员';
 COMMENT ON COLUMN er_system_user.create_dt IS '创建时间';
 COMMENT ON COLUMN er_system_user.update_dt IS '修改时间';
-COMMENT ON TABLE er_system_user IS '系统用户表';
 
 -- pwd: admin
 INSERT INTO er_system_user (username, password, role)
 VALUES ('admin', '465c194afb65670f38322df087f0a9bb225cc257e43eb4ac5a0c98ef5b3173ac', 2);
 
+-- system_user_permission
 CREATE TABLE er_system_user_permission
 (
     id             NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -361,16 +375,17 @@ CREATE TABLE er_system_user_permission
     update_dt      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX uk_system_user_permission ON er_system_user_permission (namespace_id, group_name, system_user_id);
+CREATE UNIQUE INDEX uk_system_user_permission_1 ON er_system_user_permission (namespace_id, group_name, system_user_id);
+
+COMMENT ON TABLE er_system_user_permission IS '系统用户权限表';
 COMMENT ON COLUMN er_system_user_permission.id IS '主键';
 COMMENT ON COLUMN er_system_user_permission.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_system_user_permission.group_name IS '组名称';
 COMMENT ON COLUMN er_system_user_permission.system_user_id IS '系统用户id';
 COMMENT ON COLUMN er_system_user_permission.create_dt IS '创建时间';
 COMMENT ON COLUMN er_system_user_permission.update_dt IS '修改时间';
-COMMENT ON TABLE er_system_user_permission IS '系统用户权限表';
 
-
+-- sequence_alloc
 CREATE TABLE er_sequence_alloc
 (
     id           NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -381,24 +396,24 @@ CREATE TABLE er_sequence_alloc
     update_dt    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX uk_sequence_alloc ON er_sequence_alloc (namespace_id, group_name);
+CREATE UNIQUE INDEX uk_sequence_alloc_1 ON er_sequence_alloc (namespace_id, group_name);
 
+COMMENT ON TABLE er_sequence_alloc IS '号段模式序号ID分配表';
 COMMENT ON COLUMN er_sequence_alloc.id IS '主键';
 COMMENT ON COLUMN er_sequence_alloc.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_sequence_alloc.group_name IS '组名称';
 COMMENT ON COLUMN er_sequence_alloc.max_id IS '最大id';
 COMMENT ON COLUMN er_sequence_alloc.step IS '步长';
 COMMENT ON COLUMN er_sequence_alloc.update_dt IS '更新时间';
-COMMENT ON TABLE er_sequence_alloc IS '号段模式序号ID分配表';
 
--- 分布式调度DDL
+-- job
 CREATE TABLE er_job
 (
     id               NUMBER GENERATED ALWAYS AS IDENTITY,
     namespace_id     VARCHAR2(64)  DEFAULT '764d604ec6fc45f68cd92514c40e9e1a',
     group_name       VARCHAR2(64)  NOT NULL,
     job_name         VARCHAR2(64)  NOT NULL,
-    args_str         VARCHAR2(256) DEFAULT '',
+    args_str         CLOB          DEFAULT '',
     args_type        SMALLINT      DEFAULT 1,
     next_trigger_at  NUMBER(20)    NOT NULL,
     job_status       SMALLINT      DEFAULT 1,
@@ -426,6 +441,7 @@ CREATE INDEX idx_job_1 ON er_job (namespace_id, group_name);
 CREATE INDEX idx_job_2 ON er_job (job_status, bucket_index);
 CREATE INDEX idx_job_3 ON er_job (create_dt);
 
+COMMENT ON TABLE er_job IS '任务信息';
 COMMENT ON COLUMN er_job.id IS '主键';
 COMMENT ON COLUMN er_job.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_job.group_name IS '组名称';
@@ -452,8 +468,8 @@ COMMENT ON COLUMN er_job.ext_attrs IS '扩展字段';
 COMMENT ON COLUMN er_job.create_dt IS '创建时间';
 COMMENT ON COLUMN er_job.deleted IS '逻辑删除 1、删除';
 COMMENT ON COLUMN er_job.update_dt IS '更新时间';
-COMMENT ON TABLE er_job IS '任务信息';
 
+-- job_log_message
 CREATE TABLE er_job_log_message
 (
     id            NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -473,6 +489,7 @@ CREATE INDEX idx_job_log_message_1 ON er_job_log_message (namespace_id, group_na
 CREATE INDEX idx_job_log_message_2 ON er_job_log_message (task_batch_id, task_id);
 CREATE INDEX idx_job_log_message_3 ON er_job_log_message (create_dt);
 
+COMMENT ON TABLE er_job_log_message IS '调度日志';
 COMMENT ON COLUMN er_job_log_message.id IS '主键';
 COMMENT ON COLUMN er_job_log_message.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_job_log_message.group_name IS '组名称';
@@ -484,8 +501,8 @@ COMMENT ON COLUMN er_job_log_message.log_num IS '日志序号';
 COMMENT ON COLUMN er_job_log_message.real_time IS '实际时间';
 COMMENT ON COLUMN er_job_log_message.create_dt IS '创建时间';
 COMMENT ON COLUMN er_job_log_message.ext_attrs IS '扩展字段';
-COMMENT ON TABLE er_job_log_message IS '调度日志';
 
+-- job_task
 CREATE TABLE er_job_task
 (
     id             NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -498,17 +515,18 @@ CREATE TABLE er_job_task
     retry_count    INT           DEFAULT 0,
     client_info    VARCHAR2(128) DEFAULT NULL,
     result_message CLOB          DEFAULT '',
-    args_str       VARCHAR2(256) DEFAULT '',
+    args_str       CLOB          DEFAULT '',
     args_type      SMALLINT      DEFAULT 1,
     ext_attrs      VARCHAR2(256) DEFAULT '',
     create_dt      TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
     update_dt      TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE INDEX idx_job_task_1 ON er_job_task (namespace_id, group_name);
+CREATE INDEX idx_job_task_2 ON er_job_task (task_batch_id, task_status);
+CREATE INDEX idx_job_task_3 ON er_job_task (create_dt);
 
-CREATE INDEX job_task_1 ON er_job_task (namespace_id, group_name);
-CREATE INDEX job_task_2 ON er_job_task (task_batch_id, task_status);
-CREATE INDEX job_task_3 ON er_job_task (create_dt);
+COMMENT ON TABLE er_job_task IS '任务实例';
 COMMENT ON COLUMN er_job_task.id IS '主键';
 COMMENT ON COLUMN er_job_task.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_job_task.group_name IS '组名称';
@@ -524,8 +542,8 @@ COMMENT ON COLUMN er_job_task.args_type IS '参数类型';
 COMMENT ON COLUMN er_job_task.create_dt IS '创建时间';
 COMMENT ON COLUMN er_job_task.update_dt IS '创建时间';
 COMMENT ON COLUMN er_job_task.ext_attrs IS '扩展字段';
-COMMENT ON TABLE er_job_task IS '任务实例';
 
+-- job_task_batch
 CREATE TABLE er_job_task_batch
 (
     id                      NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -546,11 +564,12 @@ CREATE TABLE er_job_task_batch
     update_dt               TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX job_task_batch_1 ON er_job_task_batch (namespace_id, group_name);
-CREATE INDEX job_task_batch_2 ON er_job_task_batch (job_id, task_batch_status);
-CREATE INDEX job_task_batch_3 ON er_job_task_batch (create_dt);
-CREATE INDEX job_task_batch_4 ON er_job_task_batch (workflow_task_batch_id, workflow_node_id);
+CREATE INDEX idx_job_task_batch_1 ON er_job_task_batch (namespace_id, group_name);
+CREATE INDEX idx_job_task_batch_2 ON er_job_task_batch (job_id, task_batch_status);
+CREATE INDEX idx_job_task_batch_3 ON er_job_task_batch (create_dt);
+CREATE INDEX idx_job_task_batch_4 ON er_job_task_batch (workflow_task_batch_id, workflow_node_id);
 
+COMMENT ON TABLE er_job_task_batch IS '任务批次';
 COMMENT ON COLUMN er_job_task_batch.id IS '主键';
 COMMENT ON COLUMN er_job_task_batch.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_job_task_batch.group_name IS '组名称';
@@ -567,7 +586,6 @@ COMMENT ON COLUMN er_job_task_batch.deleted IS '逻辑删除 1、删除';
 COMMENT ON COLUMN er_job_task_batch.create_dt IS '创建时间';
 COMMENT ON COLUMN er_job_task_batch.update_dt IS '创建时间';
 COMMENT ON COLUMN er_job_task_batch.ext_attrs IS '扩展字段';
-COMMENT ON TABLE er_job_task_batch IS '任务批次';
 
 CREATE TABLE er_job_notify_config
 (
@@ -587,8 +605,9 @@ CREATE TABLE er_job_notify_config
     update_dt              TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_job_notify_config ON er_job_notify_config (namespace_id, group_name, job_id);
+CREATE INDEX idx_job_notify_config_1 ON er_job_notify_config (namespace_id, group_name, job_id);
 
+COMMENT ON TABLE er_job_notify_config IS '通知配置';
 COMMENT ON COLUMN er_job_notify_config.id IS '主键';
 COMMENT ON COLUMN er_job_notify_config.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_job_notify_config.group_name IS '组名称';
@@ -603,8 +622,8 @@ COMMENT ON COLUMN er_job_notify_config.rate_limiter_threshold IS '每秒限流�
 COMMENT ON COLUMN er_job_notify_config.description IS '描述';
 COMMENT ON COLUMN er_job_notify_config.create_dt IS '创建时间';
 COMMENT ON COLUMN er_job_notify_config.update_dt IS '修改时间';
-COMMENT ON TABLE er_job_notify_config IS '通知配置';
 
+-- retry_summary
 CREATE TABLE er_retry_summary
 (
     id            NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -620,8 +639,9 @@ CREATE TABLE er_retry_summary
     update_dt     TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX uk_retry_summary ON er_retry_summary (namespace_id, group_name, scene_name, trigger_at);
+CREATE UNIQUE INDEX uk_retry_summary_1 ON er_retry_summary (namespace_id, group_name, scene_name, trigger_at);
 
+COMMENT ON TABLE er_retry_summary IS 'DashBoard_Retry';
 COMMENT ON COLUMN er_retry_summary.id IS '主键';
 COMMENT ON COLUMN er_retry_summary.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_retry_summary.group_name IS '组名称';
@@ -633,8 +653,8 @@ COMMENT ON COLUMN er_retry_summary.max_count_num IS '重试到达最大次数-�
 COMMENT ON COLUMN er_retry_summary.suspend_num IS '暂停重试-日志数量';
 COMMENT ON COLUMN er_retry_summary.create_dt IS '创建时间';
 COMMENT ON COLUMN er_retry_summary.update_dt IS '修改时间';
-COMMENT ON TABLE er_retry_summary IS 'DashBoard_Retry';
 
+-- job_summary
 CREATE TABLE er_job_summary
 (
     id            NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -653,9 +673,10 @@ CREATE TABLE er_job_summary
     update_dt     TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX uk_job_summary ON er_job_summary (job_id, trigger_at);
+CREATE UNIQUE INDEX uk_job_summary_1 ON er_job_summary (job_id, trigger_at);
 CREATE INDEX idx_job_summary_1 ON er_job_summary (namespace_id, group_name, job_id);
 
+COMMENT ON TABLE er_job_summary IS 'DashBoard_Job';
 COMMENT ON COLUMN er_job_summary.id IS '主键';
 COMMENT ON COLUMN er_job_summary.namespace_id IS '命名空间id';
 COMMENT ON COLUMN er_job_summary.group_name IS '组名称';
@@ -668,19 +689,19 @@ COMMENT ON COLUMN er_job_summary.stop_num IS '执行失败-日志数量';
 COMMENT ON COLUMN er_job_summary.stop_reason IS '失败原因';
 COMMENT ON COLUMN er_job_summary.cancel_num IS '执行失败-日志数量';
 COMMENT ON COLUMN er_job_summary.cancel_reason IS '失败原因';
-COMMENT ON TABLE er_job_summary IS 'DashBoard_Job';
 
+-- workflow
 CREATE TABLE er_workflow
 (
     id               NUMBER GENERATED ALWAYS AS IDENTITY,
     workflow_name    VARCHAR2(64)  NOT NULL,
     namespace_id     VARCHAR2(64)  DEFAULT '764d604ec6fc45f68cd92514c40e9e1a',
     group_name       VARCHAR2(64)  NOT NULL,
-    workflow_status  smallint      DEFAULT 1,
-    trigger_type     smallint      NOT NULL,
+    workflow_status  SMALLINT      DEFAULT 1,
+    trigger_type     SMALLINT      NOT NULL,
     trigger_interval VARCHAR2(255) NOT NULL,
     next_trigger_at  NUMBER(20)    NOT NULL,
-    block_strategy   smallint      DEFAULT 1,
+    block_strategy   SMALLINT      DEFAULT 1,
     executor_timeout INT           DEFAULT 0,
     description      VARCHAR2(256) DEFAULT '',
     flow_info        CLOB          DEFAULT '',
@@ -688,10 +709,9 @@ CREATE TABLE er_workflow
     version          INT           NOT NULL,
     create_dt        TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
     update_dt        TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
-    deleted          smallint      DEFAULT 0,
+    deleted          SMALLINT      DEFAULT 0,
     ext_attrs        VARCHAR2(256) DEFAULT ''
 );
-
 
 CREATE INDEX idx_workflow_1 ON er_workflow (create_dt);
 CREATE INDEX idx_workflow_2 ON er_workflow (namespace_id, group_name);
@@ -716,6 +736,7 @@ COMMENT ON COLUMN er_workflow.update_dt IS '修改时间';
 COMMENT ON COLUMN er_workflow.deleted IS '逻辑删除 1、删除';
 COMMENT ON COLUMN er_workflow.ext_attrs IS '扩展字段';
 
+-- workflow_node
 CREATE TABLE er_workflow_node
 (
     id                   NUMBER GENERATED ALWAYS AS IDENTITY,
@@ -759,6 +780,7 @@ COMMENT ON COLUMN er_workflow_node.update_dt IS '修改时间';
 COMMENT ON COLUMN er_workflow_node.deleted IS '逻辑删除 1、删除';
 COMMENT ON COLUMN er_workflow_node.ext_attrs IS '扩展字段';
 
+-- workflow_task_batch
 CREATE TABLE er_workflow_task_batch
 (
     id                NUMBER GENERATED ALWAYS AS IDENTITY,
