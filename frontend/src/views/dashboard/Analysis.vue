@@ -1,7 +1,7 @@
 <template>
   <div>
     <a-row :gutter="24">
-      <a-col :sm="24" :md="12" :xl="8" :style="{ marginBottom: '24px' }">
+      <a-col :sm="24" :md="12" :xl="6" :style="{ marginBottom: '24px' }">
         <chart-card :loading="loading" :title="$t('dashboard.analysis.total-sales')" :total="retryTask.totalNum">
           <a-tooltip title="总任务量: 重试/回调任务量" slot="action">
             <a-icon type="info-circle-o" />
@@ -31,7 +31,7 @@
           </template>
         </chart-card>
       </a-col>
-      <a-col :sm="24" :md="12" :xl="8" :style="{ marginBottom: '24px' }">
+      <a-col :sm="24" :md="12" :xl="6" :style="{ marginBottom: '24px' }">
         <chart-card :loading="loading" title="定时任务" :total="jobTask.totalNum">
           <a-tooltip title="成功率:总完成/总调度量;" slot="action">
             <a-icon type="info-circle-o" />
@@ -56,7 +56,34 @@
           </template>
         </chart-card>
       </a-col>
-      <a-col :sm="24" :md="12" :xl="8" :style="{ marginBottom: '24px' }">
+
+      <a-col :sm="24" :md="12" :xl="6" :style="{ marginBottom: '24px' }">
+        <chart-card :loading="loading" title="工作流任务" :total="jobTask.totalNum"><!-- -->
+          <a-tooltip title="成功率:总完成/总调度量;" slot="action">
+            <a-icon type="info-circle-o" />
+          </a-tooltip>
+          <div>
+            <a-tooltip title="成功率">
+              <a-progress stroke-linecap="square" :percent="jobTask.successRate" />
+            </a-tooltip>
+          </div>
+          <template slot="footer">
+            {{ $t('dashboard.analysis.job_success') }}
+            <span>{{ jobTask.successNum }}</span>
+            <a-divider type="vertical" />
+            {{ $t('dashboard.analysis.job_fail') }}
+            <span>{{ jobTask.failNum }}</span>
+            <a-divider type="vertical" />
+            {{ $t('dashboard.analysis.job_stop') }}
+            <span>{{ jobTask.stopNum }}</span>
+            <a-divider type="vertical" />
+            {{ $t('dashboard.analysis.job_cancel') }}
+            <span>{{ jobTask.cancelNum }}</span>
+          </template>
+        </chart-card>
+      </a-col>
+
+      <a-col :sm="24" :md="12" :xl="6" :style="{ marginBottom: '24px' }">
         <a href="#" @click="jumpPosList">
           <chart-card :loading="loading" title="总在线机器" :total="onLineService.total">
             <a-tooltip title="总在线机器:注册到系统的客户端和服务端之和" slot="action" >
