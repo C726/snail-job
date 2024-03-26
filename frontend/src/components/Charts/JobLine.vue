@@ -20,14 +20,15 @@ export default {
     }
   },
   mounted () {
-    this.getDashboardJobLine()
+    this.getDashboardJobLine('JOB', '')
     this.createView()
   },
   methods: {
-    getDashboardJobLine (groupName, type = 'WEEK', startTime, endTime) {
+    getDashboardJobLine (mode, groupName, type = 'WEEK', startTime, endTime) {
       getDashboardJobLine({
-        'groupName': groupName,
+        'mode': mode,
         'type': type,
+        'groupName': groupName,
         'startTime': startTime,
         'endTime': endTime
       }).then(res => {
