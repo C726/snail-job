@@ -68,6 +68,7 @@ export default {
       dashboardLineResponseDOList: [],
       type: 'WEEK',
       groupName: '',
+      mode: '',
       startTime: '',
       endTime: '',
       success: 0,
@@ -134,19 +135,22 @@ export default {
   },
   methods: {
     moment,
-    dataHandler (type) {
+    dataHandler (mode, type) {
+      this.mode = mode
       this.type = type
-      this.$refs.jobViewChart.getDashboardJobLine(this.groupName, this.type, this.startTime, this.endTime)
+      this.$refs.jobViewChart.getDashboardJobLine(this.mode, this.groupName, this.type, this.startTime, this.endTime)
     },
-    handleChange (value) {
+    handleChange (mode, value) {
+      this.mode = mode
       this.groupName = value
-      this.$refs.jobViewChart.getDashboardJobLine(this.groupName, this.type, this.startTime, this.endTime)
+      this.$refs.jobViewChart.getDashboardJobLine(this.mode, this.groupName, this.type, this.startTime, this.endTime)
     },
-    dateChange (date, dateString) {
+    dateChange (mode, date, dateString) {
+      this.mode = mode
       this.startTime = dateString[0]
       this.endTime = dateString[1]
       this.type = this.startTime === '' ? 'WEEK' : 'OTHERS'
-      this.$refs.jobViewChart.getDashboardJobLine(this.groupName, this.type, this.startTime, this.endTime)
+      this.$refs.jobViewChart.getDashboardJobLine(this.mode, this.groupName, this.type, this.startTime, this.endTime)
     }
   },
   created () {
