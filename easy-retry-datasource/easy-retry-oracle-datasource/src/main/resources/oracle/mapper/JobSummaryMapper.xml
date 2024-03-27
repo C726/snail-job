@@ -128,7 +128,7 @@
         (
             SELECT
                 <if test="systemTaskType == 3">
-                    group_name || '/' || (SELECT job_name FROM job WHERE id = job_id) AS name,
+                    group_name || '/' || (SELECT job_name FROM job WHERE id = business_id) AS name,
                 </if>
                 <if test="systemTaskType == 4">
                     group_name || '/' || (SELECT workflow_name FROM workflow WHERE id = business_id) AS name,
