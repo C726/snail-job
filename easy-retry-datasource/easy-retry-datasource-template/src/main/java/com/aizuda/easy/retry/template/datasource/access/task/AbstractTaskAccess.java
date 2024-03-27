@@ -1,6 +1,5 @@
 package com.aizuda.easy.retry.template.datasource.access.task;
 
-import com.aizuda.easy.retry.common.core.util.EnvironmentUtils;
 import com.aizuda.easy.retry.template.datasource.access.TaskAccess;
 import com.aizuda.easy.retry.template.datasource.enums.DbTypeEnum;
 import com.aizuda.easy.retry.template.datasource.utils.DbUtils;
@@ -19,9 +18,6 @@ import java.util.List;
  * @date : 2021-11-24 14:27
  */
 public abstract class AbstractTaskAccess<T> implements TaskAccess<T> {
-
-    @Autowired
-    protected Environment environment;
 
     protected static final List<String> ALLOW_DB = Arrays.asList(
         DbTypeEnum.MYSQL.getDb(),

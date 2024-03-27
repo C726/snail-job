@@ -2,7 +2,6 @@ package com.aizuda.easy.retry.template.datasource.access.config;
 
 import com.aizuda.easy.retry.common.core.enums.NodeTypeEnum;
 import com.aizuda.easy.retry.common.core.enums.NotifySceneEnum;
-import com.aizuda.easy.retry.common.core.util.EnvironmentUtils;
 import com.aizuda.easy.retry.server.model.dto.ConfigDTO;
 import com.aizuda.easy.retry.template.datasource.access.ConfigAccess;
 import com.aizuda.easy.retry.template.datasource.enums.DbTypeEnum;
@@ -36,8 +35,6 @@ public abstract class AbstractConfigAccess<T> implements ConfigAccess<T> {
     protected SceneConfigMapper sceneConfigMapper;
     @Autowired
     protected GroupConfigMapper groupConfigMapper;
-    @Autowired
-    protected Environment environment;
 
     protected static final List<String> ALLOW_DB = Arrays.asList(
         DbTypeEnum.MYSQL.getDb(),
