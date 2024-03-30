@@ -39,7 +39,7 @@
                     FROM DUAL
                 </foreach>
             ) src
-            ON (dest.job_id = src.job_id AND dest.trigger_at = src.trigger_at AND dest.system_task_type = src.system_task_type)
+            ON (dest.business_id = src.business_id AND dest.trigger_at = src.trigger_at AND dest.system_task_type = src.system_task_type)
         WHEN MATCHED THEN
             UPDATE SET
                 dest.success_num = src.success_num,
@@ -57,7 +57,7 @@
                     (
                         #{item.namespaceId},
                         #{item.groupName},
-                        #{item.jobId},
+                        #{item.businessId},
                         #{item.triggerAt},
                         #{item.systemTaskType},
                         #{item.successNum},
