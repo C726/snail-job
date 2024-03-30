@@ -57,7 +57,7 @@
                     (
                         #{item.namespaceId},
                         #{item.groupName},
-                        #{item.jobId},
+                        #{item.businessId},
                         #{item.triggerAt},
                         #{item.systemTaskType},
                         #{item.successNum},
