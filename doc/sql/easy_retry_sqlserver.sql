@@ -84,6 +84,7 @@ CREATE TABLE [group_config]
     [bucket_index]      int           NOT NULL DEFAULT '0',
     [create_dt]         datetime2     NOT NULL DEFAULT GETDATE(),
     [update_dt]         datetime2     NOT NULL DEFAULT GETDATE()
+    token             nvarchar(64)  NOT NULL DEFAULT 'ER_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT',
 )
 GO
 
@@ -116,6 +117,13 @@ EXEC sp_addextendedproperty
      'SCHEMA', N'dbo',
      'TABLE', N'group_config',
      'COLUMN', N'description'
+GO
+
+EXEC sp_addextendedproperty
+     'MS_Description', N'token',
+     'SCHEMA', N'dbo',
+     'TABLE', N'group_config',
+     'COLUMN', N'token'
 GO
 
 EXEC sp_addextendedproperty

@@ -31,6 +31,7 @@ CREATE TABLE group_config
     namespace_id      VARCHAR(64) NOT NULL DEFAULT '764d604ec6fc45f68cd92514c40e9e1a',
     group_name        VARCHAR(64) NOT NULL,
     description       VARCHAR(256)         DEFAULT '',
+    token             VARCHAR(64)          DEFAULT 'ER_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT',
     group_status      SMALLINT    NOT NULL DEFAULT 0,
     version           INT         NOT NULL,
     group_partition   INT         NOT NULL,
@@ -56,6 +57,7 @@ COMMENT ON COLUMN "group_config"."bucket_index" IS 'bucket';
 COMMENT ON COLUMN "group_config"."create_dt" IS '创建时间';
 COMMENT ON COLUMN "group_config"."update_dt" IS '修改时间';
 COMMENT ON TABLE "group_config" IS '组配置';
+COMMENT ON COLUMN group_config.token IS 'token';
 
 CREATE TABLE notify_config
 (
