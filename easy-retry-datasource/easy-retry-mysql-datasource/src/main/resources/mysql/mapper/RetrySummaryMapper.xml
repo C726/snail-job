@@ -85,24 +85,7 @@
     <select id="retryLineList"
             resultType="com.aizuda.easy.retry.template.datasource.persistence.dataobject.DashboardLineResponseDO">
         SELECT
-            <choose>
-                <when test="type == 'DAY'">
-                    DATE_FORMAT(create_dt,'%H')
-                </when>
-                <when test="type == 'WEEK'">
-                    DATE_FORMAT(create_dt,'%Y-%m-%d')
-                </when>
-                <when test="type =='MONTH'">
-                    DATE_FORMAT(create_dt,'%Y-%m-%d')
-                </when>
-                <when test="type == 'YEAR'">
-                    DATE_FORMAT(create_dt,'%Y-%m')
-                </when>
-                <otherwise>
-                    DATE_FORMAT(create_dt,'%Y-%m-%d')
-                </otherwise>
-            </choose>
-            AS createDt,
+            DATE_FORMAT(create_dt, #{dateFormat}) AS createDt,
             IFNULL(SUM(finish_num), 0) AS successNum,
             IFNULL(SUM(running_num), 0) AS runningNum,
             IFNULL(SUM(max_count_num), 0) AS maxCountNum,
