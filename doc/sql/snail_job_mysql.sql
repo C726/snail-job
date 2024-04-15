@@ -1,8 +1,8 @@
 SET NAMES utf8mb4;
 
-DROP DATABASE IF EXISTS easy_retry;
-CREATE DATABASE easy_retry;
-USE easy_retry;
+DROP DATABASE IF EXISTS snail_job;
+CREATE DATABASE snail_job;
+USE snail_job;
 
 CREATE TABLE `namespace`
 (
