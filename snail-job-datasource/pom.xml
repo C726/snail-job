@@ -27,6 +27,7 @@
         <module>snail-job-oracle-datasource</module>
         <module>snail-job-sqlserver-datasource</module>
         <module>snail-job-datasource-template</module>
+        <module>snail-job-kingbase-datasource</module>
     </modules>
 
 </project>

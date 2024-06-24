@@ -53,6 +53,10 @@
         </dependency>
         <dependency>
             <groupId>com.aizuda</groupId>
+            <artifactId>snail-job-kingbase-datasource</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.aizuda</groupId>
             <artifactId>snail-job-mariadb-datasource</artifactId>
         </dependency>
         <dependency>

@@ -93,6 +93,11 @@
             </dependency>
             <dependency>
                 <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-kingbase-datasource</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
                 <artifactId>snail-job-oracle-datasource</artifactId>
                 <version>${revision}</version>
             </dependency>
