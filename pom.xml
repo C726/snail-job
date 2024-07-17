@@ -191,6 +191,11 @@
                 <version>${commons-logging.version}</version>
                 <optional>true</optional>
             </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-kingbase-datasource</artifactId>
+                <version>${revision}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

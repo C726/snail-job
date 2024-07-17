@@ -9,12 +9,18 @@ spring:
   profiles:
     active: dev
   datasource:
+    #kingbase
     name: snail_job
-    ## mysql
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/snail_job?useSSL=false&characterEncoding=utf8&useUnicode=true
-    username: root
-    password: root
+    driver-class-name: com.kingbase8.Driver
+    url: jdbc:kingbase8://192.168.1.40:54321/snail_job?currentSchema=public&useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true
+    username: kingbase
+    password: 123456
+#    name: snail_job
+#    ## mysql
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#    url: jdbc:mysql://localhost:3306/snail_job?useSSL=false&characterEncoding=utf8&useUnicode=true
+#    username: root
+#    password: root
     ## postgres
     #    driver-class-name: org.postgresql.Driver
     #    url: jdbc:postgresql://localhost:5432/snail_job?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true
