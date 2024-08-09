@@ -1,5 +1,6 @@
 package com.aizuda.snailjob.common.core.enums;
 
+import cn.hutool.core.collection.ListUtil;
 import lombok.Getter;
 import org.springframework.lang.NonNull;
 
@@ -38,7 +39,7 @@ public enum RetryStatusEnum {
     private final Integer status;
 
     public static final List<Integer> ALLOW_DELETE_STATUS =
-            List.of(RetryStatusEnum.FINISH.getStatus(), RetryStatusEnum.MAX_COUNT.status, RetryStatusEnum.SUSPEND.status);
+            ListUtil.of(RetryStatusEnum.FINISH.getStatus(), RetryStatusEnum.MAX_COUNT.status, RetryStatusEnum.SUSPEND.status);
 
     RetryStatusEnum(int status) {
         this.status = status;

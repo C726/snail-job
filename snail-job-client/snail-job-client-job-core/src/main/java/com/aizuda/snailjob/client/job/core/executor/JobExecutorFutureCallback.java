@@ -45,14 +45,13 @@ import java.util.concurrent.CancellationException;
 @Slf4j
 public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> {
 
-    private static final String TEXT_MESSAGE_FORMATTER = """
-            <font face="微软雅黑" color=#ff0000 size=4>{}环境 定时任务上报异常</font> \s
-             > IP:{}   \s
-             > 空间ID:{}  \s
-             > 名称:{}   \s
-             > 时间:{}   \s
-             > 异常:{} \s
-            \s""";
+    private static final String TEXT_MESSAGE_FORMATTER =
+            "<font face='微软雅黑' color=#ff0000 size=4>{}环境 定时任务上报异常</font> \n" +
+            " > IP:{}   \n" +
+            " > 空间ID:{}  \n" +
+            " > 名称:{}   \n" +
+            " > 时间:{}   \n" +
+            " > 异常:{} \n\n";
 
     private static final JobNettyClient CLIENT = RequestBuilder.<JobNettyClient, NettyResult>newBuilder()
             .client(JobNettyClient.class)

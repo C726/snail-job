@@ -3,7 +3,7 @@ package com.aizuda.snailjob.common.log.dialect.jdk;
 import cn.hutool.core.util.StrUtil;
 import com.aizuda.snailjob.common.log.dialect.AbstractLog;
 
-import java.io.Serial;
+// import java.io.Serial;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
@@ -17,7 +17,7 @@ import static com.aizuda.snailjob.common.log.factory.LogFactory.extractThrowable
  */
 public class JdkLog extends AbstractLog {
 
-    @Serial
+    // @Serial
     private static final long serialVersionUID = -6843151523380063975L;
 
     private final transient Logger logger;

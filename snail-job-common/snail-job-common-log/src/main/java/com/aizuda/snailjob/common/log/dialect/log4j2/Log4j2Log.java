@@ -10,7 +10,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.spi.AbstractLogger;
 
-import java.io.Serial;
+//import java.io.Serial;
 
 /**
  * <a href="http://logging.apache.org/log4j/2.x/index.html">Apache Log4J 2</a> log.<br>
@@ -19,7 +19,7 @@ import java.io.Serial;
  */
 public class Log4j2Log extends AbstractLog {
 
-    @Serial
+    // @Serial
     private static final long serialVersionUID = -6843151523380063975L;
 
     private final transient Logger logger;

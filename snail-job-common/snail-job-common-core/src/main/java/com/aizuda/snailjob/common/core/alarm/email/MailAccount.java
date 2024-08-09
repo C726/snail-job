@@ -4,7 +4,7 @@ import cn.hutool.core.util.CharsetUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 
-import java.io.Serial;
+//import java.io.Serial;
 import java.io.Serializable;
 import java.nio.charset.Charset;
 import java.util.HashMap;
@@ -17,7 +17,7 @@ import java.util.Properties;
  * @author Luxiaolei
  */
 public class MailAccount implements Serializable {
-    @Serial
+    // @Serial
     private static final long serialVersionUID = -6937313421815719204L;
 
     private static final String MAIL_PROTOCOL = "mail.transport.protocol";

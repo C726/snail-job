@@ -20,11 +20,13 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.method.annotation.HandlerMethodValidationException;
+//import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+
+// TODO: move the server module ?
 
 /**
  * @description: 400 统一异常处理
@@ -60,7 +62,8 @@ public class RestExceptionHandler {
     @ExceptionHandler({BaseSnailJobException.class})
     public Result onBusinessException(BaseSnailJobException ex) {
         log.error("异常类 businessException", ex);
-        if (ex instanceof final SnailJobAuthenticationException authenticationException) {
+        if (ex instanceof  SnailJobAuthenticationException) {
+            SnailJobAuthenticationException authenticationException = (SnailJobAuthenticationException)ex;
             return new Result<String>(authenticationException.getErrorCode(), ex.getMessage());
         }
 
@@ -140,16 +143,16 @@ public class RestExceptionHandler {
      * @param e 异常对象
      * @return HttpResult
      */
-    @ExceptionHandler(HandlerMethodValidationException.class)
-    public Result onHandlerMethodValidationException(HandlerMethodValidationException e) {
-        Object[] detailMessageArguments = e.getDetailMessageArguments();
-        if (detailMessageArguments != null && detailMessageArguments.length > 0) {
-            return new Result<String>(0, detailMessageArguments[0].toString());
-        }
-
-        return new Result<>("参数校验失败");
-
-    }
+//    @ExceptionHandler(HandlerMethodValidationException.class)
+//    public Result onHandlerMethodValidationException(HandlerMethodValidationException e) {
+//        Object[] detailMessageArguments = e.getDetailMessageArguments();
+//        if (detailMessageArguments != null && detailMessageArguments.length > 0) {
+//            return new Result<String>(0, detailMessageArguments[0].toString());
+//        }
+//
+//        return new Result<>("参数校验失败");
+//
+//    }
 
     /**
      * 400错误

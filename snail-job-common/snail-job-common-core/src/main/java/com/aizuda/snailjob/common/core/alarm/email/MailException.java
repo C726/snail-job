@@ -3,7 +3,7 @@ package com.aizuda.snailjob.common.core.alarm.email;
 import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.util.StrUtil;
 
-import java.io.Serial;
+//import java.io.Serial;
 
 /**
  * 邮件异常
@@ -11,7 +11,7 @@ import java.io.Serial;
  * @author xiaoleilu
  */
 public class MailException extends RuntimeException {
-    @Serial
+    // @Serial
     private static final long serialVersionUID = 8247610319171014183L;
 
     public MailException(Throwable e) {

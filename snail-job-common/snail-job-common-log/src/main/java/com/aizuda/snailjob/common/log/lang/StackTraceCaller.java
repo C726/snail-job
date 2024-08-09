@@ -2,7 +2,7 @@ package com.aizuda.snailjob.common.log.lang;
 
 import cn.hutool.core.exceptions.UtilException;
 
-import java.io.Serial;
+//import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -11,7 +11,7 @@ import java.io.Serializable;
  * @author wodeyangzipingpingwuqi
  */
 public class StackTraceCaller implements Caller, Serializable {
-    @Serial
+    // @Serial
     private static final long serialVersionUID = 1L;
     private static final int OFFSET = 2;
 
