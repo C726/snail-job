@@ -25,8 +25,12 @@ public class ThreadPoolCache {
     public static ThreadPoolExecutor createThreadPool(Long taskBatchId, int parallelNum) {
         if (CACHE_THREAD_POOL.containsKey(taskBatchId)) {
             ThreadPoolExecutor threadPoolExecutor = CACHE_THREAD_POOL.get(taskBatchId);
-            threadPoolExecutor.setCorePoolSize(parallelNum);
-            threadPoolExecutor.setMaximumPoolSize(parallelNum);
+            if (threadPoolExecutor.getCorePoolSize() == parallelNum) {
+                return threadPoolExecutor;
+            } else {
+                threadPoolExecutor.setCorePoolSize(parallelNum);
+                threadPoolExecutor.setMaximumPoolSize(parallelNum);
+            }
             return threadPoolExecutor;
         }
 
