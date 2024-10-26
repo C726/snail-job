@@ -36,6 +36,7 @@ public class JobTimeoutCheckTask implements TimerTask<String> {
 
     @Override
     public void run(Timeout timeout) throws Exception {
+        JobTimerWheel.clearCache(idempotentKey());
         JobTaskBatchMapper jobTaskBatchMapper = SnailSpringContext.getBean(JobTaskBatchMapper.class);
         JobTaskBatch jobTaskBatch = jobTaskBatchMapper.selectById(taskBatchId);
         if (Objects.isNull(jobTaskBatch)) {
@@ -62,6 +63,8 @@ public class JobTimeoutCheckTask implements TimerTask<String> {
         stopJobContext.setNeedUpdateTaskStatus(Boolean.TRUE);
         stopJobContext.setForceStop(Boolean.TRUE);
         stopJobContext.setTaskBatchId(taskBatchId);
+        stopJobContext.setWorkflowNodeId(jobTaskBatch.getWorkflowNodeId());
+        stopJobContext.setWorkflowTaskBatchId(jobTaskBatch.getWorkflowTaskBatchId());
         instanceInterrupt.stop(stopJobContext);
 
         SnailSpringContext.getContext().publishEvent(new JobTaskFailAlarmEvent(taskBatchId));

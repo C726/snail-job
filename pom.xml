@@ -21,7 +21,7 @@
         <java.version>1.8</java.version>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
-        <revision>1.2.0-jdk8-beta1</revision>
+        <revision>1.2.0-jdk8-beta2</revision>
         <netty-all.version>4.1.94.Final</netty-all.version>
         <hutool-all.version>5.8.25</hutool-all.version>
         <mybatis-plus.version>3.5.7</mybatis-plus.version>
@@ -232,9 +232,9 @@
 
     <developers>
         <developer>
-            <name>byteblogs</name>
-            <email>byteblogs@aliyun.com</email>
-            <url>https://github.com/byteblogs168</url>
+            <name>opensnail</name>
+            <email>snailjob@opensnail.com</email>
+            <url>https://gitee.com/opensnail</url>
         </developer>
     </developers>
 
@@ -298,6 +298,13 @@
                                 <goals>
                                     <goal>sign</goal>
                                 </goals>
+                                <configuration>
+                                    <!-- Prevent `gpg` from using pinentry programs -->
+                                    <gpgArguments>
+                                        <arg>--pinentry-mode</arg>
+                                        <arg>loopback</arg>
+                                    </gpgArguments>
+                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
