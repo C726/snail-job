@@ -2,13 +2,13 @@ package com.aizuda.snailjob.client.job.core.dto;
 
 import com.aizuda.snailjob.client.job.core.handler.add.Add;
 import com.aizuda.snailjob.client.job.core.handler.update.Update;
-import com.aizuda.snailjob.client.job.core.handler.update.UpdateHandler;
 import com.aizuda.snailjob.common.core.enums.ExecutorTypeEnum;
 import com.aizuda.snailjob.common.core.enums.JobTaskTypeEnum;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 
 @Data
 public class RequestAddOrUpdateJobDTO {
