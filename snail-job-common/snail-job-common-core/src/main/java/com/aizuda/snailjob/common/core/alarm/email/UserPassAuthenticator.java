@@ -1,7 +1,7 @@
 package com.aizuda.snailjob.common.core.alarm.email;
 
-import jakarta.mail.Authenticator;
-import jakarta.mail.PasswordAuthentication;
+import javax.mail.Authenticator;
+import javax.mail.PasswordAuthentication;
 
 /**
  * 用户名密码验证器

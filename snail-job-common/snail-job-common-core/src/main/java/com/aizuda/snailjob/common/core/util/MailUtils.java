@@ -8,11 +8,11 @@ import cn.hutool.core.util.StrUtil;
 import com.aizuda.snailjob.common.core.alarm.email.Mail;
 import com.aizuda.snailjob.common.core.alarm.email.MailAccount;
 import com.aizuda.snailjob.common.core.alarm.email.UserPassAuthenticator;
-import jakarta.mail.Authenticator;
-import jakarta.mail.Session;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import javax.mail.Authenticator;
+import javax.mail.Session;
 import java.io.File;
 import java.io.InputStream;
 import java.util.Collection;
