@@ -21,7 +21,7 @@
         <java.version>1.8</java.version>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
-        <revision>1.2.0-jdk8-beta3</revision>
+        <revision>1.2.0-jdk8</revision>
         <skipTests>true</skipTests>
 
         <netty-all.version>4.1.114.Final</netty-all.version>
@@ -121,11 +121,6 @@
             </dependency>
             <dependency>
                 <groupId>cn.hutool</groupId>
-                <artifactId>hutool-extra</artifactId>
-                <version>${hutool-all.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>cn.hutool</groupId>
                 <artifactId>hutool-crypto</artifactId>
                 <version>${hutool-all.version}</version>
             </dependency>
@@ -174,30 +169,6 @@
                 <groupId>com.google.guava</groupId>
                 <artifactId>guava</artifactId>
                 <version>${guava.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.jboss.logging</groupId>
-                <artifactId>jboss-logging</artifactId>
-                <version>${jboss-logging.version}</version>
-                <optional>true</optional>
-            </dependency>
-            <dependency>
-                <groupId>io.github.logtube</groupId>
-                <artifactId>logtube</artifactId>
-                <version>${logtube.version}</version>
-                <optional>true</optional>
-            </dependency>
-            <dependency>
-                <groupId>org.tinylog</groupId>
-                <artifactId>tinylog</artifactId>
-                <version>${tinylog.version}</version>
-                <optional>true</optional>
-            </dependency>
-            <dependency>
-                <groupId>org.tinylog</groupId>
-                <artifactId>tinylog-api</artifactId>
-                <version>${tinylog2.version}</version>
-                <optional>true</optional>
             </dependency>
             <dependency>
                 <groupId>log4j</groupId>
@@ -295,13 +266,13 @@
                                 <goals>
                                     <goal>sign</goal>
                                 </goals>
-<!--                                <configuration>-->
-<!--                                    &lt;!&ndash; Prevent `gpg` from using pinentry programs &ndash;&gt;-->
-<!--                                    <gpgArguments>-->
-<!--                                        <arg>&#45;&#45;pinentry-mode</arg>-->
-<!--                                        <arg>loopback</arg>-->
-<!--                                    </gpgArguments>-->
-<!--                                </configuration>-->
+                                <configuration>
+                                    <!-- Prevent `gpg` from using pinentry programs -->
+                                    <gpgArguments>
+                                        <arg>--pinentry-mode</arg>
+                                        <arg>loopback</arg>
+                                    </gpgArguments>
+                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
