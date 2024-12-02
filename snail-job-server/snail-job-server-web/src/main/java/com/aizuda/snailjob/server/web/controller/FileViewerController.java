@@ -1,6 +1,7 @@
 package com.aizuda.snailjob.server.web.controller;
 
 import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
+import com.aizuda.snailjob.server.web.model.response.SaveFileRequestVO;
 import com.aizuda.snailjob.server.web.model.response.ViewFileResponseVO;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +44,18 @@ public class FileViewerController {
 
         } catch (IOException e) {
             throw new SnailJobServerException("读取文件失败", e);
+        }
+    }
+
+    // 保存修改后的文件内容
+    @PostMapping("/file")
+    public Boolean saveFile(@RequestBody SaveFileRequestVO requestVO) {
+        try {
+            String filePath = Paths.get(requestVO.getFilePath(), requestVO.getFileName()).toString();
+            Files.writeString(Paths.get(filePath), requestVO.getContent()); // 更新文件内容
+            return true;
+        } catch (IOException e) {
+            throw new SnailJobServerException("文件更新时候", e);
         }
     }
 }
