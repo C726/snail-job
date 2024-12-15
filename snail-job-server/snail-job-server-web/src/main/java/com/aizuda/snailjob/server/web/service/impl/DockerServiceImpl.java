@@ -1,9 +1,18 @@
 package com.aizuda.snailjob.server.web.service.impl;
 
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.Assert;
 import com.aizuda.snailjob.common.core.util.StreamUtils;
+import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
 import com.aizuda.snailjob.server.common.util.DateUtils;
+import com.aizuda.snailjob.server.web.model.base.PageResult;
 import com.aizuda.snailjob.server.web.model.base.SjBuildImageResultCallback;
-import com.aizuda.snailjob.server.web.model.response.ContainerVO;
+import com.aizuda.snailjob.server.web.model.request.BuildImageRequestVO;
+import com.aizuda.snailjob.server.web.model.request.ContainerQueryVO;
+import com.aizuda.snailjob.server.web.model.request.CreateContainerRequestVO;
+import com.aizuda.snailjob.server.web.model.request.ImageQueryVO;
+import com.aizuda.snailjob.server.web.model.response.ContainerResponseVO;
+import com.aizuda.snailjob.server.web.model.response.ImageResponseVO;
 import com.aizuda.snailjob.server.web.service.DockerService;
 import com.aizuda.snailjob.server.web.service.handler.DockerHandler;
 import com.github.dockerjava.api.DockerClient;
@@ -13,6 +22,7 @@ import com.github.dockerjava.api.command.*;
 import com.github.dockerjava.api.model.Container;
 import com.github.dockerjava.api.model.ContainerPort;
 import com.github.dockerjava.api.model.Frame;
+import com.github.dockerjava.api.model.Image;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import lombok.RequiredArgsConstructor;
@@ -30,40 +40,44 @@ import static com.aizuda.snailjob.server.common.util.DateUtils.PURE_DATETIME_MS_
 @RequiredArgsConstructor
 public class DockerServiceImpl implements DockerService {
     private final DockerHandler dockerHandler;
+    private static final String workdir = "/Users/zhangshuguang/snail-job-python";
+
 
     @Override
-    public boolean buildImage(String groupName, String path) {
-        String format = String.format("sj_%s_%s", groupName, DateUtils.toNowFormat(PURE_DATETIME_MS_PATTERN));
+    public String buildImage(BuildImageRequestVO requestVO) {
+        String imageName = String.format("sj_%s_%s", requestVO.getGroupName(), DateUtils.toNowFormat(PURE_DATETIME_MS_PATTERN));
+        List<File> dockerfileList = FileUtil.loopFiles(workdir, pathname -> pathname.getName().equals("Dockerfile"));
+
+        Assert.isFalse(dockerfileList.isEmpty(), () -> new SnailJobServerException("不存在Dockerfile文件"));
+        Assert.isTrue(dockerfileList.size() == 1, () -> new SnailJobServerException("存在多个Dockerfile文件"));
+        File file = dockerfileList.get(0);
+        buildImage(file, imageName);
+        return imageName;
+    }
+
+    private void buildImage(File file, String imageName) {
         DockerClient dockerClient = dockerHandler.getDockerClient();
         BuildImageCmd imageCmd = dockerClient
-                .buildImageCmd(new File(path))
-                .withTags(Sets.newHashSet(format));
+                .buildImageCmd(file)
+                .withTags(Sets.newHashSet(imageName));
         imageCmd.exec(new SjBuildImageResultCallback()).awaitImageId();
-
-        return false;
     }
 
     @Override
-    public boolean createContainer(String containerName, String imageName) {
+    public boolean createContainer(CreateContainerRequestVO requestVO) {
         DockerClient dockerClient = dockerHandler.getDockerClient();
-        String image = String.format("%s:latest", imageName);
-        containerName = String.format("sj_%s_%s", containerName, DateUtils.toNowFormat(PURE_DATETIME_MS_PATTERN));
+        String image = String.format("%s:latest", requestVO.getImageName());
+        String containerName = String.format("sj-%s", requestVO.getGroupName());
 
-        // Pull an image
-//        try {
-//            dockerClient.pullImageCmd(String.format("%s:latest", imageName)).start().awaitCompletion();
-//        } catch (InterruptedException e) {
-//            throw new RuntimeException(e);
-//        }
         Map<String, String> labels = Maps.newHashMap();
-        labels.put("name", "snail_job");
+        labels.put("groupName", requestVO.getGroupName());
+        labels.put("namespaceId", requestVO.getNamespaceId());
 
         // Create a container
         CreateContainerResponse container = dockerClient
                 .createContainerCmd(image)
                 .withName(containerName)
                 .withLabels(labels)
-//                .withCmd("echo", "Hello, Docker-Java!")
                 .exec();
 
         // Start the container
@@ -73,26 +87,29 @@ public class DockerServiceImpl implements DockerService {
     }
 
     @Override
-    public List<ContainerVO> getContainerList(String containerName) {
+    public PageResult<List<ContainerResponseVO>> getContainerList(ContainerQueryVO containerQueryVO) {
         DockerClient dockerClient = dockerHandler.getDockerClient();
         Map<String, String> labels = Maps.newHashMap();
-        labels.put("app-name", "snail-job-server");
+        labels.put("app-name", "snail-job-python-client");
         ListContainersCmd listContainersCmd = dockerClient.listContainersCmd();
 
-        List<Container> containerList = listContainersCmd.withLabelFilter(labels).withShowAll(true).exec();
+        List<Container> containerList = listContainersCmd
+//                .withNameFilter()
+                .withLabelFilter(labels)
+                .withShowAll(true).exec();
 
-        return StreamUtils.toList(containerList, container -> {
-            ContainerVO containerVO = new ContainerVO();
-            containerVO.setId(container.getId());
-            containerVO.setImage(container.getImage());
-            containerVO.setName(container.getNames()[0]);
-            containerVO.setStatus(container.getStatus());
-            containerVO.setState(container.getState());
-            List<ContainerVO.ContainerPortVO> portVOS = StreamUtils.toList(Arrays.stream(container.getPorts()).toList(), new Function<ContainerPort, ContainerVO.ContainerPortVO>() {
+        List<ContainerResponseVO> list = StreamUtils.toList(containerList, container -> {
+            ContainerResponseVO containerResponseVO = new ContainerResponseVO();
+            containerResponseVO.setId(container.getId());
+            containerResponseVO.setImage(container.getImage());
+            containerResponseVO.setName(container.getNames()[0]);
+            containerResponseVO.setStatus(container.getStatus());
+            containerResponseVO.setState(container.getState());
+            List<ContainerResponseVO.ContainerPortVO> portVOS = StreamUtils.toList(Arrays.stream(container.getPorts()).toList(), new Function<ContainerPort, ContainerResponseVO.ContainerPortVO>() {
 
                 @Override
-                public ContainerVO.ContainerPortVO apply(ContainerPort containerPort) {
-                    ContainerVO.ContainerPortVO portVO = new ContainerVO.ContainerPortVO();
+                public ContainerResponseVO.ContainerPortVO apply(ContainerPort containerPort) {
+                    ContainerResponseVO.ContainerPortVO portVO = new ContainerResponseVO.ContainerPortVO();
                     portVO.setPublicPort(containerPort.getPublicPort());
                     portVO.setPrivatePort(containerPort.getPrivatePort());
                     portVO.setIp(containerPort.getIp());
@@ -101,9 +118,17 @@ public class DockerServiceImpl implements DockerService {
                 }
             });
 
-            containerVO.setPorts(portVOS);
-            return containerVO;
+            containerResponseVO.setPorts(portVOS);
+            return containerResponseVO;
         });
+
+        PageResult<List<ContainerResponseVO>> pageResult = new PageResult<>();
+        pageResult.setPage(1);
+        pageResult.setSize(10);
+        pageResult.setTotal(list.size());
+        pageResult.setData(list);
+        return pageResult;
+
     }
 
     @Override
@@ -127,5 +152,50 @@ public class DockerServiceImpl implements DockerService {
                 System.out.println(object);
             }
         }).awaitStarted();
+    }
+
+    @Override
+    public boolean quickPublish(CreateContainerRequestVO requestVO) {
+        BuildImageRequestVO buildImageRequestVO = new BuildImageRequestVO();
+        buildImageRequestVO.setGroupName(requestVO.getGroupName());
+        buildImageRequestVO.setNamespaceId(requestVO.getNamespaceId());
+        requestVO.setImageName(buildImage(buildImageRequestVO));
+        createContainer(requestVO);
+        return false;
+    }
+
+    @Override
+    public PageResult<List<ImageResponseVO>> getImageList(ImageQueryVO imageQueryVO) {
+
+        DockerClient dockerClient = dockerHandler.getDockerClient();
+        ListImagesCmd listImagesCmd = dockerClient.listImagesCmd();
+        List<Image> images = listImagesCmd
+                // todo 过滤
+//                .withLabelFilter()
+                .withShowAll(false)
+                .exec();
+
+
+        List<Container> containerList = dockerClient.listContainersCmd().withShowAll(true).exec();
+        List<ImageResponseVO> imageResponseList = images.stream().map(image -> {
+            ImageResponseVO imageResponseVO = new ImageResponseVO();
+            imageResponseVO.setId(image.getId());
+            imageResponseVO.setRepoTags(image.getRepoTags());
+            imageResponseVO.setCreated(image.getCreated());
+            Map<String, String> labels = image.getLabels();
+            if (labels != null) {
+                imageResponseVO.setGroupName(labels.get("group-name"));
+            }
+            imageResponseVO.setUsed(containerList.stream().anyMatch(container -> container.getId().equals(image.getId())));
+            return imageResponseVO;
+        }).toList();
+
+        PageResult<List<ImageResponseVO>> pageResult = new PageResult<>();
+        pageResult.setPage(1);
+        pageResult.setSize(10);
+        pageResult.setTotal(images.size());
+        pageResult.setData(imageResponseList);
+
+        return pageResult;
     }
 }

@@ -1,12 +1,11 @@
 package com.aizuda.snailjob.server.web.model.response;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.List;
 
 @Data
-public class ContainerVO {
+public class ContainerResponseVO {
 
     private String id;
 

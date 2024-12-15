@@ -10,8 +10,19 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class PythonController {
     private final PythonService pythonService;
+
     @PostMapping("/run")
     public Boolean run(@RequestBody RunPythonRequestVO requestVO) {
         return pythonService.runPython(requestVO);
+    }
+
+    @PostMapping("/stop")
+    public Boolean stop() {
+        return pythonService.stopPython();
+    }
+
+    @GetMapping("/status")
+    public Boolean getStatus() {
+        return pythonService.getStatus();
     }
 }

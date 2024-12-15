@@ -1,5 +1,6 @@
 package com.aizuda.snailjob.server.web.model.base;
 
+import cn.hutool.core.util.StrUtil;
 import com.github.dockerjava.api.async.ResultCallbackTemplate;
 import com.github.dockerjava.api.exception.DockerClientException;
 import com.github.dockerjava.api.model.BuildResponseItem;
@@ -22,6 +23,10 @@ public class SjBuildImageResultCallback extends ResultCallbackTemplate<com.githu
             this.imageId = item.getImageId();
         } else if (item.isErrorIndicated()) {
             this.error = item.getError();
+        }
+        String stream = item.getStream();
+        if (StrUtil.isBlank(stream)) {
+            return;
         }
         LOGGER.info("{}", item.getStream());
     }

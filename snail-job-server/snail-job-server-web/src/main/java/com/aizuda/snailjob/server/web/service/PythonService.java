@@ -6,4 +6,8 @@ public interface PythonService {
 
     boolean runPython(RunPythonRequestVO pythonPath);
 
+    boolean stopPython();
+
+    Boolean getStatus();
+
 }
