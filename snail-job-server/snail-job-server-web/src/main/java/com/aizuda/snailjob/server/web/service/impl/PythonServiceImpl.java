@@ -15,7 +15,9 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -98,7 +100,7 @@ public class PythonServiceImpl implements PythonService {
 
             List<File> dockerfileList = FileUtil.loopFiles(workdir, pathname -> pathname.getName().equals(MAIN_PY) || pathname.getName().endsWith(REQUIREMENTS_TXT));
 
-            List<File> mainFiles = StreamUtils.filter(dockerfileList, file -> file.getName().equals(MAIN_PY));
+            List<File> mainFiles = StreamUtils.filter(dockerfileList, file -> file.getName().equals(MAIN_PY) && !file.getPath().contains("packages"));
             Assert.isFalse(mainFiles.isEmpty(), () -> new SnailJobServerException("不存在{}文件", MAIN_PY));
             Assert.isTrue(mainFiles.size() == 1, () -> new SnailJobServerException("存在多个{}}文件", MAIN_PY));
 
@@ -125,8 +127,14 @@ public class PythonServiceImpl implements PythonService {
                 System.out.println("Script exited with code: " + pipExitCode);
                 return false;
             }
+
+            // todo 从数据库读数据
+            Map<String, String> env = new HashMap<>();
+            env.put("SNAIL_HOST_PORT", "17890");
+
             // 构建命令
             ProcessBuilder processBuilder = new ProcessBuilder(Lists.newArrayList(split[1].trim(), mainFiles.get(0).getPath()));
+            processBuilder.environment().putAll(env);
             processBuilder.redirectErrorStream(true);
 
             // 启动进程

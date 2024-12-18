@@ -19,10 +19,7 @@ import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.async.ResultCallback;
 import com.github.dockerjava.api.async.ResultCallbackTemplate;
 import com.github.dockerjava.api.command.*;
-import com.github.dockerjava.api.model.Container;
-import com.github.dockerjava.api.model.ContainerPort;
-import com.github.dockerjava.api.model.Frame;
-import com.github.dockerjava.api.model.Image;
+import com.github.dockerjava.api.model.*;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import lombok.RequiredArgsConstructor;
@@ -77,6 +74,11 @@ public class DockerServiceImpl implements DockerService {
         CreateContainerResponse container = dockerClient
                 .createContainerCmd(image)
                 .withName(containerName)
+                .withEnv()
+                .withExposedPorts()
+//                .withHealthcheck()
+
+//                .withHostName(HostConfig)
                 .withLabels(labels)
                 .exec();
 
