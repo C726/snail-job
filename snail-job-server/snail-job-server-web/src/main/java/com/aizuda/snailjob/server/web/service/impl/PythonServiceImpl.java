@@ -29,14 +29,20 @@ public class PythonServiceImpl implements PythonService {
 
     @Override
     public boolean runPython(RunPythonRequestVO requestVO) {
+        if (getStatus()) {
+            throw new SnailJobServerException("客户端已经启动");
+        }
         new Thread(() -> execPython(requestVO)).start();
         return true;
     }
 
     @Override
     public boolean stopPython() {
+        if (!getStatus()) {
+            throw new SnailJobServerException("客户端已经关闭");
+        }
         // todo 端口看怎么获取
-        killProcessOnPort(17889);
+        killProcessOnPort(17890);
         return false;
     }
 
@@ -44,7 +50,7 @@ public class PythonServiceImpl implements PythonService {
     public Boolean getStatus() {
         try {
             // 构造 lsof 命令
-            ProcessBuilder lsofBuilder = new ProcessBuilder("lsof", "-t", "-i:" + 17889);
+            ProcessBuilder lsofBuilder = new ProcessBuilder("lsof", "-t", "-i:" + 17890);
             Process lsofProcess = lsofBuilder.start();
 
             // 获取 lsof 输出 (进程 ID)

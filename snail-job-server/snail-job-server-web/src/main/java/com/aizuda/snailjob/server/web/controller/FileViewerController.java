@@ -13,6 +13,7 @@ import com.aizuda.snailjob.server.web.model.response.SaveFileRequestVO;
 import com.aizuda.snailjob.server.web.model.response.ViewFileResponseVO;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.File;
@@ -29,6 +30,7 @@ import java.util.stream.Stream;
 @RestController
 @RequestMapping("/file")
 @RequiredArgsConstructor
+@Slf4j
 public class FileViewerController {
     private static final String workdir = System.getProperty("user.dir") + File.separator + "sj-python-workspace" + File.separator;
 
@@ -50,17 +52,15 @@ public class FileViewerController {
                         }
                         return fileVO;
                     })
-                    .toList().stream().sorted(new Comparator<FileVO>() {
-                        @Override
-                        public int compare(FileVO o1, FileVO o2) {
-                            if (o2.getFileType().compareTo(o1.getFileType()) == 0) {
-                                return o1.getFileName().compareTo(o2.getFileName());
-                            }
-                            return o2.getFileType().compareTo(o1.getFileType());
+                    .toList().stream().sorted((o1, o2) -> {
+                        if (o2.getFileType().compareTo(o1.getFileType()) == 0) {
+                            return o1.getFileName().compareTo(o2.getFileName());
                         }
+                        return o2.getFileType().compareTo(o1.getFileType());
                     }).collect(Collectors.toList());
         } catch (IOException e) {
-            throw new SnailJobServerException("获取文件列表失败", e);
+//            log.error("获取文件列表失败", e);
+            return Lists.newArrayList();
         }
     }
 
@@ -103,7 +103,7 @@ public class FileViewerController {
 
         File downloadFile = HttpUtil.downloadFileFromUrl(initProjectVO.getProjectUrl(), mkdir);
         ZipUtil.unzip(downloadFile, mkdir);
-        downloadFile.deleteOnExit();
+        FileUtil.del(downloadFile);
         return true;
     }
 
