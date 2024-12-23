@@ -28,4 +28,6 @@ public interface DockerService {
     boolean quickPublish(CreateContainerRequestVO requestVO);
 
     PageResult<List<ImageResponseVO>> getImageList(ImageQueryVO imageQueryVO);
+
+    boolean dockerStatus();
 }

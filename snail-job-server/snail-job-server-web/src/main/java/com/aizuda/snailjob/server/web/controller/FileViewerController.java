@@ -1,11 +1,10 @@
 package com.aizuda.snailjob.server.web.controller;
 
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.net.NetUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ZipUtil;
 import cn.hutool.http.HttpUtil;
 import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
+import com.aizuda.snailjob.server.web.constant.WebConstants;
 import com.aizuda.snailjob.server.web.model.enums.FileTypeEnum;
 import com.aizuda.snailjob.server.web.model.request.InitProjectVO;
 import com.aizuda.snailjob.server.web.model.response.FileVO;
@@ -19,27 +18,22 @@ import org.springframework.web.bind.annotation.*;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/file")
 @RequiredArgsConstructor
 @Slf4j
 public class FileViewerController {
-    private static final String workdir = System.getProperty("user.dir") + File.separator + "sj-python-workspace" + File.separator;
 
     // 显示文件列表
     @GetMapping("/files")
     public List<FileVO> listFiles(@RequestParam(value = "directory") String directory) {
         try {
             // 读取目录下的文件列表
-            return Files.list(Paths.get(workdir + directory))
+            return Files.list(Paths.get(WebConstants.WORKDIR + directory))
                     .map(path -> {
                         File file = path.toFile();
                         FileVO fileVO = new FileVO();
@@ -69,7 +63,7 @@ public class FileViewerController {
     public ViewFileResponseVO viewFile(@RequestParam(value = "directory") String directory) {
         try {
             // 构建文件路径
-            String filePath = Paths.get(workdir + directory).toString();
+            String filePath = Paths.get(WebConstants.WORKDIR + directory).toString();
 
             // 读取文件内容
             String s = Files.readString(Paths.get(filePath));
@@ -84,7 +78,17 @@ public class FileViewerController {
     // 保存修改后的文件内容
     @PutMapping
     public Boolean saveFile(@RequestBody SaveFileRequestVO requestVO) {
-        FileUtil.writeUtf8String(requestVO.getContent().trim(), workdir + requestVO.getFileName());
+
+        String filePath = WebConstants.WORKDIR + requestVO.getFileName();
+        if (!FileUtil.isFile(filePath)) {
+            throw new SnailJobServerException("必须是文件才能更新", requestVO.getFileName());
+        }
+
+        try {
+            FileUtil.writeUtf8String(requestVO.getContent().trim(), WebConstants.WORKDIR + requestVO.getFileName());
+        } catch (Exception e) {
+            throw new SnailJobServerException("文件更新失败, 请选择需要更新文件的后点击更新");
+        }
         return true;
     }
 
@@ -92,7 +96,7 @@ public class FileViewerController {
     // https://github.com/open-snail/python-client/archive/refs/tags/v0.0.1.zip
     public boolean initPythonProject(@RequestBody InitProjectVO initProjectVO) {
 
-        String projectPath = workdir + initProjectVO.getProjectName();
+        String projectPath = WebConstants.WORKDIR + initProjectVO.getGroupName();
         boolean file = FileUtil.isFile(projectPath);
         File mkdir;
         if (!file) {

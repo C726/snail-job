@@ -5,6 +5,7 @@ import cn.hutool.core.lang.Assert;
 import com.aizuda.snailjob.common.core.util.StreamUtils;
 import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
 import com.aizuda.snailjob.server.common.util.DateUtils;
+import com.aizuda.snailjob.server.web.constant.WebConstants;
 import com.aizuda.snailjob.server.web.model.base.PageResult;
 import com.aizuda.snailjob.server.web.model.base.SjBuildImageResultCallback;
 import com.aizuda.snailjob.server.web.model.request.BuildImageRequestVO;
@@ -22,10 +23,12 @@ import com.github.dockerjava.api.command.*;
 import com.github.dockerjava.api.model.*;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.sun.jna.LastErrorException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -37,13 +40,13 @@ import static com.aizuda.snailjob.server.common.util.DateUtils.PURE_DATETIME_MS_
 @RequiredArgsConstructor
 public class DockerServiceImpl implements DockerService {
     private final DockerHandler dockerHandler;
-    private static final String workdir = "/Users/zhangshuguang/snail-job-python";
+    private static final String workdir = WebConstants.WORKDIR;
 
 
     @Override
     public String buildImage(BuildImageRequestVO requestVO) {
         String imageName = String.format("sj_%s_%s", requestVO.getGroupName(), DateUtils.toNowFormat(PURE_DATETIME_MS_PATTERN));
-        List<File> dockerfileList = FileUtil.loopFiles(workdir, pathname -> pathname.getName().equals("Dockerfile"));
+        List<File> dockerfileList = FileUtil.loopFiles(workdir + File.separator + requestVO.getGroupName(), pathname -> pathname.getName().equals(WebConstants.DOCKER_FILE));
 
         Assert.isFalse(dockerfileList.isEmpty(), () -> new SnailJobServerException("不存在Dockerfile文件"));
         Assert.isTrue(dockerfileList.size() == 1, () -> new SnailJobServerException("存在多个Dockerfile文件"));
@@ -54,10 +57,17 @@ public class DockerServiceImpl implements DockerService {
 
     private void buildImage(File file, String imageName) {
         DockerClient dockerClient = dockerHandler.getDockerClient();
-        BuildImageCmd imageCmd = dockerClient
-                .buildImageCmd(file)
-                .withTags(Sets.newHashSet(imageName));
-        imageCmd.exec(new SjBuildImageResultCallback()).awaitImageId();
+        try {
+            BuildImageCmd imageCmd = dockerClient
+                    .buildImageCmd(file)
+                    .withTags(Sets.newHashSet(imageName));
+            imageCmd.exec(new SjBuildImageResultCallback()).awaitImageId();
+        } catch (Exception e) {
+            if (e.getCause() instanceof IOException) {
+                throw new SnailJobServerException("docker连接失败，请确认Docker状态是否正常");
+            }
+        }
+
     }
 
     @Override
@@ -76,7 +86,7 @@ public class DockerServiceImpl implements DockerService {
                 .withName(containerName)
                 .withEnv()
                 .withExposedPorts()
-//                .withHealthcheck()
+                .withHealthcheck(new HealthCheck())
 
 //                .withHostName(HostConfig)
                 .withLabels(labels)
@@ -199,5 +209,16 @@ public class DockerServiceImpl implements DockerService {
         pageResult.setData(imageResponseList);
 
         return pageResult;
+    }
+
+    @Override
+    public boolean dockerStatus() {
+        try {
+            DockerClient dockerClient = dockerHandler.getDockerClient();
+            dockerClient.pingCmd().exec();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

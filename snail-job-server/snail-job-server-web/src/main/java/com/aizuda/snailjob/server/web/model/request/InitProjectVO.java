@@ -6,7 +6,7 @@ import lombok.Data;
 @Data
 public class InitProjectVO {
     @NotBlank
-    private String projectName;
+    private String groupName;
     @NotBlank
     private String projectUrl;
 

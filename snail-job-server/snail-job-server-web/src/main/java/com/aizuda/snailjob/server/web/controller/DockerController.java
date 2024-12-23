@@ -22,6 +22,11 @@ import java.util.List;
 public class DockerController {
     private final DockerService dockerService;
 
+    @GetMapping("/status")
+    public boolean dockerStatus() {
+        return dockerService.dockerStatus();
+    }
+
     @GetMapping("/container/page/list")
     public PageResult<List<ContainerResponseVO>> getContainerList(ContainerQueryVO containerQueryVO) {
         return dockerService.getContainerList(containerQueryVO);

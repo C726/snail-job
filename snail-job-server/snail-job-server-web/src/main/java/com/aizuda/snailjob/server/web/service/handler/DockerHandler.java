@@ -1,9 +1,11 @@
 package com.aizuda.snailjob.server.web.service.handler;
 
+import com.aizuda.snailjob.server.web.constant.WebConstants;
 import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.core.DefaultDockerClientConfig;
 import com.github.dockerjava.core.DockerClientBuilder;
 import com.github.dockerjava.okhttp.OkDockerHttpClient;
+import org.apache.commons.lang3.SystemUtils;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -13,12 +15,9 @@ public class DockerHandler {
 
         DefaultDockerClientConfig config = DefaultDockerClientConfig.createDefaultConfigBuilder()
                 .withDockerTlsVerify(false)
-                // 这里填最上面填的ip端口号，ip换成服务器ip
-                .withDockerHost("unix:///var/run/docker.sock")
-                // docker API版本号，可以用docker version查看
-//                .withApiVersion("1.41")
-                // 默认
-//                .withRegistryUrl("https://index.docker.io/v1/")
+                // todo ip换成服务器ip
+                .withDockerHost(SystemUtils.IS_OS_WINDOWS ? WebConstants.WINDOWS_DEFAULT_DOCKER_HOST : WebConstants.DEFAULT_DOCKER_HOST)
+                .withRegistryUrl("https://index.docker.io/v2/")
                 .build();
 
         OkDockerHttpClient build = new OkDockerHttpClient.Builder()
