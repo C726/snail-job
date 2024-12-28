@@ -38,9 +38,30 @@ public class PublishConfig extends CreateUpdateDt {
      */
     private String configName;
 
-    /**
-     * 配置值 json存储
-     */
-    @TableField(typeHandler = JacksonTypeHandler.class)
-    private PublishConfigValueDO configValue;
+    private String ipv4;
+
+    private String ipv6;
+
+    private String exposedPorts;
+
+    private Integer autoRemove;
+
+    private String network;
+
+    private Integer openStdin;
+
+    private Integer restartPolicy;
+
+    private Integer cpuShares;
+
+    private Integer nanoCpus;
+
+    private Integer memory;
+
+    private String env;
+
+    private String labels;
+
+
+
 }
