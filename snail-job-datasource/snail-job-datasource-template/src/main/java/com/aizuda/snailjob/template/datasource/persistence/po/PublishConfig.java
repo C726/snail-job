@@ -17,7 +17,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName("sj_notify_recipient")
+@TableName("sj_publish_config")
 public class PublishConfig extends CreateUpdateDt {
 
     @TableId(value = "id", type = IdType.AUTO)
@@ -48,15 +48,13 @@ public class PublishConfig extends CreateUpdateDt {
 
     private String network;
 
-    private Integer openStdin;
-
     private Integer restartPolicy;
 
     private Integer cpuShares;
 
     private Integer nanoCpus;
 
-    private Integer memory;
+    private Long memory;
 
     private String env;
 

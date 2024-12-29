@@ -24,4 +24,7 @@ public interface PublishConfigService {
     PublishConfigResponseVO getById(Long id);
 
     PageResult<List<PublishConfigResponseVO>> getPageList(PublishConfigQueryVO queryVO);
+
+    List<PublishConfigResponseVO> getConfigNameList(String groupName);
+
 }

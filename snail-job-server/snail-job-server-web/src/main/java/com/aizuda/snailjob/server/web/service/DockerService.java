@@ -12,6 +12,7 @@ import com.github.dockerjava.api.command.InspectContainerResponse;
 import com.github.dockerjava.api.model.Frame;
 
 import java.util.List;
+import java.util.Set;
 
 public interface DockerService {
 
@@ -30,4 +31,7 @@ public interface DockerService {
     PageResult<List<ImageResponseVO>> getImageList(ImageQueryVO imageQueryVO);
 
     boolean dockerStatus();
+
+    Set<String> getNetworkList();
+
 }

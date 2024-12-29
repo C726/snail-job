@@ -7,7 +7,7 @@ public class CreateContainerRequestVO {
 
     private String groupName;
 
-    private String namespaceId;
+    private Long publishConfigId;
 
     private String imageName;
 }

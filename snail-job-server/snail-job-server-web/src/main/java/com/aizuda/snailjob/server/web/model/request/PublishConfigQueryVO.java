@@ -1,5 +1,7 @@
 package com.aizuda.snailjob.server.web.model.request;
 
+import com.aizuda.snailjob.server.web.model.base.BaseQueryVO;
+
 /**
  * <p>
  *
@@ -8,5 +10,5 @@ package com.aizuda.snailjob.server.web.model.request;
  * @author opensnail
  * @date 2024-12-22
  */
-public class PublishConfigQueryVO {
+public class PublishConfigQueryVO extends BaseQueryVO {
 }

@@ -7,5 +7,5 @@ public class BuildImageRequestVO {
 
     private String groupName;
 
-    private String namespaceId;
+    private Long publishConfigId;
 }

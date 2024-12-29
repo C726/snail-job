@@ -541,17 +541,17 @@ CREATE TABLE `sj_publish_config`
     `exposed_ports`  varchar(512) NOT NULL DEFAULT '' COMMENT '端口',
     `auto_remove`    tinyint(4) NOT NULL DEFAULT 0 COMMENT '容器退出后是否自动删除容器',
     `network`        varchar(512) NOT NULL DEFAULT '' COMMENT '端口',
-    `open_stdin`     tinyint(4)  NOT NULL DEFAULT '' COMMENT '是否标准输入',
-    `restart_policy` tinyint(4)  NOT NULL DEFAULT '' COMMENT '重启规则',
-    `cpu_shares`     int(11)  NOT NULL DEFAULT '' COMMENT 'CPU权重',
-    `nano_cpus`      int(11)  NOT NULL DEFAULT '' COMMENT 'CPU限制',
-    `memory`         int(11)  NOT NULL DEFAULT '' COMMENT '内存限制',
+    `restart_policy` tinyint(4)  NOT NULL DEFAULT 0 COMMENT '重启规则',
+    `cpu_shares`     int(11)  NOT NULL DEFAULT 0 COMMENT 'CPU权重',
+    `nano_cpus`      int(11)  NOT NULL DEFAULT 0 COMMENT 'CPU限制',
+    `memory`         int(11)  NOT NULL DEFAULT 0 COMMENT '内存限制',
     `env`            varchar(256) NOT NULL DEFAULT '' COMMENT '环境变量',
     `labels`         varchar(256) NOT NULL DEFAULT '' COMMENT '标签',
     `create_dt`      datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_dt`      datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
     PRIMARY KEY (`id`),
-    KEY              `idx_namespace_id_group_name_config_name` (`namespace_id`, `group_name`, config_name),
+    KEY              `idx_namespace_id_group_name_config_name` (`namespace_id`, `group_name`, config_name)
 ) ENGINE = InnoDB
   AUTO_INCREMENT = 1
   DEFAULT CHARSET = utf8mb4 COMMENT ='发布配置';
+
