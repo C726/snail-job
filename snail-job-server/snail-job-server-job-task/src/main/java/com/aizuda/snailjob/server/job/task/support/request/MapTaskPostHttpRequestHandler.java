@@ -1,15 +1,17 @@
 package com.aizuda.snailjob.server.job.task.support.request;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.net.url.UrlQuery;
 import com.aizuda.snailjob.client.model.request.MapTaskRequest;
 import com.aizuda.snailjob.common.core.constant.SystemConstants;
 import com.aizuda.snailjob.common.core.enums.JobTaskTypeEnum;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
-import com.aizuda.snailjob.common.core.model.NettyResult;
+import com.aizuda.snailjob.common.core.model.SnailJobRpcResult;
 import com.aizuda.snailjob.common.core.model.SnailJobRequest;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
 import com.aizuda.snailjob.common.log.SnailJobLog;
+import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
 import com.aizuda.snailjob.server.common.handler.PostHttpRequestHandler;
 import com.aizuda.snailjob.server.common.util.HttpHeaderUtil;
 import com.aizuda.snailjob.common.core.enums.MapReduceStageEnum;
@@ -20,6 +22,7 @@ import com.aizuda.snailjob.server.job.task.support.executor.job.JobExecutorFacto
 import com.aizuda.snailjob.server.job.task.support.generator.task.JobTaskGenerateContext;
 import com.aizuda.snailjob.server.job.task.support.generator.task.JobTaskGenerator;
 import com.aizuda.snailjob.server.job.task.support.generator.task.JobTaskGeneratorFactory;
+import com.aizuda.snailjob.server.job.task.support.handler.JobTaskBatchHandler;
 import com.aizuda.snailjob.template.datasource.persistence.mapper.JobMapper;
 import com.aizuda.snailjob.template.datasource.persistence.mapper.WorkflowTaskBatchMapper;
 import com.aizuda.snailjob.template.datasource.persistence.po.Job;
@@ -32,7 +35,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 
@@ -45,9 +47,10 @@ import java.util.Objects;
  */
 @Component
 @RequiredArgsConstructor
-public class MapTaskPostHttpRequestHandler extends PostHttpRequestHandler {
+public  class MapTaskPostHttpRequestHandler extends PostHttpRequestHandler {
     private final WorkflowTaskBatchMapper workflowTaskBatchMapper;
     private final JobMapper jobMapper;
+    private final JobTaskBatchHandler jobTaskBatchHandler;
 
     @Override
     public boolean supports(final String path) {
@@ -60,7 +63,7 @@ public class MapTaskPostHttpRequestHandler extends PostHttpRequestHandler {
     }
 
     @Override
-    public String doHandler(final String content, final UrlQuery query, final HttpHeaders headers) {
+    public SnailJobRpcResult doHandler(final String content, final UrlQuery query, final HttpHeaders headers) {
         SnailJobLog.LOCAL.info("map task Request. content:[{}]", content);
         String groupName = HttpHeaderUtil.getGroupName(headers);
         String namespace = HttpHeaderUtil.getNamespace(headers);
@@ -76,34 +79,35 @@ public class MapTaskPostHttpRequestHandler extends PostHttpRequestHandler {
         );
 
         if (Objects.isNull(job)) {
-            return JsonUtil.toJsonString(
-                    new NettyResult(StatusEnum.NO.getStatus(), "Job config not existed", Boolean.FALSE,
-                            retryRequest.getReqId()));
+            return new SnailJobRpcResult(StatusEnum.NO.getStatus(), "Job config not existed", Boolean.FALSE,
+                    retryRequest.getReqId());
         }
+
+        String argStr = jobTaskBatchHandler.getArgStr(mapTaskRequest.getTaskBatchId(), job);
 
         // 创建map任务
         JobTaskGenerator taskInstance = JobTaskGeneratorFactory.getTaskInstance(job.getTaskType());
         JobTaskGenerateContext context = JobTaskConverter.INSTANCE.toJobTaskInstanceGenerateContext(mapTaskRequest);
         context.setGroupName(HttpHeaderUtil.getGroupName(headers));
-        context.setArgsStr(job.getArgsStr());
+        context.setArgsStr(argStr);
         context.setNamespaceId(HttpHeaderUtil.getNamespace(headers));
         context.setMrStage(MapReduceStageEnum.MAP.getStage());
         context.setMapSubTask(mapTaskRequest.getSubTask());
         context.setWfContext(mapTaskRequest.getWfContext());
         List<JobTask> taskList = taskInstance.generate(context);
         if (CollUtil.isEmpty(taskList)) {
-            return JsonUtil.toJsonString(
-                new NettyResult(StatusEnum.NO.getStatus(), "Job task is empty", Boolean.FALSE,
-                    retryRequest.getReqId()));
+            return new SnailJobRpcResult(StatusEnum.NO.getStatus(), "Job task is empty", Boolean.FALSE,
+                    retryRequest.getReqId());
         }
 
         String newWfContext = null;
-        if (Objects.nonNull(mapTaskRequest.getWorkflowTaskBatchId())) {
+        if (Objects.nonNull(mapTaskRequest.getWorkflowTaskBatchId()) && mapTaskRequest.getWorkflowTaskBatchId() > 0) {
             WorkflowTaskBatch workflowTaskBatch = workflowTaskBatchMapper.selectOne(
                 new LambdaQueryWrapper<WorkflowTaskBatch>()
                     .select(WorkflowTaskBatch::getWfContext, WorkflowTaskBatch::getId)
                     .eq(WorkflowTaskBatch::getId, mapTaskRequest.getWorkflowTaskBatchId())
             );
+            Assert.notNull(workflowTaskBatch, ()-> new SnailJobServerException("workflowTaskBatch is null. id:[{}]", mapTaskRequest.getWorkflowTaskBatchId()));
             newWfContext = workflowTaskBatch.getWfContext();
         }
 
@@ -111,9 +115,8 @@ public class MapTaskPostHttpRequestHandler extends PostHttpRequestHandler {
         JobExecutor jobExecutor = JobExecutorFactory.getJobExecutor(JobTaskTypeEnum.MAP_REDUCE.getType());
         jobExecutor.execute(buildJobExecutorContext(mapTaskRequest, job, taskList, newWfContext));
 
-        return JsonUtil.toJsonString(
-            new NettyResult(StatusEnum.YES.getStatus(), "Report Map Task Processed Successfully", Boolean.TRUE,
-                retryRequest.getReqId()));
+        return new SnailJobRpcResult(StatusEnum.YES.getStatus(), "Report Map Task Processed Successfully", Boolean.TRUE,
+                retryRequest.getReqId());
     }
 
     private static JobExecutorContext buildJobExecutorContext(MapTaskRequest mapTaskRequest, Job job,

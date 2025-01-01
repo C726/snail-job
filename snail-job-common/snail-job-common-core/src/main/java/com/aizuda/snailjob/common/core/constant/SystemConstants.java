@@ -121,6 +121,11 @@ public interface SystemConstants {
         String RETRY_CALLBACK = "/retry/callback/v1";
 
         /**
+         * 拉取注册的信息
+         */
+        String GET_REG_NODES_AND_REFRESH = "/pull/register/queue/v1";
+
+        /**
          * 获取重试幂等id
          */
         String RETRY_GENERATE_IDEM_ID = "/retry/generate/idempotent-id/v1";
@@ -138,6 +143,10 @@ public interface SystemConstants {
         String OPENAPI_UPDATE_JOB_STATUS = "/api/job/updateJobStatus";
 
         String OPENAPI_UPDATE_WORKFLOW_STATUS = "/api/job/updateWorkFlowStatus";
+
+        String OPENAPI_DELETE_JOB = "/api/job/deleteJob";
+
+        String OPENAPI_DELETE_WORKFLOW = "/api/job/deleteWorkFlow";
 
     }
 

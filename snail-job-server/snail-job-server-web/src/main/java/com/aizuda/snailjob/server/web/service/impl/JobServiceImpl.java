@@ -33,11 +33,14 @@ import com.aizuda.snailjob.server.web.util.UserSessionUtils;
 import com.aizuda.snailjob.template.datasource.access.AccessTemplate;
 import com.aizuda.snailjob.template.datasource.persistence.mapper.JobMapper;
 import com.aizuda.snailjob.template.datasource.persistence.mapper.JobSummaryMapper;
+import com.aizuda.snailjob.template.datasource.persistence.mapper.SystemUserMapper;
 import com.aizuda.snailjob.template.datasource.persistence.po.GroupConfig;
 import com.aizuda.snailjob.template.datasource.persistence.po.Job;
 import com.aizuda.snailjob.template.datasource.persistence.po.JobSummary;
+import com.aizuda.snailjob.template.datasource.persistence.po.SystemUser;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
+import com.google.common.collect.Lists;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +51,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author opensnail
@@ -66,6 +70,7 @@ public class JobServiceImpl implements JobService {
     private final AccessTemplate accessTemplate;
     private final GroupHandler groupHandler;
     private final JobSummaryMapper jobSummaryMapper;
+    private final SystemUserMapper systemUserMapper;
 
     private static Long calculateNextTriggerAt(final JobRequestVO jobRequestVO, Long time) {
         if (Objects.equals(jobRequestVO.getTriggerType(), SystemConstants.WORKFLOW_TRIGGER_TYPE)) {
@@ -90,14 +95,21 @@ public class JobServiceImpl implements JobService {
                 new LambdaQueryWrapper<Job>()
                         .eq(Job::getNamespaceId, userSessionVO.getNamespaceId())
                         .in(CollUtil.isNotEmpty(groupNames), Job::getGroupName, groupNames)
-                        .likeRight(StrUtil.isNotBlank(queryVO.getJobName()), Job::getJobName,
-                                StrUtil.trim(queryVO.getJobName()))
+                        .likeRight(StrUtil.isNotBlank(queryVO.getJobName()), Job::getJobName, StrUtil.trim(queryVO.getJobName()))
+                        .like(StrUtil.isNotBlank(queryVO.getExecutorInfo()), Job::getExecutorInfo,
+                                StrUtil.trim(queryVO.getExecutorInfo()))
                         .eq(Objects.nonNull(queryVO.getJobStatus()), Job::getJobStatus, queryVO.getJobStatus())
                         .eq(Job::getDeleted, StatusEnum.NO.getStatus())
+                        .eq(Objects.nonNull(queryVO.getOwnerId()), Job::getOwnerId, queryVO.getOwnerId())
                         .orderByDesc(Job::getId));
-
         List<JobResponseVO> jobResponseList = JobResponseVOConverter.INSTANCE.convertList(selectPage.getRecords());
 
+        for (JobResponseVO jobResponseVO : jobResponseList) {
+            SystemUser systemUser = systemUserMapper.selectById(jobResponseVO.getOwnerId());
+            if (Objects.nonNull(systemUser)) {
+                jobResponseVO.setOwnerName(systemUser.getUsername());
+            }
+        }
         return new PageResult<>(pageDTO, jobResponseList);
     }
 
@@ -139,6 +151,8 @@ public class JobServiceImpl implements JobService {
                 % systemProperties.getBucketTotal());
         job.setNextTriggerAt(calculateNextTriggerAt(jobRequestVO, DateUtils.toNowMilli()));
         job.setNamespaceId(UserSessionUtils.currentUserSession().getNamespaceId());
+        job.setNotifyIds(JsonUtil.toJsonString(jobRequestVO.getNotifyIds()));
+        job.setOwnerId(jobRequestVO.getOwnerId());
         job.setId(null);
         return 1 == jobMapper.insert(job);
     }
@@ -152,6 +166,8 @@ public class JobServiceImpl implements JobService {
 
         // 判断常驻任务
         Job updateJob = JobConverter.INSTANCE.convert(jobRequestVO);
+        updateJob.setNotifyIds(JsonUtil.toJsonString(jobRequestVO.getNotifyIds()));
+        updateJob.setOwnerId(jobRequestVO.getOwnerId());
         updateJob.setResident(isResident(jobRequestVO));
         updateJob.setNamespaceId(job.getNamespaceId());
 
@@ -213,9 +229,8 @@ public class JobServiceImpl implements JobService {
 
 
     @Override
-    public boolean trigger(Long jobId) {
-
-        Job job = jobMapper.selectById(jobId);
+    public boolean trigger(JobTriggerVO jobTrigger) {
+        Job job = jobMapper.selectById(jobTrigger.getJobId());
         Assert.notNull(job, () -> new SnailJobServerException("job can not be null."));
 
         long count = accessTemplate.getGroupConfigAccess().count(new LambdaQueryWrapper<GroupConfig>()
@@ -230,6 +245,9 @@ public class JobServiceImpl implements JobService {
         // 设置now表示立即执行
         jobTaskPrepare.setNextTriggerAt(DateUtils.toNowMilli());
         jobTaskPrepare.setTaskExecutorScene(JobTaskExecutorSceneEnum.MANUAL_JOB.getType());
+        if (StrUtil.isNotBlank(jobTrigger.getTmpArgsStr())){
+            jobTaskPrepare.setTmpArgsStr(jobTrigger.getTmpArgsStr());
+        }
         // 创建批次
         terminalJobPrepareHandler.handle(jobTaskPrepare);
 
@@ -270,8 +288,7 @@ public class JobServiceImpl implements JobService {
                             new LambdaQueryWrapper<Job>()
                                     .eq(Job::getNamespaceId, namespaceId)
                                     .eq(StrUtil.isNotBlank(exportJobVO.getGroupName()), Job::getGroupName, exportJobVO.getGroupName())
-                                    .likeRight(StrUtil.isNotBlank(exportJobVO.getJobName()), Job::getJobName,
-                                            StrUtil.trim(exportJobVO.getJobName()))
+                                    .likeRight(StrUtil.isNotBlank(exportJobVO.getJobName()), Job::getJobName, StrUtil.trim(exportJobVO.getJobName()))
                                     .eq(Objects.nonNull(exportJobVO.getJobStatus()), Job::getJobStatus, exportJobVO.getJobStatus())
                                     .in(CollUtil.isNotEmpty(exportJobVO.getJobIds()), Job::getId, exportJobVO.getJobIds())
                                     .eq(Job::getDeleted, StatusEnum.NO.getStatus())

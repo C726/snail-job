@@ -1,5 +1,6 @@
 package com.aizuda.snailjob.server.common.rpc.server;
 
+import com.aizuda.snailjob.common.core.enums.RpcTypeEnum;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.aizuda.snailjob.server.common.Lifecycle;
 import com.aizuda.snailjob.server.common.config.SystemProperties;
@@ -63,11 +64,11 @@ public class NettyHttpServer implements Runnable, Lifecycle {
                         }
                     });
 
-            // 在特定端口绑定并启动服务器 默认是1788
-            ChannelFuture future = bootstrap.bind(systemProperties.getNettyPort()).sync();
+            // 在特定端口绑定并启动服务器 默认是17888
+            ChannelFuture future = bootstrap.bind(systemProperties.getServerPort()).sync();
 
             SnailJobLog.LOCAL.info("------> snail-job remoting server start success, nettype = {}, port = {}",
-                    NettyHttpServer.class.getName(), systemProperties.getNettyPort());
+                    NettyHttpServer.class.getName(), systemProperties.getServerPort());
 
             started = true;
             future.channel().closeFuture().sync();
@@ -87,6 +88,9 @@ public class NettyHttpServer implements Runnable, Lifecycle {
 
     @Override
     public void start() {
+        if (RpcTypeEnum.NETTY != systemProperties.getRpcType()) {
+            return;
+        }
         thread = new Thread(this);
         thread.setDaemon(true);
         thread.start();

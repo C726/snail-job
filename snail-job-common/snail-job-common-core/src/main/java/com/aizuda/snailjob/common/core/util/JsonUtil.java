@@ -5,12 +5,14 @@ import com.aizuda.snailjob.common.core.exception.SnailJobCommonException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -50,6 +52,13 @@ public class JsonUtil {
     public static <T> T parseObject(String jsonString, Class<T> clazz) {
         return JsonMapper.toJavaObject(jsonString, clazz);
     }
+
+
+    public static <T> T parseObject(InputStream inputStream, Class<T> clazz) {
+        return JsonMapper.toJavaObject(inputStream, clazz);
+    }
+
+
 
     /**
      * 将JSON 数组字符串转Java 对象集合
@@ -168,6 +177,18 @@ public class JsonUtil {
     }
 
     /**
+     * 判断 Json 是否为空
+     */
+    public static boolean isEmptyJson(String json){
+        try {
+            JsonNode jsonNode = JsonMapper.objectMapper.readTree(json);
+            return jsonNode.isEmpty();
+        } catch (JsonProcessingException e) {
+            throw new SnailJobCommonException("Json校验异常！", e);
+        }
+    }
+
+    /**
      * 内部类，处理Json
      */
     public static class JsonMapper {
@@ -262,6 +283,14 @@ public class JsonUtil {
                 return objectMapper.readValue(jsonString, clazz);
             } catch (Exception e) {
                 throw new SnailJobCommonException("Json转对象失败 参数:{}", jsonString, e);
+            }
+        }
+
+        public static <T> T toJavaObject(InputStream inputStream, Class<T> clazz) {
+            try {
+                return objectMapper.readValue(inputStream, clazz);
+            } catch (IOException e) {
+                throw new SnailJobCommonException("Json转对象失败", e);
             }
         }
 

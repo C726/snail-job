@@ -126,7 +126,7 @@ public class JobEndPoint {
         jobContext.setExecutorTimeout(dispatchJob.getExecutorTimeout());
         jobContext.setWorkflowNodeId(dispatchJob.getWorkflowNodeId());
         jobContext.setWorkflowTaskBatchId(dispatchJob.getWorkflowTaskBatchId());
-        jobContext.setRetry(dispatchJob.isRetry());
+        jobContext.setRetryStatus(dispatchJob.getRetryStatus());
         jobContext.setRetryScene(dispatchJob.getRetryScene());
         jobContext.setTaskName(dispatchJob.getTaskName());
         jobContext.setMrStage(dispatchJob.getMrStage());
@@ -135,7 +135,7 @@ public class JobEndPoint {
             try {
                 jobContext.setJobArgsHolder(JsonUtil.parseObject(dispatchJob.getArgsStr(), JobArgsHolder.class));
             } catch (Exception e) {
-                SnailJobLog.REMOTE.warn("workflow context parse error", e);
+                SnailJobLog.REMOTE.warn("argsStr parse error", e);
                 JobArgsHolder jobArgsHolder = new JobArgsHolder();
                 jobArgsHolder.setJobParams(dispatchJob.getArgsStr());
                 jobContext.setJobArgsHolder(jobArgsHolder);

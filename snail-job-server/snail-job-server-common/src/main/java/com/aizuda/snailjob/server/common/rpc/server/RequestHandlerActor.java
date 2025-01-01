@@ -6,7 +6,7 @@ import cn.hutool.core.util.StrUtil;
 import com.aizuda.snailjob.common.core.context.SnailSpringContext;
 import com.aizuda.snailjob.common.core.enums.HeadersEnum;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
-import com.aizuda.snailjob.common.core.model.NettyResult;
+import com.aizuda.snailjob.common.core.model.SnailJobRpcResult;
 import com.aizuda.snailjob.common.core.model.SnailJobRequest;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
 import com.aizuda.snailjob.common.log.SnailJobLog;
@@ -58,15 +58,15 @@ public class RequestHandlerActor extends AbstractActor {
             final String content = nettyHttpRequest.getContent();
             final HttpHeaders headers = nettyHttpRequest.getHeaders();
 
-            String result = "";
+            SnailJobRpcResult result = null;
             try {
                 result = doProcess(uri, content, method, headers);
             } catch (Exception e) {
                 SnailJobLog.LOCAL.error("http request error. [{}]", nettyHttpRequest.getContent(), e);
                 SnailJobRequest retryRequest = JsonUtil.parseObject(content, SnailJobRequest.class);
-                result = JsonUtil.toJsonString(new NettyResult(StatusEnum.NO.getStatus(), e.getMessage(), null, retryRequest.getReqId()));
+                result = new SnailJobRpcResult(StatusEnum.NO.getStatus(), e.getMessage(), null, retryRequest.getReqId());
             } finally {
-                writeResponse(channelHandlerContext, keepAlive, result);
+                writeResponse(channelHandlerContext, keepAlive, JsonUtil.toJsonString(result));
                 getContext().stop(getSelf());
             }
 
@@ -74,14 +74,8 @@ public class RequestHandlerActor extends AbstractActor {
         }).build();
     }
 
-    private String doProcess(String uri, String content, HttpMethod method,
+    private SnailJobRpcResult doProcess(String uri, String content, HttpMethod method,
                              HttpHeaders headers) {
-
-        Register register = SnailSpringContext.getBean(ClientRegister.BEAN_NAME, Register.class);
-
-        String hostId = headers.get(HeadersEnum.HOST_ID.getKey());
-        String hostIp = headers.get(HeadersEnum.HOST_IP.getKey());
-        Integer hostPort = headers.getInt(HeadersEnum.HOST_PORT.getKey());
         String groupName = headers.get(HeadersEnum.GROUP_NAME.getKey());
         String namespace = headers.get(HeadersEnum.NAMESPACE.getKey());
         String token = headers.get(HeadersEnum.TOKEN.getKey());
@@ -90,18 +84,6 @@ public class RequestHandlerActor extends AbstractActor {
             throw new SnailJobServerException("Token authentication failed. [namespace:{} groupName:{} token:{}]", namespace, groupName, token);
         }
 
-        // 注册版本 此后后续版本将迁移至BeatHttpRequestHandler 只处理beat的心态注册
-        RegisterContext registerContext = new RegisterContext();
-        registerContext.setGroupName(groupName);
-        registerContext.setHostPort(hostPort);
-        registerContext.setHostIp(hostIp);
-        registerContext.setHostId(hostId);
-        registerContext.setUri(uri);
-        registerContext.setNamespaceId(namespace);
-        boolean result = register.register(registerContext);
-        if (!result) {
-            SnailJobLog.LOCAL.warn("client register error. groupName:[{}]", groupName);
-        }
 
         UrlBuilder builder = UrlBuilder.ofHttp(uri);
         Collection<HttpRequestHandler> httpRequestHandlers = SnailSpringContext.getContext()

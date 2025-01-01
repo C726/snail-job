@@ -48,6 +48,7 @@ import com.aizuda.snailjob.template.datasource.persistence.po.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import com.google.common.graph.ElementOrder;
 import com.google.common.graph.GraphBuilder;
 import com.google.common.graph.MutableGraph;
@@ -127,6 +128,7 @@ public class WorkflowServiceImpl implements WorkflowService {
                 HashUtil.bkdrHash(workflowRequestVO.getGroupName() + workflowRequestVO.getWorkflowName())
                         % systemProperties.getBucketTotal());
         workflow.setNamespaceId(UserSessionUtils.currentUserSession().getNamespaceId());
+        workflow.setNotifyIds(JsonUtil.toJsonString(Optional.ofNullable(workflowRequestVO.getNotifyIds()).orElse(Sets.newHashSet())));
 
         workflow.setId(null);
         Assert.isTrue(1 == workflowMapper.insert(workflow), () -> new SnailJobServerException("新增工作流失败"));
@@ -190,8 +192,7 @@ public class WorkflowServiceImpl implements WorkflowService {
                                 queryVO.getWorkflowStatus())
                         .orderByDesc(Workflow::getId));
 
-        List<WorkflowResponseVO> jobResponseList = WorkflowConverter.INSTANCE.convertListToWorkflowList(
-                page.getRecords());
+        List<WorkflowResponseVO> jobResponseList = WorkflowConverter.INSTANCE.convertListToWorkflowList(page.getRecords());
 
         return new PageResult<>(pageDTO, jobResponseList);
     }
@@ -226,6 +227,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         workflow.setVersion(version);
         workflow.setNextTriggerAt(calculateNextTriggerAt(workflowRequestVO, DateUtils.toNowMilli()));
         workflow.setFlowInfo(JsonUtil.toJsonString(GraphUtils.serializeGraphToJson(graph)));
+        workflow.setNotifyIds(JsonUtil.toJsonString(Optional.ofNullable(workflowRequestVO.getNotifyIds()).orElse(Sets.newHashSet())));
         // 不允许更新组
         workflow.setGroupName(null);
         Assert.isTrue(
@@ -256,8 +258,8 @@ public class WorkflowServiceImpl implements WorkflowService {
     }
 
     @Override
-    public Boolean trigger(Long id) {
-        Workflow workflow = workflowMapper.selectById(id);
+    public Boolean trigger(WorkflowTriggerVO triggerVO) {
+        Workflow workflow = workflowMapper.selectById(triggerVO.getWorkflowId());
         Assert.notNull(workflow, () -> new SnailJobServerException("workflow can not be null."));
 
         long count = accessTemplate.getGroupConfigAccess().count(
@@ -274,7 +276,10 @@ public class WorkflowServiceImpl implements WorkflowService {
         // 设置now表示立即执行
         prepareDTO.setNextTriggerAt(DateUtils.toNowMilli());
         prepareDTO.setTaskExecutorScene(JobTaskExecutorSceneEnum.MANUAL_WORKFLOW.getType());
-
+        String tmpWfContext = triggerVO.getTmpWfContext();
+        if (StrUtil.isNotBlank(tmpWfContext) && !JsonUtil.isEmptyJson(tmpWfContext)){
+            prepareDTO.setWfContext(tmpWfContext);
+        }
         terminalWorkflowPrepareHandler.handler(prepareDTO);
 
         return Boolean.TRUE;

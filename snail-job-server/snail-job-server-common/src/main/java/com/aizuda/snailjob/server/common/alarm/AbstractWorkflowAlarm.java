@@ -1,13 +1,19 @@
 package com.aizuda.snailjob.server.common.alarm;
 
+import cn.hutool.core.util.StrUtil;
+import com.aizuda.snailjob.common.core.util.JsonUtil;
+import com.aizuda.snailjob.server.common.AlarmInfoConverter;
 import com.aizuda.snailjob.server.common.dto.WorkflowAlarmInfo;
-import com.aizuda.snailjob.server.common.triple.ImmutableTriple;
-import com.aizuda.snailjob.server.common.triple.Triple;
+import com.aizuda.snailjob.template.datasource.persistence.dataobject.WorkflowBatchResponseDO;
+import com.aizuda.snailjob.template.datasource.persistence.mapper.WorkflowTaskBatchMapper;
+import com.aizuda.snailjob.template.datasource.persistence.po.WorkflowTaskBatch;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.google.common.collect.Lists;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEvent;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -17,17 +23,37 @@ import java.util.stream.Collectors;
  */
 public abstract class AbstractWorkflowAlarm<E extends ApplicationEvent> extends AbstractAlarm<E, WorkflowAlarmInfo> {
 
-    @Override
-    protected Map<Triple<String, String, String>, List<WorkflowAlarmInfo>> convertAlarmDTO(List<WorkflowAlarmInfo> alarmInfos, Set<String> namespaceIds, Set<String> groupNames, Set<String> jobIds) {
+    @Autowired
+    private WorkflowTaskBatchMapper workflowTaskBatchMapper;
 
-        return alarmInfos.stream().collect(Collectors.groupingBy(i -> {
-            String namespaceId = i.getNamespaceId();
-            String groupName = i.getGroupName();
-            String jobId = String.valueOf(i.getWorkflowId());
-            namespaceIds.add(namespaceId);
-            groupNames.add(groupName);
-            jobIds.add(jobId);
-            return ImmutableTriple.of(namespaceId, groupName, jobId);
-        }));
+    @Override
+    protected Map<Long, List<WorkflowAlarmInfo>> convertAlarmDTO(List<WorkflowAlarmInfo> workflowAlarmInfoList, Set<Integer> notifyScene) {
+
+        Map<Long, List<WorkflowAlarmInfo>> workflowAlarmInfoMap = new HashMap<>();
+        workflowAlarmInfoList.forEach(i -> notifyScene.add(i.getNotifyScene()));
+
+        Map<Long, WorkflowAlarmInfo> workflowAlarmInfoGroupMap = workflowAlarmInfoList.stream().collect(Collectors.toMap(i -> i.getId(), Function.identity()));
+
+        List<WorkflowBatchResponseDO> workflowBatchResponseDOList = workflowTaskBatchMapper.selectWorkflowBatchList(
+                new QueryWrapper<WorkflowTaskBatch>()
+                        .in("batch.id", workflowAlarmInfoList.stream().map(i -> i.getId()).collect(Collectors.toSet()))
+                        .eq("batch.deleted", 0));
+
+        for (WorkflowBatchResponseDO workflowBatchResponseDO : workflowBatchResponseDOList) {
+            Set<Long> workflowNotifyIds = StrUtil.isBlank(workflowBatchResponseDO.getNotifyIds()) ? new HashSet<>() : new HashSet<>(JsonUtil.parseList(workflowBatchResponseDO.getNotifyIds(), Long.class));
+            for (Long workflowNotifyId : workflowNotifyIds) {
+
+                WorkflowAlarmInfo workflowAlarmInfo = AlarmInfoConverter.INSTANCE.toWorkflowAlarmInfo(workflowBatchResponseDO);
+                WorkflowAlarmInfo alarmInfo = workflowAlarmInfoGroupMap.get(workflowAlarmInfo.getId());
+                workflowAlarmInfo.setReason(alarmInfo.getReason());
+                workflowAlarmInfo.setNotifyScene(alarmInfo.getNotifyScene());
+
+                List<WorkflowAlarmInfo> workflowAlarmInfos = workflowAlarmInfoMap.getOrDefault(workflowNotifyId, Lists.newArrayList());
+                workflowAlarmInfos.add(workflowAlarmInfo);
+                workflowAlarmInfoMap.put(workflowNotifyId ,workflowAlarmInfos);
+            }
+        }
+
+        return workflowAlarmInfoMap;
     }
 }

@@ -15,8 +15,6 @@ import com.aizuda.snailjob.server.common.dto.AlarmInfo;
 import com.aizuda.snailjob.server.common.dto.NotifyConfigInfo;
 import com.aizuda.snailjob.server.common.dto.NotifyConfigInfo.RecipientInfo;
 import com.aizuda.snailjob.server.common.enums.SyetemTaskTypeEnum;
-import com.aizuda.snailjob.server.common.triple.ImmutableTriple;
-import com.aizuda.snailjob.server.common.triple.Triple;
 import com.aizuda.snailjob.template.datasource.access.AccessTemplate;
 import com.aizuda.snailjob.template.datasource.persistence.mapper.NotifyRecipientMapper;
 import com.aizuda.snailjob.template.datasource.persistence.po.NotifyConfig;
@@ -64,27 +62,23 @@ public abstract class AbstractAlarm<E extends ApplicationEvent, A extends AlarmI
                 return;
             }
 
-            // 获取所有的命名空间
-            Set<String> namespaceIds = new HashSet<>();
-            // 获取所有的组名称
-            Set<String> groupNames = new HashSet<>();
-            // 获取所有的场景名称
-            Set<String> businessIds = new HashSet<>();
+            // 通知场景
+            Set<Integer> notifyScene = new HashSet<>();
 
             // 转换AlarmDTO 为了下面循环发送使用
-            Map<Triple<String, String, String>, List<A>> waitSendAlarmInfos = convertAlarmDTO(
-                    alarmInfos, namespaceIds, groupNames, businessIds);
+            Map<Long, List<A>> waitSendAlarmInfos = convertAlarmDTO(alarmInfos, notifyScene);
+            Set<Long> notifyIds = waitSendAlarmInfos.keySet();
 
             // 批量获取通知配置
-            Map<Triple<String, String, String>, List<NotifyConfigInfo>> notifyConfig = obtainNotifyConfig(namespaceIds,
-                    groupNames, businessIds);
+            Map<Long, NotifyConfigInfo> notifyConfigMap = obtainNotifyConfig(notifyScene, notifyIds);
 
             // 循环发送消息
             waitSendAlarmInfos.forEach((key, list) -> {
-                List<NotifyConfigInfo> notifyConfigsList = notifyConfig.getOrDefault(key, Lists.newArrayList());
-                for (A alarmDTO : list) {
-                    sendAlarm(notifyConfigsList, alarmDTO);
-                }
+                Optional.ofNullable(notifyConfigMap.get(key)).ifPresent(notifyConfig -> {
+                    for (A alarmDTO : list) {
+                        sendAlarm(notifyConfig, alarmDTO);
+                    }
+                });
             });
         } catch (InterruptedException e) {
             SnailJobLog.LOCAL.info("retry task fail dead letter alarm stop");
@@ -92,21 +86,21 @@ public abstract class AbstractAlarm<E extends ApplicationEvent, A extends AlarmI
         } catch (Exception e) {
             SnailJobLog.LOCAL.error("RetryTaskFailDeadLetterAlarmListener queue poll Exception", e);
         }
-
     }
 
-    protected Map<Triple<String, String, String>, List<NotifyConfigInfo>> obtainNotifyConfig(Set<String> namespaceIds,
-                                                                                             Set<String> groupNames, Set<String> businessIds) {
+    protected Map<Long, NotifyConfigInfo> obtainNotifyConfig(Set<Integer> notifyScene,
+                                                             Set<Long> notifyIds) {
+        if (CollUtil.isEmpty(notifyIds) || CollUtil.isEmpty(notifyScene)) {
+            return Maps.newHashMap();
+        }
 
         // 批量获取所需的通知配置
         List<NotifyConfig> notifyConfigs = accessTemplate.getNotifyConfigAccess().list(
                 new LambdaQueryWrapper<NotifyConfig>()
                         .eq(NotifyConfig::getNotifyStatus, StatusEnum.YES.getStatus())
+                        .in(NotifyConfig::getNotifyScene, notifyScene)
                         .in(NotifyConfig::getSystemTaskType, StreamUtils.toList(getSystemTaskType(), SyetemTaskTypeEnum::getType))
-                        .eq(NotifyConfig::getNotifyScene, getNotifyScene())
-                        .in(NotifyConfig::getNamespaceId, namespaceIds)
-                        .in(NotifyConfig::getGroupName, groupNames)
-                        .in(NotifyConfig::getBusinessId, businessIds)
+                        .in(NotifyConfig::getId, notifyIds)
         );
         if (CollUtil.isEmpty(notifyConfigs)) {
             return Maps.newHashMap();
@@ -116,7 +110,7 @@ public abstract class AbstractAlarm<E extends ApplicationEvent, A extends AlarmI
                 .flatMap(config -> JsonUtil.parseList(config.getRecipientIds(), Long.class).stream())
                 .collect(Collectors.toSet());
 
-        List<NotifyRecipient> notifyRecipients = recipientMapper.selectBatchIds(recipientIds);
+        List<NotifyRecipient> notifyRecipients = recipientMapper.selectByIds(recipientIds);
         Map<Long, NotifyRecipient> recipientMap = StreamUtils.toIdentityMap(notifyRecipients, NotifyRecipient::getId);
 
         if (CollUtil.isEmpty(recipientIds)) {
@@ -124,32 +118,27 @@ public abstract class AbstractAlarm<E extends ApplicationEvent, A extends AlarmI
         }
 
         List<NotifyConfigInfo> notifyConfigInfos = AlarmInfoConverter.INSTANCE.retryToNotifyConfigInfos(notifyConfigs);
-
-        return StreamUtils.groupByKey(notifyConfigInfos, configInfo -> {
-            List<RecipientInfo> recipients = StreamUtils.toList(configInfo.getRecipientIds(), recipientId -> {
+        for (NotifyConfigInfo notifyConfigInfo : notifyConfigInfos) {
+            List<RecipientInfo> recipients = StreamUtils.toList(notifyConfigInfo.getRecipientIds(), recipientId -> {
                 NotifyRecipient notifyRecipient = recipientMap.get(recipientId);
                 if (Objects.isNull(notifyRecipient)) {
                     return null;
                 }
 
-                RecipientInfo notifyConfigInfo = new RecipientInfo();
-                notifyConfigInfo.setNotifyAttribute(notifyRecipient.getNotifyAttribute());
-                notifyConfigInfo.setNotifyType(notifyRecipient.getNotifyType());
-                return notifyConfigInfo;
+                RecipientInfo recipientInfo = new RecipientInfo();
+                recipientInfo.setNotifyAttribute(notifyRecipient.getNotifyAttribute());
+                recipientInfo.setNotifyType(notifyRecipient.getNotifyType());
+                return recipientInfo;
             });
-            configInfo.setRecipientInfos(recipients);
+            notifyConfigInfo.setRecipientInfos(recipients);
+        }
 
-            return ImmutableTriple.of(configInfo.getNamespaceId(),
-                    configInfo.getGroupName(),
-                    configInfo.getBusinessId());
-        });
-
+        return StreamUtils.toIdentityMap(notifyConfigInfos, NotifyConfigInfo::getId);
     }
 
     protected abstract List<SyetemTaskTypeEnum> getSystemTaskType();
 
-    protected abstract Map<Triple<String, String, String>, List<A>> convertAlarmDTO(List<A> alarmData,
-                                                                                    Set<String> namespaceIds, Set<String> groupNames, Set<String> sceneNames);
+    protected abstract Map<Long, List<A>> convertAlarmDTO(List<A> alarmData, Set<Integer> notifyScene);
 
     protected abstract List<A> poll() throws InterruptedException;
 
@@ -167,36 +156,33 @@ public abstract class AbstractAlarm<E extends ApplicationEvent, A extends AlarmI
     public void close() {
     }
 
-    protected void sendAlarm(List<NotifyConfigInfo> notifyConfigsList, A alarmDTO) {
-        for (final NotifyConfigInfo notifyConfig : notifyConfigsList) {
-            if (Objects.equals(notifyConfig.getRateLimiterStatus(), StatusEnum.YES.getStatus())) {
-                // 限流
-                RateLimiter rateLimiter = getRateLimiter(String.valueOf(notifyConfig.getId()),
-                        notifyConfig.getRateLimiterThreshold());
-                // 每秒发送rateLimiterThreshold个告警
-                if (Objects.nonNull(rateLimiter) && !rateLimiter.tryAcquire(1, TimeUnit.SECONDS)) {
-                    continue;
-                }
+    protected void sendAlarm(NotifyConfigInfo notifyConfig, A alarmDTO) {
+        if (Objects.equals(notifyConfig.getRateLimiterStatus(), StatusEnum.YES.getStatus())) {
+            // 限流
+            RateLimiter rateLimiter = getRateLimiter(String.valueOf(notifyConfig.getId()), notifyConfig.getRateLimiterThreshold());
+            // 每秒发送rateLimiterThreshold个告警
+            if (Objects.nonNull(rateLimiter) && !rateLimiter.tryAcquire(1, TimeUnit.SECONDS)) {
+                return;
             }
-
-            if (Objects.nonNull(alarmDTO.getCount()) && Objects.nonNull(notifyConfig.getNotifyThreshold())) {
-                if (notifyConfig.getNotifyThreshold() >= alarmDTO.getCount()) {
-                    continue;
-                }
-            }
-
-            for (final RecipientInfo recipientInfo : notifyConfig.getRecipientInfos()) {
-                if (Objects.isNull(recipientInfo)) {
-                    continue;
-                }
-                AlarmContext context = buildAlarmContext(alarmDTO, notifyConfig);
-                context.setNotifyAttribute(recipientInfo.getNotifyAttribute());
-                Alarm<AlarmContext> alarm = SnailJobAlarmFactory.getAlarmType(
-                        recipientInfo.getNotifyType());
-                alarm.asyncSendMessage(context);
-            }
-
         }
+
+        // 重试通知阈值
+        if (Objects.nonNull(alarmDTO.getCount())
+                && Objects.nonNull(notifyConfig.getNotifyThreshold())
+                && alarmDTO.getCount() < notifyConfig.getNotifyThreshold()) {
+            return;
+        }
+
+        for (final RecipientInfo recipientInfo : notifyConfig.getRecipientInfos()) {
+            if (Objects.isNull(recipientInfo)) {
+                continue;
+            }
+            AlarmContext context = buildAlarmContext(alarmDTO, notifyConfig);
+            context.setNotifyAttribute(recipientInfo.getNotifyAttribute());
+            Alarm<AlarmContext> alarm = SnailJobAlarmFactory.getAlarmType(recipientInfo.getNotifyType());
+            alarm.asyncSendMessage(context);
+        }
+
     }
 
     protected RateLimiter getRateLimiter(String key, double rateLimiterThreshold) {
@@ -212,5 +198,3 @@ public abstract class AbstractAlarm<E extends ApplicationEvent, A extends AlarmI
 
     protected abstract void doOnApplicationEvent(E event);
 }
-
-

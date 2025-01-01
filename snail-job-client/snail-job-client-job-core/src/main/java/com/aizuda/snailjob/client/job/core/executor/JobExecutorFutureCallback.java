@@ -19,7 +19,7 @@ import com.aizuda.snailjob.common.core.enums.JobTaskStatusEnum;
 import com.aizuda.snailjob.common.core.enums.JobTaskTypeEnum;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
 import com.aizuda.snailjob.common.core.model.JobContext;
-import com.aizuda.snailjob.common.core.model.NettyResult;
+import com.aizuda.snailjob.common.core.model.SnailJobRpcResult;
 import com.aizuda.snailjob.common.core.util.EnvironmentUtils;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
 import com.aizuda.snailjob.common.core.util.NetUtil;
@@ -53,7 +53,7 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
             " > 时间:{}   \n" +
             " > 异常:{} \n\n";
 
-    private static final JobNettyClient CLIENT = RequestBuilder.<JobNettyClient, NettyResult>newBuilder()
+    private static final JobNettyClient CLIENT = RequestBuilder.<JobNettyClient, SnailJobRpcResult>newBuilder()
             .client(JobNettyClient.class)
             .callback(nettyResult -> {
                 if (nettyResult.getStatus() == StatusEnum.NO.getStatus()) {
@@ -77,8 +77,7 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
             initLogContext();
 
             // 上报执行成功
-            SnailJobLog.REMOTE.info("任务执行成功 taskBatchId:[{}] [{}]", jobContext.getTaskBatchId(),
-                    JsonUtil.toJsonString(result));
+            SnailJobLog.REMOTE.info("任务执行成功 taskBatchId:[{}] [{}]", jobContext.getTaskBatchId(), JsonUtil.toJsonString(result));
 
             if (Objects.isNull(result)) {
                 result = ExecuteResult.success();
@@ -157,7 +156,7 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
         dispatchJobRequest.setTaskType(jobContext.getTaskType());
         dispatchJobRequest.setExecuteResult(executeResult);
         dispatchJobRequest.setTaskStatus(status);
-        dispatchJobRequest.setRetry(jobContext.isRetry());
+        dispatchJobRequest.setRetryStatus(jobContext.getRetryStatus());
         dispatchJobRequest.setRetryScene(jobContext.getRetryScene());
         // 传递变更后的上下文
         if (CollUtil.isNotEmpty(jobContext.getChangeWfContext())) {
@@ -196,7 +195,5 @@ public class JobExecutorFutureCallback implements FutureCallback<ExecuteResult> 
         } catch (Exception e1) {
             SnailJobLog.LOCAL.error("Client failed to send component exception alert.", e1);
         }
-
     }
-
 }

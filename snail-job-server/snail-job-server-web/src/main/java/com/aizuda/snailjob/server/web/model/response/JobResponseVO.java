@@ -3,6 +3,7 @@ package com.aizuda.snailjob.server.web.model.response;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 /**
  * @author opensnail
@@ -128,5 +129,17 @@ public class JobResponseVO {
      * 逻辑删除 1、删除
      */
     private Integer deleted;
+
+    /**
+     * 通知告警场景配置id列表
+     */
+    private Set<Long> notifyIds;
+
+    /**
+     * 负责人名称
+     */
+    private String ownerName;
+    
+    private Long ownerId;
 
 }

@@ -76,5 +76,11 @@ public class JobBatchResponseDO {
 
     private String argsStr;
 
+    private String notifyIds;
+
+    /**
+     * 通知场景
+     */
+    private Integer notifyScene;
 
 }
