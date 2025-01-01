@@ -73,7 +73,7 @@ public class GrpcClientInvokeHandler<R extends Result<Object>> implements Invoca
         }
 
         if (async) {
-            Futures.addCallback(future, new FutureCallback<>() {
+            Futures.addCallback(future, new FutureCallback<GrpcResult>() {
 
                 @Override
                 public void onSuccess(final GrpcResult result) {
