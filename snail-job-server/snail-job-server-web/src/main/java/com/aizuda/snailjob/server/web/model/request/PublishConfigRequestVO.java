@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * <p>
  *
@@ -48,7 +50,7 @@ public class PublishConfigRequestVO {
 
     private Integer memory;
 
-    private String env;
+    private List<EnvConfigVO> envs;
 
-    private String labels;
+    private List<EnvConfigVO> labels;
 }
