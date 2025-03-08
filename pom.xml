@@ -20,7 +20,7 @@
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <revision>1.4.0-beta1</revision>
+        <revision>1.4.0-beta1-jdk8</revision>
         <skipTests>true</skipTests>
 
         <netty-all.version>4.1.114.Final</netty-all.version>
@@ -388,10 +388,10 @@
                                 </goals>
                                 <configuration>
                                     <!-- Prevent `gpg` from using pinentry programs -->
-                                    <gpgArguments>
-                                        <arg>--pinentry-mode</arg>
-                                        <arg>loopback</arg>
-                                    </gpgArguments>
+<!--                                    <gpgArguments>-->
+<!--                                        <arg>&#45;&#45;pinentry-mode</arg>-->
+<!--                                        <arg>loopback</arg>-->
+<!--                                    </gpgArguments>-->
                                 </configuration>
                             </execution>
                         </executions>
@@ -421,7 +421,7 @@
                                 </goals>
                                 <configuration>
                                     <doclint>none</doclint>
-                                    <javadocExecutable>${java.home}/bin/javadoc</javadocExecutable>
+<!--                                    <javadocExecutable>${java.home}/bin/javadoc</javadocExecutable>-->
                                 </configuration>
                             </execution>
                         </executions>

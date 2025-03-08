@@ -39,12 +39,12 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
-import jakarta.validation.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.validation.annotation.Validated;
 
+import javax.validation.Valid;
 import java.lang.reflect.Method;
 import java.text.MessageFormat;
 import java.util.Objects;
