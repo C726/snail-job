@@ -2,7 +2,7 @@ package com.aizuda.snailjob.server.job.task.support.timer;
 
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.aizuda.snailjob.server.common.TimerTask;
-import com.aizuda.snailjob.server.job.task.support.idempotent.TimerIdempotent;
+import com.aizuda.snailjob.server.common.idempotent.TimerIdempotent;
 import io.netty.util.HashedWheelTimer;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 
