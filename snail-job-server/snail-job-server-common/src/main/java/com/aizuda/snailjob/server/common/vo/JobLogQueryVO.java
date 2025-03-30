@@ -17,4 +17,5 @@ public class JobLogQueryVO extends BaseQueryVO {
     private Long taskBatchId;
     private Long taskId;
     private Integer fromIndex;
+    private String sid;
 }
