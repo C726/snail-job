@@ -19,4 +19,6 @@ public class RetryTaskLogMessageQueryVO extends BaseQueryVO {
     private Long startId;
 
     private Integer fromIndex;
+
+    private String sid;
 }
