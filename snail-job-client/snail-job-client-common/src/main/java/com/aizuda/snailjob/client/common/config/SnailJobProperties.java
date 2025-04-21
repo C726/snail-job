@@ -119,7 +119,7 @@ public class SnailJobProperties {
         /**
          * 内置http执行器响应成功状态码，默认值200
          */
-        private int code = 200;
+        private Integer code = 200;
 
         /**
          * 内置http执行器状态码字段名称，默认值code，只针对responseType等于json生效
