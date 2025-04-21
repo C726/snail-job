@@ -30,6 +30,8 @@ public abstract class AbstractHttpExecutor {
     private static final String HTTP_PREFIX = "http://";
     private static final int HTTP_SUCCESS_CODE = 200;
     private static final Pattern pattern = Pattern.compile("[\\u4e00-\\u9fa5]");
+    private static final String JSON_RESPONSE_TYPE = "json";
+    private static final String TEXT_RESPONSE_TYPE = "text";
 
     public ExecuteResult process(HttpParams httpParams) {
         if (httpParams == null) {
@@ -88,13 +90,13 @@ public abstract class AbstractHttpExecutor {
         }
         // 如果配置了httpResponse，则根据响应类型进行进一步验证
         if (Objects.nonNull(httpResponse)) {
-            int code = Optional.of(httpResponse.getCode()).orElse(HTTP_SUCCESS_CODE);
-            String field = Optional.of(httpResponse.getField()).orElse("code");
-            String responseType = Optional.of(httpResponse.getResponseType()).orElse("json");
+            int code = httpResponse.getCode();
+            String field = httpResponse.getField();
+            String responseType = httpResponse.getResponseType();
             // 根据不同的响应类型进行验证
-            if ("json".equalsIgnoreCase(responseType)) {
+            if (JSON_RESPONSE_TYPE.equalsIgnoreCase(responseType)) {
                 return validateJsonResponse(body, code, field, httpRequest);
-            } else if ("text".equalsIgnoreCase(responseType)) {
+            } else if (TEXT_RESPONSE_TYPE.equalsIgnoreCase(responseType)) {
                 return validateTextResponse(body, code, httpRequest);
             } else {
                 return ExecuteResult.failure("the responseType is not json or text");

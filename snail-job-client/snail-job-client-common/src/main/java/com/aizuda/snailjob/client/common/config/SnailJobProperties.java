@@ -73,7 +73,7 @@ public class SnailJobProperties {
     /**
      * 内置http执行器自定义响应结果配置
      */
-    private HttpResponse httpResponse = new HttpResponse();
+    private HttpResponse httpResponse;
 
     /**
      * 重试模块配置
@@ -119,17 +119,17 @@ public class SnailJobProperties {
         /**
          * 内置http执行器响应成功状态码，默认值200
          */
-        private int code;
+        private int code = 200;
 
         /**
          * 内置http执行器状态码字段名称，默认值code，只针对responseType等于json生效
          */
-        private String field;
+        private String field = "code";
 
         /**
          * 内置http执行器响应类型，可选值json或者text，默认值json
          */
-        private String responseType;
+        private String responseType = "json";
     }
 
     @Data
