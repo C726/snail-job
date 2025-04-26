@@ -86,7 +86,7 @@ public class RemoteRetryStrategies extends AbstractRetryStrategies {
 
     @Override
     protected RetryExecutorParameter<WaitStrategy, StopStrategy> getRetryExecutorParameter(RetryerInfo retryerInfo) {
-        return new RetryExecutorParameter<>() {
+        return new RetryExecutorParameter<WaitStrategy, StopStrategy>() {
 
             @Override
             public WaitStrategy backOff() {

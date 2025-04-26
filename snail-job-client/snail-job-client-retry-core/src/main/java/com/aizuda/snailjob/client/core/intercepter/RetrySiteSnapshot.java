@@ -59,7 +59,7 @@ public class RetrySiteSnapshot {
     private static final RetrySiteSnapshotContext<Long> ENTRY_METHOD_TIME = SnailRetrySpiLoader.loadRetrySiteSnapshotContext();
 
     public static void suspend() {
-        SUSPEND.set(new HashMap<>(){{
+        SUSPEND.set(new HashMap<String, Object>(){{
             put(RETRY_STAGE_KEY, RETRY_STAGE.get());
             put(RETRY_STATUS_KEY, RETRY_STATUS.get());
             put(RETRY_CLASS_METHOD_ENTRANCE_KEY, RETRY_CLASS_METHOD_ENTRANCE.get());
