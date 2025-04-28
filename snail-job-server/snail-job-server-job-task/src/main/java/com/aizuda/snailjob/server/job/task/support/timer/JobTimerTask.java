@@ -1,9 +1,9 @@
 package com.aizuda.snailjob.server.job.task.support.timer;
 
-import akka.actor.ActorRef;
+import  org.apache.pekko.actor.ActorRef;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.aizuda.snailjob.server.common.TimerTask;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.job.task.dto.JobTimerTaskDTO;
 import com.aizuda.snailjob.server.job.task.dto.TaskExecuteDTO;
 import io.netty.util.Timeout;
@@ -25,7 +25,7 @@ public class JobTimerTask implements TimerTask<String> {
     @Override
     public void run(final Timeout timeout) throws Exception {
         // 执行任务调度
-        SnailJobLog.LOCAL.debug("开始执行任务调度. 当前时间:[{}] taskId:[{}]", LocalDateTime.now(), jobTimerTaskDTO.getTaskBatchId());
+        SnailJobLog.LOCAL.debug("Start task scheduling. Current time:[{}] Task ID:[{}]", LocalDateTime.now(), jobTimerTaskDTO.getTaskBatchId());
 
         try {
             TaskExecuteDTO taskExecuteDTO = new TaskExecuteDTO();
@@ -39,7 +39,7 @@ public class JobTimerTask implements TimerTask<String> {
             actorRef.tell(taskExecuteDTO, actorRef);
 
         } catch (Exception e) {
-            SnailJobLog.LOCAL.error("任务调度执行失败", e);
+            SnailJobLog.LOCAL.error("Task scheduling execution failed", e);
         }
     }
 

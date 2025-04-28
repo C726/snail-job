@@ -1,8 +1,8 @@
 package com.aizuda.snailjob.server.job.task.support.dispatch;
 
-import akka.actor.AbstractActor;
+import  org.apache.pekko.actor.AbstractActor;
 import cn.hutool.core.collection.CollUtil;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.job.task.dto.WorkflowTaskPrepareDTO;
 import com.aizuda.snailjob.server.job.task.support.WorkflowPrePareHandler;
 import com.aizuda.snailjob.template.datasource.persistence.mapper.WorkflowTaskBatchMapper;
@@ -37,7 +37,7 @@ public class WorkflowTaskPrepareActor extends AbstractActor {
             try {
                 doPrepare(workflowTaskPrepareDTO);
             } catch (Exception e) {
-                log.error("预处理节点异常", e);
+                log.error("Preprocessing node exception", e);
             } finally {
                 getContext().stop(getSelf());
             }

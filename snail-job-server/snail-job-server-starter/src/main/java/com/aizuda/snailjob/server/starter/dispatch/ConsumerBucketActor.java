@@ -1,10 +1,12 @@
 package com.aizuda.snailjob.server.starter.dispatch;
 
-import akka.actor.AbstractActor;
-import akka.actor.ActorRef;
+import cn.hutool.core.util.StrUtil;
+import com.aizuda.snailjob.server.retry.task.support.dispatch.ScanRetryActor;
+import  org.apache.pekko.actor.AbstractActor;
+import  org.apache.pekko.actor.ActorRef;
 import cn.hutool.core.collection.CollUtil;
 import com.aizuda.snailjob.common.log.SnailJobLog;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.common.cache.CacheGroupScanActor;
 import com.aizuda.snailjob.server.common.config.SystemProperties;
 import com.aizuda.snailjob.server.common.dto.ScanTask;
@@ -71,10 +73,17 @@ public class ConsumerBucketActor extends AbstractActor {
         List<List<Integer>> partitions = Lists.partition(new ArrayList<>(totalBuckets),
                 (totalBuckets.size() + retryMaxPullParallel - 1) / retryMaxPullParallel);
         for (List<Integer> buckets : partitions) {
+            String key = StrUtil.join(StrUtil.COMMA, new TreeSet<>(buckets));
+            if (ScanRetryActor.REPEATED_PULL.contains(key)) {
+                SnailJobLog.LOCAL.warn("Discard the current scanning task because there are ongoing tasks in the current batch.[{}]", key);
+                continue;
+            }
             ScanTask scanTask = new ScanTask();
+            scanTask.setBucketStr(key);
             scanTask.setBuckets(new HashSet<>(buckets));
             ActorRef scanRetryActorRef = ActorGenerator.scanRetryActor();
             scanRetryActorRef.tell(scanTask, scanRetryActorRef);
+            ScanRetryActor.REPEATED_PULL.add(key);
         }
     }
 

@@ -1,10 +1,10 @@
 package com.aizuda.snailjob.server.job.task.support.callback;
 
-import akka.actor.ActorRef;
+import  org.apache.pekko.actor.ActorRef;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.RandomUtil;
 import com.aizuda.snailjob.common.core.enums.JobTaskTypeEnum;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.common.cache.CacheRegisterTable;
 import com.aizuda.snailjob.server.common.dto.RegisterNodeInfo;
 import com.aizuda.snailjob.server.common.util.ClientInfoUtils;
@@ -46,7 +46,7 @@ public class ShardingClientCallbackHandler extends AbstractClientCallbackHandler
     protected String chooseNewClient(ClientCallbackContext context) {
         Set<RegisterNodeInfo> nodes = CacheRegisterTable.getServerNodeSet(context.getGroupName(), context.getNamespaceId());
         if (CollUtil.isEmpty(nodes)) {
-            log.error("无可执行的客户端信息. jobId:[{}]", context.getJobId());
+            log.error("No executable client information. Job ID:[{}]", context.getJobId());
             return null;
         }
 

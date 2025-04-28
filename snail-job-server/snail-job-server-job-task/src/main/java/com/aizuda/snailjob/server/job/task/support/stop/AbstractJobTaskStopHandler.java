@@ -1,10 +1,10 @@
 package com.aizuda.snailjob.server.job.task.support.stop;
 
-import akka.actor.ActorRef;
+import  org.apache.pekko.actor.ActorRef;
 import cn.hutool.core.collection.CollUtil;
 import com.aizuda.snailjob.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.snailjob.common.core.enums.JobTaskStatusEnum;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.job.task.dto.JobExecutorResultDTO;
 import com.aizuda.snailjob.server.job.task.support.JobTaskConverter;
 import com.aizuda.snailjob.server.job.task.support.JobTaskStopHandler;
@@ -65,7 +65,7 @@ public abstract class AbstractJobTaskStopHandler implements JobTaskStopHandler, 
                 }
                 JobExecutorResultDTO jobExecutorResultDTO = JobTaskConverter.INSTANCE.toJobExecutorResultDTO(jobTask);
                 jobExecutorResultDTO.setTaskStatus(JobTaskStatusEnum.STOP.getStatus());
-                jobExecutorResultDTO.setMessage("任务停止成功");
+                jobExecutorResultDTO.setMessage("Task stopped successfully");
                 jobExecutorResultDTO.setJobOperationReason(context.getJobOperationReason());
                 jobExecutorResultDTO.setTaskType(getTaskType().getType());
                 jobExecutorResultDTO.setWorkflowNodeId(context.getWorkflowNodeId());

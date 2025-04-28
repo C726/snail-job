@@ -1,9 +1,9 @@
 package com.aizuda.snailjob.server.job.task.support.timer;
 
-import akka.actor.ActorRef;
+import  org.apache.pekko.actor.ActorRef;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.aizuda.snailjob.server.common.TimerTask;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.common.enums.JobTaskExecutorSceneEnum;
 import com.aizuda.snailjob.server.job.task.dto.JobTaskPrepareDTO;
 import com.aizuda.snailjob.server.job.task.dto.JobTimerTaskDTO;
@@ -37,7 +37,7 @@ public class ResidentJobTimerTask implements TimerTask<String> {
             ActorRef actorRef = ActorGenerator.jobTaskPrepareActor();
             actorRef.tell(jobTaskPrepare, actorRef);
         } catch (Exception e) {
-            SnailJobLog.LOCAL.error("任务调度执行失败", e);
+            SnailJobLog.LOCAL.error("Task scheduling execution failed", e);
         }
     }
 

@@ -1,9 +1,9 @@
 package com.aizuda.snailjob.server.job.task.support.timer;
 
-import akka.actor.ActorRef;
+import  org.apache.pekko.actor.ActorRef;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.aizuda.snailjob.server.common.TimerTask;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.job.task.dto.RealJobExecutorDTO;
 import io.netty.util.Timeout;
 import lombok.AllArgsConstructor;
@@ -19,13 +19,13 @@ public class RetryJobTimerTask implements TimerTask<String> {
     @Override
     public void run(final Timeout timeout) throws Exception {
         // 执行任务调度
-        SnailJobLog.LOCAL.debug("开始执行重试任务调度. 当前时间:[{}] taskId:[{}]", LocalDateTime.now(), jobExecutorDTO.getTaskBatchId());
+        SnailJobLog.LOCAL.debug("Start retry task scheduling. Current time:[{}] Task ID:[{}]", LocalDateTime.now(), jobExecutorDTO.getTaskBatchId());
         JobTimerWheel.clearCache(idempotentKey());
         try {
             ActorRef actorRef = ActorGenerator.jobRealTaskExecutorActor();
             actorRef.tell(jobExecutorDTO, actorRef);
         } catch (Exception e) {
-            SnailJobLog.LOCAL.error("重试任务调度执行失败", e);
+            SnailJobLog.LOCAL.error("Retry task scheduling execution failed", e);
         }
     }
 

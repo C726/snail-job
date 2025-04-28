@@ -58,7 +58,7 @@ public class SnailJobProperties {
     /**
      * rpc类型
      */
-    private RpcTypeEnum rpcType = RpcTypeEnum.NETTY;
+    private RpcTypeEnum rpcType = RpcTypeEnum.GRPC;
 
     /**
      * 重试、调度日志远程上报滑动窗口配置
@@ -69,6 +69,11 @@ public class SnailJobProperties {
      * 服务端配置
      */
     private ServerConfig server = new ServerConfig();
+
+    /**
+     * 内置http执行器自定义响应结果配置
+     */
+    private HttpResponse httpResponse;
 
     /**
      * 重试模块配置
@@ -104,9 +109,27 @@ public class SnailJobProperties {
         private String host = "127.0.0.1";
 
         /**
-         * 服务端netty的端口号
+         * 服务端 rpc 的端口号
          */
         private int port = 17888;
+    }
+
+    @Data
+    public static class HttpResponse {
+        /**
+         * 内置http执行器响应成功状态码，默认值200
+         */
+        private Integer code = 200;
+
+        /**
+         * 内置http执行器状态码字段名称，默认值code，只针对responseType等于json生效
+         */
+        private String field = "code";
+
+        /**
+         * 内置http执行器响应类型，可选值json或者text，默认值json
+         */
+        private String responseType = "json";
     }
 
     @Data

@@ -2,11 +2,13 @@ package com.aizuda.snailjob.server.web.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.HashUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.aizuda.snailjob.common.core.enums.RetryStatusEnum;
 import com.aizuda.snailjob.common.core.util.StreamUtils;
 import com.aizuda.snailjob.server.common.WaitStrategy;
+import com.aizuda.snailjob.server.common.config.SystemProperties;
 import com.aizuda.snailjob.server.common.enums.SyetemTaskTypeEnum;
 import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
 import com.aizuda.snailjob.server.common.strategy.WaitStrategies.WaitStrategyContext;
@@ -27,6 +29,7 @@ import com.aizuda.snailjob.template.datasource.persistence.po.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +47,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class RetryDeadLetterServiceImpl implements RetryDeadLetterService {
     private final AccessTemplate accessTemplate;
+    private final SystemProperties systemProperties;
 
     @Override
     public PageResult<List<RetryDeadLetterResponseVO>> getRetryDeadLetterPage(RetryDeadLetterQueryVO queryVO) {
@@ -69,8 +73,6 @@ public class RetryDeadLetterServiceImpl implements RetryDeadLetterService {
 
     @Override
     public RetryDeadLetterResponseVO getRetryDeadLetterById(String groupName, Long id) {
-        String namespaceId = UserSessionUtils.currentUserSession().getNamespaceId();
-
         TaskAccess<RetryDeadLetter> retryDeadLetterAccess = accessTemplate.getRetryDeadLetterAccess();
         RetryDeadLetter retryDeadLetter = retryDeadLetterAccess.one(new LambdaQueryWrapper<RetryDeadLetter>().eq(RetryDeadLetter::getId, id));
         return RetryDeadLetterResponseVOConverter.INSTANCE.convert(retryDeadLetter);
@@ -87,7 +89,7 @@ public class RetryDeadLetterServiceImpl implements RetryDeadLetterService {
         List<RetryDeadLetter> retryDeadLetterList = retryDeadLetterAccess.list(
                 new LambdaQueryWrapper<RetryDeadLetter>().in(RetryDeadLetter::getId, ids));
 
-        Assert.notEmpty(retryDeadLetterList, () -> new SnailJobServerException("数据不存在"));
+        Assert.notEmpty(retryDeadLetterList, () -> new SnailJobServerException("Data does not exist"));
 
         ConfigAccess<RetrySceneConfig> sceneConfigAccess = accessTemplate.getSceneConfigAccess();
         Set<String> sceneNameSet = StreamUtils.toSet(retryDeadLetterList, RetryDeadLetter::getSceneName);
@@ -104,11 +106,15 @@ public class RetryDeadLetterServiceImpl implements RetryDeadLetterService {
             RetrySceneConfig retrySceneConfig = sceneConfigMap.get(
                     retryDeadLetter.getGroupName() + retryDeadLetter.getSceneName());
             Assert.notNull(retrySceneConfig,
-                    () -> new SnailJobServerException("未查询到场景. [{}]", retryDeadLetter.getSceneName()));
+                    () -> new SnailJobServerException("Scene not found. [{}]", retryDeadLetter.getSceneName()));
 
             Retry retry = RetryTaskConverter.INSTANCE.toRetryTask(retryDeadLetter);
             retry.setRetryStatus(RetryStatusEnum.RUNNING.getStatus());
             retry.setTaskType(SyetemTaskTypeEnum.RETRY.getType());
+            retry.setBucketIndex(HashUtil.bkdrHash(retryDeadLetter.getGroupName() + retryDeadLetter.getSceneName() + retryDeadLetter.getIdempotentId())
+                    % systemProperties.getBucketTotal());
+            retry.setParentId(0L);
+            retry.setDeleted(0L);
 
             WaitStrategyContext waitStrategyContext = new WaitStrategyContext();
             waitStrategyContext.setNextTriggerAt(LocalDateTime.now());
@@ -120,19 +126,19 @@ public class RetryDeadLetterServiceImpl implements RetryDeadLetterService {
             waitRollbackList.add(retry);
         }
 
-        TaskAccess<Retry> retryTaskAccess = accessTemplate.getRetryAccess();
-        Assert.isTrue(waitRollbackList.size() == retryTaskAccess.insertBatch( waitRollbackList),
-                () -> new SnailJobServerException("新增重试任务失败"));
+        try {
+            TaskAccess<Retry> retryTaskAccess = accessTemplate.getRetryAccess();
+            Assert.isTrue(waitRollbackList.size() == retryTaskAccess.insertBatch( waitRollbackList),
+                    () -> new SnailJobServerException("Failed to add retry task"));
+        } catch (DuplicateKeyException e) {
+            throw new SnailJobServerException("Duplicate retry task");
+        }
 
         Set<Long> waitDelRetryDeadLetterIdSet = StreamUtils.toSet(retryDeadLetterList, RetryDeadLetter::getId);
         Assert.isTrue(waitDelRetryDeadLetterIdSet.size() == retryDeadLetterAccess.delete(
                         new LambdaQueryWrapper<RetryDeadLetter>()
                                 .in(RetryDeadLetter::getId, waitDelRetryDeadLetterIdSet)),
-                () -> new SnailJobServerException("删除死信队列数据失败"));
-
-        // 变更日志的状态
-        RetryTask retryTask = new RetryTask();
-        retryTask.setTaskStatus(RetryStatusEnum.RUNNING.getStatus());
+                () -> new SnailJobServerException("Failed to delete dead letter queue data"));
         return 1;
     }
 
@@ -145,7 +151,7 @@ public class RetryDeadLetterServiceImpl implements RetryDeadLetterService {
                         new LambdaQueryWrapper<RetryDeadLetter>()
                                 .eq(RetryDeadLetter::getNamespaceId, namespaceId)
                                 .in(RetryDeadLetter::getId, deadLetterVO.getIds())),
-                () -> new SnailJobServerException("删除死信任务失败"));
+                () -> new SnailJobServerException("Failed to delete dead letter task"));
 
         return Boolean.TRUE;
     }

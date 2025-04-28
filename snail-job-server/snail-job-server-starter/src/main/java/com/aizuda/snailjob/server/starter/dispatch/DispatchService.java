@@ -1,11 +1,11 @@
 package com.aizuda.snailjob.server.starter.dispatch;
 
-import akka.actor.ActorRef;
+import  org.apache.pekko.actor.ActorRef;
 import cn.hutool.core.collection.CollUtil;
 import com.aizuda.snailjob.common.core.constant.SystemConstants;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.aizuda.snailjob.server.common.Lifecycle;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.common.dto.DistributeInstance;
 import com.aizuda.snailjob.template.datasource.persistence.po.GroupConfig;
 import lombok.extern.slf4j.Slf4j;
@@ -54,7 +54,7 @@ public class DispatchService implements Lifecycle {
             try {
                 // 当正在rebalance时延迟10s，尽量等待所有节点都完成rebalance
                 if (DistributeInstance.RE_BALANCE_ING.get()) {
-                    SnailJobLog.LOCAL.info("正在rebalance中....");
+                    SnailJobLog.LOCAL.info("Rebalancing in progress...");
                     TimeUnit.SECONDS.sleep(INITIAL_DELAY);
                 }
 
@@ -66,7 +66,7 @@ public class DispatchService implements Lifecycle {
                 }
 
             } catch (Exception e) {
-                SnailJobLog.LOCAL.error("分发异常", e);
+                SnailJobLog.LOCAL.error("Dispatch exception", e);
             }
 
 

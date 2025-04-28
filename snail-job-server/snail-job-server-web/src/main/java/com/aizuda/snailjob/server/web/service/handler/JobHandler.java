@@ -1,13 +1,13 @@
 package com.aizuda.snailjob.server.web.service.handler;
 
-import akka.actor.ActorRef;
+import  org.apache.pekko.actor.ActorRef;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import com.aizuda.snailjob.client.model.ExecuteResult;
 import com.aizuda.snailjob.common.core.enums.JobOperationReasonEnum;
 import com.aizuda.snailjob.common.core.enums.JobTaskBatchStatusEnum;
 import com.aizuda.snailjob.common.core.enums.JobTaskStatusEnum;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.common.enums.JobTaskExecutorSceneEnum;
 import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
 import com.aizuda.snailjob.server.common.util.DateUtils;
@@ -112,7 +112,7 @@ public class JobHandler {
             context.setTaskStatus(JobTaskStatusEnum.FAIL.getStatus());
             context.setRetryScene(JobRetrySceneEnum.MANUAL.getRetryScene());
             context.setWfContext(wfContext);
-            context.setExecuteResult(ExecuteResult.failure(null, "手动重试"));
+            context.setExecuteResult(ExecuteResult.failure(null, "Manual retry"));
             clientCallback.callback(context);
         }
 
@@ -179,7 +179,7 @@ public class JobHandler {
     public void deleteJobTaskBatchByIds(Set<Long> ids, String namespaceId) {
         // 1. 删除任务批次 job_task_batch
         Assert.isTrue(ids.size() == jobTaskBatchMapper.deleteByIds(ids),
-                () -> new SnailJobServerException("删除任务批次失败"));
+                () -> new SnailJobServerException("Failed to delete task batches"));
 
         // 2. 删除任务实例 job_task
         jobTaskMapper.delete(new LambdaQueryWrapper<JobTask>()

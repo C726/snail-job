@@ -2,7 +2,6 @@ package com.aizuda.snailjob.server.web.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.HashUtil;
 import cn.hutool.core.util.ReUtil;
 import cn.hutool.core.util.StrUtil;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
@@ -68,9 +67,7 @@ public class GroupConfigServiceImpl implements GroupConfigService {
 
     private final ServerNodeMapper serverNodeMapper;
     private final AccessTemplate accessTemplate;
-    private final SequenceAllocMapper sequenceAllocMapper;
     private final ConfigVersionSyncHandler configVersionSyncHandler;
-    private final SystemProperties systemProperties;
     private final JdbcTemplate jdbcTemplate;
     private final NamespaceMapper namespaceMapper;
     private final JobMapper jobMapper;
@@ -87,33 +84,12 @@ public class GroupConfigServiceImpl implements GroupConfigService {
         Assert.isTrue(groupConfigAccess.count(new LambdaQueryWrapper<GroupConfig>()
                         .eq(GroupConfig::getNamespaceId, namespaceId)
                         .eq(GroupConfig::getGroupName, groupConfigRequestVO.getGroupName())) == 0,
-                () -> new SnailJobServerException("GroupName已经存在 {}", groupConfigRequestVO.getGroupName()));
+                () -> new SnailJobServerException("GroupName already exists {}", groupConfigRequestVO.getGroupName()));
 
         // 保存组配置
-        Boolean isSuccess = doSaveGroupConfig(namespaceId, groupConfigRequestVO);
-
-        // 保存生成唯一id配置
-//        doSaveSequenceAlloc(namespaceId, groupConfigRequestVO);
-
-        return isSuccess;
+        return doSaveGroupConfig(namespaceId, groupConfigRequestVO);
     }
 
-    /**
-     * 保存序号生成规则配置失败
-     *
-     * @param namespaceId          命名空间
-     * @param groupConfigRequestVO 组、场景、通知配置类
-     */
-    private void doSaveSequenceAlloc(final String namespaceId, final GroupConfigRequestVO groupConfigRequestVO) {
-        SequenceAlloc sequenceAlloc = new SequenceAlloc();
-        sequenceAlloc.setGroupName(groupConfigRequestVO.getGroupName());
-        sequenceAlloc.setNamespaceId(namespaceId);
-        sequenceAlloc.setStep(systemProperties.getStep());
-        sequenceAlloc.setUpdateDt(LocalDateTime.now());
-        Assert.isTrue(1 == sequenceAllocMapper.insert(sequenceAlloc),
-                () -> new SnailJobServerException("failed to save sequence generation rule configuration [{}].",
-                        groupConfigRequestVO.getGroupName()));
-    }
 
     @Override
     @Transactional
@@ -143,9 +119,9 @@ public class GroupConfigServiceImpl implements GroupConfigService {
         // 不允许更新token
         groupConfig.setToken(null);
         Assert.isTrue(tablePartitionList.contains(groupConfigRequestVO.getGroupPartition()),
-                () -> new SnailJobServerException("分区不存在. [{}]", tablePartitionList));
+                () -> new SnailJobServerException("Partition does not exist. [{}]", tablePartitionList));
         Assert.isTrue(groupConfigRequestVO.getGroupPartition() >= 0,
-                () -> new SnailJobServerException("分区不能是负数."));
+                () -> new SnailJobServerException("Partition cannot be negative."));
 
         // 不允许更新组
         groupConfig.setGroupName(null);
@@ -218,10 +194,6 @@ public class GroupConfigServiceImpl implements GroupConfigService {
     }
 
     private boolean doSaveGroupConfig(final String namespaceId, GroupConfigRequestVO groupConfigRequestVO) {
-//        List<Integer> tablePartitionList = getTablePartitionList();
-//        if (CollUtil.isEmpty(tablePartitionList)) {
-//            return Boolean.FALSE;
-//        }
 
         GroupConfig groupConfig = GroupConfigConverter.INSTANCE.toGroupConfig(groupConfigRequestVO);
         groupConfig.setCreateDt(LocalDateTime.now());
@@ -230,55 +202,11 @@ public class GroupConfigServiceImpl implements GroupConfigService {
         groupConfig.setGroupName(groupConfigRequestVO.getGroupName());
         groupConfig.setToken(groupConfigRequestVO.getToken());
         groupConfig.setDescription(Optional.ofNullable(groupConfigRequestVO.getDescription()).orElse(StrUtil.EMPTY));
-//        if (Objects.isNull(groupConfigRequestVO.getGroupPartition())) {
-//            groupConfig.setGroupPartition(
-//                    HashUtil.bkdrHash(groupConfigRequestVO.getGroupName()) % tablePartitionList.size());
-//        } else {
-//            Assert.isTrue(tablePartitionList.contains(groupConfigRequestVO.getGroupPartition()),
-//                    () -> new SnailJobServerException("分区不存在. [{}]", tablePartitionList));
-//            Assert.isTrue(groupConfigRequestVO.getGroupPartition() >= 0,
-//                    () -> new SnailJobServerException("分区不能是负数."));
-//        }
-
-//        groupConfig.setBucketIndex(
-//                HashUtil.bkdrHash(groupConfigRequestVO.getGroupName()) % systemProperties.getBucketTotal());
         ConfigAccess<GroupConfig> groupConfigAccess = accessTemplate.getGroupConfigAccess();
         Assert.isTrue(1 == groupConfigAccess.insert(groupConfig),
-                () -> new SnailJobServerException("新增组异常异常 groupConfigVO[{}]", groupConfigRequestVO));
-
-        // 校验retry_task_x和retry_dead_letter_x是否存在
-//        checkGroupPartition(groupConfig, namespaceId);
+                () -> new SnailJobServerException("Group addition exception groupConfigVO[{}]", groupConfigRequestVO));
 
         return Boolean.TRUE;
-    }
-
-    /**
-     * 校验retry_task_x和retry_dead_letter_x是否存在
-     */
-    private void checkGroupPartition(GroupConfig groupConfig, String namespaceId) {
-        try {
-            TaskAccess<Retry> retryTaskAccess = accessTemplate.getRetryAccess();
-            retryTaskAccess.count(new LambdaQueryWrapper<Retry>().eq(Retry::getId, 1));
-        } catch (BadSqlGrammarException e) {
-            Optional.ofNullable(e.getMessage()).ifPresent(s -> {
-                if (s.contains("retry_task_" + groupConfig.getGroupPartition()) && s.contains("doesn't exist")) {
-                    throw new SnailJobServerException("分区:[{}] '未配置表retry_task_{}', 请联系管理员进行配置",
-                            groupConfig.getGroupPartition(), groupConfig.getGroupPartition());
-                }
-            });
-        }
-
-        try {
-            TaskAccess<RetryDeadLetter> retryTaskAccess = accessTemplate.getRetryDeadLetterAccess();
-            retryTaskAccess.one(new LambdaQueryWrapper<RetryDeadLetter>().eq(RetryDeadLetter::getId, 1));
-        } catch (BadSqlGrammarException e) {
-            Optional.ofNullable(e.getMessage()).ifPresent(s -> {
-                if (s.contains("retry_dead_letter_" + groupConfig.getGroupPartition()) && s.contains("doesn't exist")) {
-                    throw new SnailJobServerException("分区:[{}] '未配置表retry_dead_letter_{}', 请联系管理员进行配置",
-                            groupConfig.getGroupPartition(), groupConfig.getGroupPartition());
-                }
-            });
-        }
     }
 
     @Override
@@ -402,15 +330,12 @@ public class GroupConfigServiceImpl implements GroupConfigService {
                 .in(GroupConfig::getGroupName, groupSet));
 
         Assert.isTrue(CollUtil.isEmpty(configs),
-                () -> new SnailJobServerException("导入失败. 原因: 组{}已存在", StreamUtils.toSet(configs, GroupConfig::getGroupName)));
+                () -> new SnailJobServerException("Import failed. Reason: Group {} already exists", StreamUtils.toSet(configs, GroupConfig::getGroupName)));
 
         for (final GroupConfigRequestVO groupConfigRequestVO : requestList) {
 
             // 保存组配置
             doSaveGroupConfig(namespaceId, groupConfigRequestVO);
-
-            // 保存生成唯一id配置
-            doSaveSequenceAlloc(namespaceId, groupConfigRequestVO);
 
         }
 
@@ -422,7 +347,7 @@ public class GroupConfigServiceImpl implements GroupConfigService {
 
         List<GroupConfigRequestVO> allRequestList = Lists.newArrayList();
         PartitionTaskUtils.process((startId -> {
-            List<GroupConfig> groupConfigs = accessTemplate.getGroupConfigAccess().listPage(new PageDTO<>(0, 100),
+            List<GroupConfig> groupConfigs = accessTemplate.getGroupConfigAccess().listPage(new PageDTO<>(0, 100, Boolean.FALSE),
                     new LambdaQueryWrapper<GroupConfig>()
                             .ge(GroupConfig::getId, startId)
                             .eq(GroupConfig::getNamespaceId, namespaceId)
@@ -449,43 +374,35 @@ public class GroupConfigServiceImpl implements GroupConfigService {
         Assert.isTrue(CollUtil.isEmpty(jobMapper.selectList(new PageDTO<>(1, 1), new LambdaQueryWrapper<Job>()
                         .eq(Job::getNamespaceId, namespaceId)
                         .eq(Job::getGroupName, groupName).orderByAsc(Job::getId))),
-                () -> new SnailJobServerException("存在未删除的定时任务. 请先删除当前组的定时任务后再重试删除"));
+                () -> new SnailJobServerException("There are undeleted scheduled tasks. Please delete the current group's scheduled tasks before retrying deletion"));
         // 2. 工作流是否删除
         Assert.isTrue(CollUtil.isEmpty(workflowMapper.selectList(new PageDTO<>(1, 1), new LambdaQueryWrapper<Workflow>()
                         .eq(Workflow::getNamespaceId, namespaceId)
                         .eq(Workflow::getGroupName, groupName).orderByAsc(Workflow::getId))),
-                () -> new SnailJobServerException("存在未删除的工作流任务. 请先删除当前组的工作流任务后再重试删除"));
+                () -> new SnailJobServerException("There are undeleted workflow tasks. Please delete the current group's workflow tasks before retrying deletion"));
         // 3. 重试场景是否删除
         Assert.isTrue(CollUtil.isEmpty(accessTemplate.getSceneConfigAccess().listPage(new PageDTO<>(1, 1), new LambdaQueryWrapper<RetrySceneConfig>()
                         .eq(RetrySceneConfig::getNamespaceId, namespaceId)
                         .eq(RetrySceneConfig::getGroupName, groupName).orderByAsc(RetrySceneConfig::getId)).getRecords()),
-                () -> new SnailJobServerException("存在未删除的重试场景. 请先删除当前组的重试场景后再重试删除"));
+                () -> new SnailJobServerException("There are undeleted retry scenes. Please delete the current group's retry scenes before retrying deletion"));
         // 4. 是否存在已分配的权限
         Assert.isTrue(CollUtil.isEmpty(systemUserPermissionMapper.selectList(new PageDTO<>(1, 1), new LambdaQueryWrapper<SystemUserPermission>()
                         .eq(SystemUserPermission::getNamespaceId, namespaceId)
                         .eq(SystemUserPermission::getGroupName, groupName).orderByAsc(SystemUserPermission::getId))),
-                () -> new SnailJobServerException("存在已分配组权限. 请先删除已分配的组权限后再重试删除"));
+                () -> new SnailJobServerException("There are allocated group permissions. Please delete the allocated group permissions before retrying deletion"));
         // 5. 检查是否存活的客户端节点
         Assert.isTrue(CollUtil.isEmpty(serverNodeMapper.selectList(new PageDTO<>(1, 1), new LambdaQueryWrapper<ServerNode>()
                         .eq(ServerNode::getNamespaceId, namespaceId)
                         .eq(ServerNode::getGroupName, groupName).orderByAsc(ServerNode::getId))),
-                () -> new SnailJobServerException("存在存活中客户端节点."));
+                () -> new SnailJobServerException("There are live client nodes."));
 
         Assert.isTrue(1 == accessTemplate.getGroupConfigAccess().delete(
                         new LambdaQueryWrapper<GroupConfig>()
                                 .eq(GroupConfig::getNamespaceId, namespaceId)
                                 .eq(GroupConfig::getGroupStatus, StatusEnum.NO.getStatus())
                                 .eq(GroupConfig::getGroupName, groupName)),
-                () -> new SnailJobServerException("删除组失败, 请检查状态是否关闭状态"));
+                () -> new SnailJobServerException("Failed to delete group, please check if the status is closed"));
 
-        //-----解决issues-IBTAFZ 删除之前查询一下避免sj_sequence_alloc表为空仍然删除
-        LambdaQueryWrapper<SequenceAlloc> sequenceAllocQueryWrapper = new LambdaQueryWrapper<SequenceAlloc>()
-                .eq(SequenceAlloc::getNamespaceId, namespaceId)
-                .eq(SequenceAlloc::getGroupName, groupName);
-        if (!sequenceAllocMapper.selectList(sequenceAllocQueryWrapper).isEmpty()) {
-            Assert.isTrue(sequenceAllocMapper.delete(sequenceAllocQueryWrapper) >= 1,
-                    () -> new SnailJobServerException("删除分布式Id表数据失败"));
-        }
         return Boolean.TRUE;
     }
 

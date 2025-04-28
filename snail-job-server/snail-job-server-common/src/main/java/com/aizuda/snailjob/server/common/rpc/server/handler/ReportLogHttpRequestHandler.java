@@ -1,22 +1,19 @@
 package com.aizuda.snailjob.server.common.rpc.server.handler;
 
-import akka.actor.ActorRef;
+import  org.apache.pekko.actor.ActorRef;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.net.url.UrlQuery;
 import com.aizuda.snailjob.common.core.constant.SystemConstants;
-import com.aizuda.snailjob.common.core.enums.HeadersEnum;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
 import com.aizuda.snailjob.common.core.model.SnailJobRpcResult;
 import com.aizuda.snailjob.common.core.model.SnailJobRequest;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.aizuda.snailjob.common.log.enums.LogTypeEnum;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
-import com.aizuda.snailjob.server.common.dto.RegisterNodeInfo;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
 import com.aizuda.snailjob.server.common.handler.PostHttpRequestHandler;
-import com.aizuda.snailjob.server.common.util.ClientInfoUtils;
 import com.aizuda.snailjob.server.model.dto.JobLogTaskDTO;
 import com.aizuda.snailjob.server.model.dto.RetryLogTaskDTO;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -56,7 +53,7 @@ public class ReportLogHttpRequestHandler extends PostHttpRequestHandler {
         SnailJobRequest retryRequest = JsonUtil.parseObject(content, SnailJobRequest.class);
         Object[] args = retryRequest.getArgs();
 
-        Assert.notEmpty(args, () -> new SnailJobServerException("日志上报的数据不能为空. ReqId:[{}]", retryRequest.getReqId()));
+        Assert.notEmpty(args, () -> new SnailJobServerException("The log data to be reported cannot be empty. ReqId:[{}]", retryRequest.getReqId()));
 
         JsonNode jsonNode = JsonUtil.toJson(args[0]);
         List<RetryLogTaskDTO> retryTasks = Lists.newArrayList();

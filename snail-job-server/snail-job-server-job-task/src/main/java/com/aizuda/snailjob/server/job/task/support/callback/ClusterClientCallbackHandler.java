@@ -1,8 +1,8 @@
 package com.aizuda.snailjob.server.job.task.support.callback;
 
-import akka.actor.ActorRef;
+import  org.apache.pekko.actor.ActorRef;
 import com.aizuda.snailjob.common.core.enums.JobTaskTypeEnum;
-import com.aizuda.snailjob.server.common.akka.ActorGenerator;
+import com.aizuda.snailjob.server.common.pekko.ActorGenerator;
 import com.aizuda.snailjob.server.common.dto.RegisterNodeInfo;
 import com.aizuda.snailjob.server.common.handler.ClientNodeAllocateHandler;
 import com.aizuda.snailjob.server.common.util.ClientInfoUtils;
@@ -37,7 +37,7 @@ public class ClusterClientCallbackHandler extends AbstractClientCallbackHandler 
         RegisterNodeInfo serverNode = clientNodeAllocateHandler.getServerNode(context.getJobId().toString(),
                 context.getGroupName(), context.getNamespaceId(), context.getJob().getRouteKey());
         if (Objects.isNull(serverNode)) {
-            log.error("无可执行的客户端信息. jobId:[{}]", context.getJobId());
+            log.error("No executable client information. Job ID:[{}]", context.getJobId());
             return null;
         }
 
