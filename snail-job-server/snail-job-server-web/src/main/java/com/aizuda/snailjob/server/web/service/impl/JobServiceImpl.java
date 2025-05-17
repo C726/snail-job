@@ -18,7 +18,6 @@ import com.aizuda.snailjob.server.common.strategy.WaitStrategies;
 import com.aizuda.snailjob.server.common.util.CronUtils;
 import com.aizuda.snailjob.server.common.util.DateUtils;
 import com.aizuda.snailjob.server.common.util.PartitionTaskUtils;
-import com.aizuda.snailjob.server.web.model.request.UserSessionVO;
 import com.aizuda.snailjob.server.job.task.dto.JobTaskPrepareDTO;
 import com.aizuda.snailjob.server.job.task.support.JobPrepareHandler;
 import com.aizuda.snailjob.server.job.task.support.JobTaskConverter;
@@ -214,11 +213,13 @@ public class JobServiceImpl implements JobService {
     @Override
     public Boolean updateJobStatus(JobStatusUpdateRequestVO jobRequestVO) {
         Assert.notNull(jobRequestVO.getId(), () -> new SnailJobServerException("id cannot be null"));
-        Assert.isTrue(1 == jobMapper.selectCount(new LambdaQueryWrapper<Job>().eq(Job::getId, jobRequestVO.getId())));
-
+        //解决IC76WG 状态停用启用后，因为是实体中设置了 @TableField(updateStrategy = FieldStrategy.ALWAYS , jdbcType= JdbcType.BIGINT ) 所以负责人字段要从新赋值。
+        Job oldJob = jobMapper.selectOne(new LambdaQueryWrapper<Job>().eq(Job::getId, jobRequestVO.getId()));
+        Assert.notNull(oldJob, () -> new SnailJobServerException("job task is find not"));
         Job job = new Job();
         job.setId(jobRequestVO.getId());
         job.setJobStatus(jobRequestVO.getJobStatus());
+        job.setOwnerId(oldJob.getOwnerId());
         return 1 == jobMapper.updateById(job);
     }
 
@@ -254,7 +255,7 @@ public class JobServiceImpl implements JobService {
         String namespaceId = UserSessionUtils.currentUserSession().getNamespaceId();
         List<Job> jobs = jobMapper.selectList(
                 new LambdaQueryWrapper<Job>()
-                        .select(Job::getId, Job::getJobName)
+                        .select(Job::getId, Job::getJobName, Job::getExecutorInfo, Job::getTaskType)
                         .eq(Job::getNamespaceId, namespaceId)
                         .eq(Job::getGroupName, groupName)
                         .eq(Job::getDeleted, StatusEnum.NO.getStatus())
