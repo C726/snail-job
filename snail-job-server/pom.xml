@@ -20,7 +20,7 @@
         <module>snail-job-server-retry-task</module>
         <module>snail-job-server-job-task</module>
         <module>snail-job-server-starter</module>
-        <module>snail-job-server-ui</module>
+        <!-- <module>snail-job-server-ui</module> -->
     </modules>
 
     <dependencyManagement>
@@ -45,11 +45,11 @@
                 <artifactId>snail-job-server-job-task</artifactId>
                 <version>${revision}</version>
             </dependency>
-            <dependency>
-                <groupId>com.aizuda</groupId>
-                <artifactId>snail-job-server-ui</artifactId>
-                <version>${revision}</version>
-            </dependency>
+            <!-- <dependency> -->
+            <!--     <groupId>com.aizuda</groupId> -->
+            <!--     <artifactId>snail-job-server-ui</artifactId> -->
+            <!--     <version>${revision}</version> -->
+            <!-- </dependency> -->
         </dependencies>
     </dependencyManagement>
 

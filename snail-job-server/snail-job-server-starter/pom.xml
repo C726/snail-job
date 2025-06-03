@@ -98,10 +98,10 @@
             <groupId>com.aizuda</groupId>
             <artifactId>snail-job-server-common</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.aizuda</groupId>
-            <artifactId>snail-job-server-ui</artifactId>
-        </dependency>
+        <!-- <dependency> -->
+        <!--     <groupId>com.aizuda</groupId> -->
+        <!--     <artifactId>snail-job-server-ui</artifactId> -->
+        <!-- </dependency> -->
     </dependencies>
 
     <build>

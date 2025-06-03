@@ -1,10 +1,7 @@
 package com.aizuda.snailjob.server.web.service;
 
 import com.aizuda.snailjob.server.web.model.base.PageResult;
-import com.aizuda.snailjob.server.web.model.request.SystemUpdateUserPasswordRequestVO;
-import com.aizuda.snailjob.server.web.model.request.SystemUserQueryVO;
-import com.aizuda.snailjob.server.web.model.request.SystemUserRequestVO;
-import com.aizuda.snailjob.server.web.model.request.UserSessionVO;
+import com.aizuda.snailjob.server.web.model.request.*;
 import com.aizuda.snailjob.server.web.model.response.PermissionsResponseVO;
 import com.aizuda.snailjob.server.web.model.response.SystemUserResponseVO;
 
@@ -21,6 +18,8 @@ import java.util.List;
 public interface SystemUserService {
 
     SystemUserResponseVO login(SystemUserRequestVO requestVO);
+
+    SystemUserResponseVO loginByToken(SystemAuthRequestVO requestVO);
 
     SystemUserResponseVO getUserInfo(UserSessionVO systemUser);
 

@@ -7,7 +7,6 @@ import cn.hutool.crypto.SecureUtil;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
 import com.aizuda.snailjob.common.core.util.StreamUtils;
 import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
-import com.aizuda.snailjob.server.web.model.request.UserSessionVO;
 import com.aizuda.snailjob.server.web.annotation.RoleEnum;
 import com.aizuda.snailjob.server.web.model.base.PageResult;
 import com.aizuda.snailjob.server.web.model.request.*;
@@ -27,13 +26,16 @@ import com.aizuda.snailjob.template.datasource.persistence.po.SystemUserPermissi
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.AES;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
@@ -48,6 +50,9 @@ import java.util.*;
 @RequiredArgsConstructor
 public class SystemUserServiceImpl implements SystemUserService {
     public static final long EXPIRE_TIME = 3600 * 24 * 1000;
+
+    @Value("${gitee.login.key:123456}")
+    private String giteeLoginKey;
 
     private final SystemUserMapper systemUserMapper;
     private final SystemUserPermissionMapper systemUserPermissionMapper;
@@ -75,6 +80,34 @@ public class SystemUserServiceImpl implements SystemUserService {
 
         SystemUserResponseVO systemUserResponseVO = SystemUserResponseVOConverter.INSTANCE.convert(systemUser);
         systemUserResponseVO.setToken(token);
+
+        getPermission(systemUser.getRole(), systemUser.getId(), systemUserResponseVO);
+
+        return systemUserResponseVO;
+    }
+
+    @Override
+    public SystemUserResponseVO loginByToken(SystemAuthRequestVO requestVO) {
+        try {
+            byte[] bytes = Base64.getUrlDecoder().decode(requestVO.getToken());
+            String text = new String(AES.decrypt(bytes, giteeLoginKey.getBytes(StandardCharsets.UTF_8)));
+            long timestamp = Long.parseLong(text.substring(0, 10));
+            long currentTime = System.currentTimeMillis() / 1000;
+            if ((currentTime - timestamp) > 600) {
+                throw new SnailJobServerException("授权票据已失效");
+            }
+        } catch (Throwable t) {
+            throw new SnailJobServerException("授权票据验证失败");
+        }
+
+        SystemUser systemUser = systemUserMapper.selectOne(
+                new LambdaQueryWrapper<SystemUser>()
+                        .eq(SystemUser::getUsername, "developer"));
+
+        String loginToken = getToken(systemUser);
+
+        SystemUserResponseVO systemUserResponseVO = SystemUserResponseVOConverter.INSTANCE.convert(systemUser);
+        systemUserResponseVO.setToken(loginToken);
 
         getPermission(systemUser.getRole(), systemUser.getId(), systemUserResponseVO);
 

@@ -5,10 +5,7 @@ import com.aizuda.snailjob.server.web.annotation.LoginRequired;
 import com.aizuda.snailjob.server.web.annotation.LoginUser;
 import com.aizuda.snailjob.server.web.annotation.RoleEnum;
 import com.aizuda.snailjob.server.web.model.base.PageResult;
-import com.aizuda.snailjob.server.web.model.request.SystemUpdateUserPasswordRequestVO;
-import com.aizuda.snailjob.server.web.model.request.SystemUserQueryVO;
-import com.aizuda.snailjob.server.web.model.request.SystemUserRequestVO;
-import com.aizuda.snailjob.server.web.model.request.UserSessionVO;
+import com.aizuda.snailjob.server.web.model.request.*;
 import com.aizuda.snailjob.server.web.model.response.PermissionsResponseVO;
 import com.aizuda.snailjob.server.web.model.response.SystemUserResponseVO;
 import com.aizuda.snailjob.server.web.service.SystemUserService;
@@ -34,6 +31,11 @@ public class SystemUserController {
     @PostMapping("/auth/login")
     public SystemUserResponseVO login(@RequestBody SystemUserRequestVO requestVO) {
         return systemUserService.login(requestVO);
+    }
+
+    @PostMapping("/auth/login/token")
+    public SystemUserResponseVO loginToken(@RequestBody SystemAuthRequestVO requestVO){
+        return systemUserService.loginByToken(requestVO);
     }
 
     @LoginRequired
