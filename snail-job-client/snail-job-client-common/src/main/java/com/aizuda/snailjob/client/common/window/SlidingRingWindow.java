@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -15,7 +16,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReferenceArray;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -201,7 +201,7 @@ public class SlidingRingWindow<T> {
     }
 
     private Window<T> createNewWindow(long sequence, Window<T> oldWindow, long now) {
-        final var index = getIndex(sequence);
+        final int index = getIndex(sequence);
         Window<T> newWindow = new Window<>(now + duration.toMillis(), ConcurrentLinkedQueue::new);
         if (ringArray.compareAndSet(index, oldWindow, newWindow)) {
             return newWindow;
@@ -210,7 +210,7 @@ public class SlidingRingWindow<T> {
     }
 
     private Window<T> getWindow(long sequence) {
-        final var index = getIndex(sequence);
+        final int index = getIndex(sequence);
         return ringArray.get(index);
     }
 
@@ -271,7 +271,7 @@ public class SlidingRingWindow<T> {
             if (wip.getAndAdd(1) == 0) {
                 final List<T> list = new ArrayList<>();
 
-                var missed = -1;
+                int missed = -1;
                 do {
                     T element;
                     while ((element = dataQueue.poll()) != null) {
@@ -281,7 +281,7 @@ public class SlidingRingWindow<T> {
 
                 return list;
             }
-            return List.of();
+            return Collections.emptyList();
         }
     }
 
