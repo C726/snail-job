@@ -2,8 +2,8 @@ package com.aizuda.snailjob.client.job.core.util;
 
 import cn.hutool.core.lang.Assert;
 import com.aizuda.snailjob.client.common.exception.SnailJobClientException;
-import com.aizuda.snailjob.client.job.core.dto.PointInTimeDTO;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
+import com.aizuda.snailjob.common.core.util.StreamUtils;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -29,20 +29,19 @@ public class TriggerIntervalUtils {
     }
 
     private static List<LocalDateTime> checkTriggerInterval(Set<LocalDateTime> triggerTime) {
-            LocalDateTime now = LocalDateTime.now();
-            List<LocalDateTime> localDateTimes = triggerTime
-                    .stream()
-                    .sorted(Comparator.naturalOrder())
-                    .toList();
-            LocalDateTime first = localDateTimes.get(0);
-            if (first.isBefore(now)) {
-                throw new SnailJobClientException("The submission time is less than the current time. triggerTime:{} now:{}", first, now);
-            }
+        Assert.notEmpty(triggerTime, () -> new SnailJobClientException("triggerTime cannot be empty"));
 
-            // 判断间隔是否大于10秒
-            Assert.isTrue(areAllIntervalsLessThan(localDateTimes, Duration.ofSeconds(10)),
-                    () -> new SnailJobClientException("There are combinations with intervals less than 10(s)"));
-            return localDateTimes;
+        LocalDateTime now = LocalDateTime.now();
+        List<LocalDateTime> localDateTimes = StreamUtils.sorted(triggerTime, Comparator.naturalOrder());
+        LocalDateTime first = localDateTimes.get(0);
+        if (first.isBefore(now)) {
+            throw new SnailJobClientException("The submission time is less than the current time. triggerTime:{} now:{}", first, now);
+        }
+
+        // 判断间隔是否大于10秒
+        Assert.isTrue(areAllIntervalsLessThan(localDateTimes, Duration.ofSeconds(10)),
+                () -> new SnailJobClientException("There are combinations with intervals less than 10(s)"));
+        return localDateTimes;
     }
 
     private static boolean areAllIntervalsLessThan(List<LocalDateTime> times, Duration maxGap) {
@@ -59,8 +58,8 @@ public class TriggerIntervalUtils {
 
     public static String checkTriggerTimeAndParseJson(Set<LocalDateTime> triggerTime) {
         List<LocalDateTime> localDateTimes = checkTriggerInterval(triggerTime);
-        List<String> pointInTimeDTOS = localDateTimes.stream()
-                .map(time -> time.format(NORM_DATETIME_PATTERN)).toList();
+        List<String> pointInTimeDTOS = StreamUtils.toList(localDateTimes,
+                time -> time.format(NORM_DATETIME_PATTERN));
         return JsonUtil.toJsonString(pointInTimeDTOS);
     }
 
