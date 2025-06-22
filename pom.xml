@@ -20,7 +20,7 @@
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <revision>1.5.0-jdk8</revision>
+        <revision>1.6.0-jdk8-beta1</revision>
         <skipTests>true</skipTests>
 
         <netty-all.version>4.1.119.Final</netty-all.version>
@@ -43,6 +43,8 @@
         <aviator.version>5.3.3</aviator.version>
         <hessian.version>4.0.66</hessian.version>
         <QLExpress.version>3.3.4</QLExpress.version>
+        <fury.version>0.10.2</fury.version>
+        <zstd.version>1.5.5-5</zstd.version>
 
         <!--    grpc & protobuf    -->
         <grpc-java.version>1.71.0</grpc-java.version>
@@ -288,6 +290,16 @@
                 <artifactId>protobuf-java</artifactId>
                 <version>${protobuf-java.version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.apache.fury</groupId>
+                <artifactId>fury-core</artifactId>
+                <version>${fury.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.luben</groupId>
+                <artifactId>zstd-jni</artifactId>
+                <version>${zstd.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -414,7 +426,7 @@
                                 </goals>
                                 <configuration>
                                     <doclint>none</doclint>
-<!--                                    <javadocExecutable>${java.home}/bin/javadoc</javadocExecutable>-->
+                                    <javadocExecutable>${java.home}/bin/javadoc</javadocExecutable>
                                 </configuration>
                             </execution>
                         </executions>
