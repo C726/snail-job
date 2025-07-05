@@ -141,6 +141,12 @@
                 <artifactId>snail-job-client-job-core</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-solon-client-job-core</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
 
             <!--     MyBatis & Plus       -->
             <dependency>
@@ -297,6 +303,7 @@
         <module>snail-job-client-starter</module>
         <module>snail-job-datasource</module>
         <module>snail-job-client</module>
+        <module>snail-job-solon-client</module>
     </modules>
     <packaging>pom</packaging>
 

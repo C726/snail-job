@@ -1,0 +1,43 @@
+server:
+  port: 8829
+
+solon:
+ app:
+  name: demo
+
+solon.logging.appender:
+  console:
+    level: INFO
+    enable: true #是否启用
+  file:
+    name: "logs/${solon.app.name}"
+    level: INFO
+    enable: true #是否启用
+    extension: ".log"   #v2.2.18 后支持（例：.log, .log.gz, .log.zip）
+    maxFileSize: "10 MB"
+    maxHistory: "7"
+  cloud:
+    level: INFO
+    enable: true #是否启用
+
+
+snail-job:
+  enable: true
+  # 任务调度服务器信息
+  server:
+    # 服务器IP地址（或域名）；集群时建议通过 nginx 做负载均衡
+    host: 127.0.0.1
+    # 服务器通讯端口（不是后台管理页面服务端口）
+    port: 17888
+  # 命名空间 【上面配置的空间的唯一标识】
+  namespace: dev
+  # 接入组名【上面配置的组名称】注意: 若通过注解配置了这里的配置不生效
+  group: test
+  # 接入组 token 【上面配置的token信息】
+  token: SJ_Wyz3dmsdbDOkDujOTSSoBjGQP1BMsVnj
+  # 客户端绑定IP，必须服务器可以访问到；默认自动推断，在服务器无法调度客户端时需要手动配置
+  host: 127.0.0.1
+  # 客户端通讯端口，默认 1789
+  port: 1789
+  rpc-type: grpc
+
