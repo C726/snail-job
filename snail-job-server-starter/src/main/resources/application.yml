@@ -12,9 +12,9 @@ spring:
     name: snail_job
     ## mysql
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://10.19.32.26:3306/snail_job?useSSL=false&characterEncoding=utf8&useUnicode=true
+    url: jdbc:mysql://localhost:3306/snail_job?useSSL=false&characterEncoding=utf8&useUnicode=true
     username: root
-    password: XF6Bk1J$
+    password: 123456
     ## postgres
     #    driver-class-name: org.postgresql.Driver
     #    url: jdbc:postgresql://localhost:5432/snail_job?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true
