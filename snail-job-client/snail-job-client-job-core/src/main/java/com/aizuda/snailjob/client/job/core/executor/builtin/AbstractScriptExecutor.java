@@ -1,15 +1,13 @@
 package com.aizuda.snailjob.client.job.core.executor.builtin;
 
 import cn.hutool.core.util.StrUtil;
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
-import com.aizuda.snailjob.client.common.properties.SnailServerInfoService;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.model.ExecuteResult;
 import com.aizuda.snailjob.common.core.context.SnailSpringContext;
 import com.aizuda.snailjob.common.core.exception.SnailJobInnerExecutorException;
 import com.aizuda.snailjob.common.core.util.SnailJobFileUtil;
 import com.aizuda.snailjob.common.core.util.SnailJobSystemUtil;
 import com.aizuda.snailjob.common.log.SnailJobLog;
-import java.util.Objects;
 import lombok.Data;
 import org.springframework.beans.factory.InitializingBean;
 

@@ -6,7 +6,7 @@ import cn.hutool.core.util.ServiceLoaderUtil;
 import com.aizuda.snailjob.client.common.HandlerInterceptor;
 import com.aizuda.snailjob.client.common.cache.EndPointInfoCache;
 import com.aizuda.snailjob.client.common.exception.SnailJobClientException;
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.common.rpc.client.RequestMethod;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.grpc.GrpcRequest;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.netty.NettyHttpRequest;

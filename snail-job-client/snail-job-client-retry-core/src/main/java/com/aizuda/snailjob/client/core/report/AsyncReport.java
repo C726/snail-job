@@ -1,7 +1,7 @@
 package com.aizuda.snailjob.client.core.report;
 
 import com.aizuda.snailjob.client.common.Lifecycle;
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.common.window.SlidingRingWindow;
 import com.aizuda.snailjob.client.core.retryer.RetryerInfo;
 import com.aizuda.snailjob.common.log.SnailJobLog;

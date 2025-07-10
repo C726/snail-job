@@ -2,7 +2,7 @@ package com.aizuda.snailjob.client.common.rpc.supports.handler.grpc;
 
 import cn.hutool.core.util.StrUtil;
 
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties.ThreadPoolConfig;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties.ThreadPoolConfig;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.SnailDispatcherRequestHandler;
 import com.aizuda.snailjob.client.common.rpc.supports.http.HttpRequest;
 import com.aizuda.snailjob.client.common.rpc.supports.http.HttpResponse;

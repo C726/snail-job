@@ -1,9 +1,8 @@
 package com.aizuda.snailjob.client.solon.plugin.config;
 
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.core.Report;
 import com.aizuda.snailjob.client.core.Scanner;
-import com.aizuda.snailjob.client.core.callback.complete.RetryCompleteCallback;
 import com.aizuda.snailjob.client.core.callback.complete.SimpleRetryCompleteCallback;
 import com.aizuda.snailjob.client.core.client.SnailRetryEndPoint;
 import com.aizuda.snailjob.client.core.executor.RemoteCallbackExecutor;

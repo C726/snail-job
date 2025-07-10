@@ -339,7 +339,7 @@
         <module>snail-job-datasource</module>
         <module>snail-job-client-solon-plugin</module>
         <module>snail-job-client</module>
-        <module>snail-job-solon-client-demo</module>
+<!--        <module>snail-job-solon-client-demo</module>-->
         <module>snail-job-server-interface</module>
         <module>snail-job-server-starter</module>
     </modules>

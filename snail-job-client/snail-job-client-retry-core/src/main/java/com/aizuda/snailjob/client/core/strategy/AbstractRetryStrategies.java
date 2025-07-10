@@ -1,7 +1,7 @@
 package com.aizuda.snailjob.client.core.strategy;
 
 import com.aizuda.snailjob.client.common.cache.GroupVersionCache;
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.core.Report;
 import com.aizuda.snailjob.client.core.RetryExecutor;
 import com.aizuda.snailjob.client.core.RetryExecutorParameter;
@@ -25,7 +25,6 @@ import com.github.rholder.retry.WaitStrategy;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

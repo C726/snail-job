@@ -3,7 +3,7 @@ package com.aizuda.snailjob.client.common.rpc.server;
 import com.aizuda.snailjob.client.common.Lifecycle;
 import com.aizuda.snailjob.client.common.event.SnailServerStartFailedEvent;
 import com.aizuda.snailjob.client.common.exception.SnailJobClientException;
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.common.rpc.client.netty.NettyChannel;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.netty.NettyHttpServerHandler;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.SnailDispatcherRequestHandler;

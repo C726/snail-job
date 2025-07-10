@@ -2,9 +2,9 @@ package com.aizuda.snailjob.client.common.rpc.server;
 
 import com.aizuda.snailjob.client.common.Lifecycle;
 import com.aizuda.snailjob.client.common.exception.SnailJobClientException;
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties.RpcServerProperties;
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties.ThreadPoolConfig;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties.RpcServerProperties;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties.ThreadPoolConfig;
 import com.aizuda.snailjob.client.common.rpc.client.grpc.GrpcChannel;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.SnailDispatcherRequestHandler;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.grpc.UnaryRequestHandler;

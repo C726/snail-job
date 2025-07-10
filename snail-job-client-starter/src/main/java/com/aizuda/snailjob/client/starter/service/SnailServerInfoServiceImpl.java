@@ -1,7 +1,7 @@
 package com.aizuda.snailjob.client.starter.service;
 
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
-import com.aizuda.snailjob.client.common.properties.SnailServerInfoService;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
+import com.aizuda.snailjob.client.common.config.SnailServerInfoService;
 import com.aizuda.snailjob.common.core.context.SnailSpringContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.web.ServerProperties;

@@ -1,10 +1,9 @@
 package com.aizuda.snailjob.client.solon.plugin.config;
 
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
-import com.aizuda.snailjob.client.common.properties.SnailServerInfoService;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
+import com.aizuda.snailjob.client.common.config.SnailServerInfoService;
 import lombok.RequiredArgsConstructor;
 import org.noear.solon.Solon;
-import org.noear.solon.annotation.BindProps;
 import org.springframework.stereotype.Component;
 
 /**

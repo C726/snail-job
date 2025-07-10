@@ -1,4 +1,4 @@
-package com.aizuda.snailjob.client.common.properties;
+package com.aizuda.snailjob.client.common.config;
 
 /**
  * @author zc

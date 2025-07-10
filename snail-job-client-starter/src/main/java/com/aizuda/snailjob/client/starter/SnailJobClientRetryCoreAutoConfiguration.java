@@ -1,7 +1,7 @@
 package com.aizuda.snailjob.client.starter;
 
 
-import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.core.Report;
 import com.aizuda.snailjob.client.core.Scanner;
 import com.aizuda.snailjob.client.core.annotation.Retryable;
