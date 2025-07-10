@@ -44,7 +44,7 @@ public class WorkflowTimeoutCheckTask implements TimerTask<String> {
         workflowBatchHandler.stop(workflowTaskBatchId, JobOperationReasonEnum.TASK_EXECUTION_TIMEOUT.getReason());
 
         String reason = String.format("Timeout interruption. Workflow task batch ID:[%s]", workflowTaskBatchId);
-        SnailSpringContext.getContext().publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
+        SnailSpringContext.publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
                 .workflowTaskBatchId(workflowTaskBatchId)
                 .notifyScene(JobNotifySceneEnum.WORKFLOW_TASK_ERROR.getNotifyScene())
                 .reason(reason)

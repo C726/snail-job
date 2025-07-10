@@ -158,7 +158,7 @@ public class WorkflowBatchHandler {
                                 && JobOperationReasonEnum.WORKFLOW_NODE_CLOSED_SKIP_EXECUTION.getReason() != jobTaskBatch.getOperationReason()) {
                             taskStatus = JobTaskBatchStatusEnum.FAIL.getStatus();
 
-                            SnailSpringContext.getContext().publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
+                            SnailSpringContext.publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
                                     .workflowTaskBatchId(workflowTaskBatchId)
                                     .notifyScene(JobNotifySceneEnum.WORKFLOW_TASK_ERROR.getNotifyScene())
                                     .reason("Task execution failed jobTaskBatchId:" + jobTaskBatch.getId())
@@ -199,7 +199,7 @@ public class WorkflowBatchHandler {
                 () -> new SnailJobServerException("Stopping workflow batch failed. ID:[{}]",
                         workflowTaskBatchId));
 
-        SnailSpringContext.getContext().publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
+        SnailSpringContext.publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
                 .workflowTaskBatchId(workflowTaskBatchId)
                 .notifyScene(JobNotifySceneEnum.WORKFLOW_TASK_ERROR.getNotifyScene())
                 .reason("Stopping workflow batch failed")

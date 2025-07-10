@@ -18,8 +18,6 @@ import com.aizuda.snailjob.client.core.IdempotentIdGenerate;
 import com.aizuda.snailjob.client.core.callback.complete.RetryCompleteCallback;
 import com.aizuda.snailjob.client.core.callback.complete.SimpleRetryCompleteCallback;
 import com.aizuda.snailjob.client.core.generator.SimpleIdempotentIdGenerate;
-import org.springframework.stereotype.Component;
-
 import java.lang.annotation.*;
 import java.util.concurrent.TimeUnit;
 
@@ -32,9 +30,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Target({ElementType.TYPE, ElementType.ANNOTATION_TYPE})
 @Retention(RetentionPolicy.RUNTIME)
-@Inherited
 @Documented
-@Component
 public @interface ExecutorMethodRegister {
 
     /**

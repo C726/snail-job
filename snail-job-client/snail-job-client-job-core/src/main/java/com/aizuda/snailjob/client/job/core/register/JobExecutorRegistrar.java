@@ -2,8 +2,9 @@ package com.aizuda.snailjob.client.job.core.register;
 
 import com.aizuda.snailjob.client.common.Lifecycle;
 import com.aizuda.snailjob.client.common.RpcClient;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.common.exception.SnailJobClientException;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.common.properties.SnailServerInfoService;
 import com.aizuda.snailjob.client.common.rpc.client.RequestBuilder;
 import com.aizuda.snailjob.client.job.core.Scanner;
 import com.aizuda.snailjob.client.job.core.cache.JobExecutorInfoCache;
@@ -14,7 +15,6 @@ import com.aizuda.snailjob.common.core.enums.StatusEnum;
 import com.aizuda.snailjob.common.core.model.SnailJobRpcResult;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
 
 import java.util.*;
 
@@ -22,7 +22,6 @@ import java.util.*;
  * @author: opensnail
  * @date : 2022-02-10 09:12
  */
-@Component
 @RequiredArgsConstructor
 public class JobExecutorRegistrar implements Lifecycle {
     private final List<Scanner> scanners;

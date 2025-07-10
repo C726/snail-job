@@ -135,7 +135,7 @@ public class RequestClientActor extends AbstractActor {
             }
 
             taskExecuteFailure(realJobExecutorDTO, throwable.getMessage());
-            SnailSpringContext.getContext().publishEvent(
+            SnailSpringContext.publishEvent(
                     new JobTaskFailAlarmEvent(JobTaskFailAlarmEventDTO.builder()
                             .jobTaskBatchId(dispatchJobRequest.getTaskBatchId())
                             .reason(throwable.getMessage())

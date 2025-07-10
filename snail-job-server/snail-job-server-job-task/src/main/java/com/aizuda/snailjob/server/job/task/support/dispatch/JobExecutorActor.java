@@ -134,7 +134,7 @@ public class JobExecutorActor extends AbstractActor {
                     workflowBatchHandler.openNextNode(taskExecuteDTO);
 
                     // 无客户端节点-告警通知
-                    SnailSpringContext.getContext().publishEvent(
+                    SnailSpringContext.publishEvent(
                             new JobTaskFailAlarmEvent(JobTaskFailAlarmEventDTO.builder()
                                     .jobTaskBatchId(taskExecute.getTaskBatchId())
                                     .reason(JobNotifySceneEnum.JOB_NO_CLIENT_NODES_ERROR.getDesc())
@@ -241,7 +241,7 @@ public class JobExecutorActor extends AbstractActor {
                 () -> new SnailJobServerException("Updating task failed"));
 
         if (JobTaskBatchStatusEnum.NOT_SUCCESS.contains(taskStatus)) {
-            SnailSpringContext.getContext().publishEvent(
+            SnailSpringContext.publishEvent(
                     new JobTaskFailAlarmEvent(JobTaskFailAlarmEventDTO.builder()
                             .jobTaskBatchId(taskExecute.getTaskBatchId())
                             .reason(JobOperationReasonEnum.TASK_EXECUTION_ERROR.getDesc())

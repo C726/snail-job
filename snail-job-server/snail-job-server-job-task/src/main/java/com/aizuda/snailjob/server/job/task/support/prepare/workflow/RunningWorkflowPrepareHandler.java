@@ -61,7 +61,7 @@ public class RunningWorkflowPrepareHandler extends AbstractWorkflowPrePareHandle
 
                 // 超时停止任务
                 String reason = String.format("Task execution timeout. Workflow task batch ID:[%s] Delay:[%s] Executor timeout:[%s]", prepare.getWorkflowTaskBatchId(), delay, DateUtils.toEpochMilli(prepare.getExecutorTimeout()));
-                SnailSpringContext.getContext().publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
+                SnailSpringContext.publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
                         .workflowTaskBatchId(prepare.getWorkflowTaskBatchId())
                         .notifyScene(JobNotifySceneEnum.WORKFLOW_TASK_ERROR.getNotifyScene())
                         .reason(reason)

@@ -70,7 +70,7 @@ public abstract class AbstractJobExecutorResultHandler implements JobExecutorRes
         int taskBatchStatus;
         if (failCount > 0) {
             taskBatchStatus = JobTaskBatchStatusEnum.FAIL.getStatus();
-            SnailSpringContext.getContext().publishEvent(
+            SnailSpringContext.publishEvent(
                     new JobTaskFailAlarmEvent(JobTaskFailAlarmEventDTO.builder()
                             .jobTaskBatchId(context.getTaskBatchId())
                             .reason(context.getMessage())

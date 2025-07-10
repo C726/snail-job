@@ -2,15 +2,15 @@ package com.aizuda.snailjob.client.common.log.report;
 
 import com.aizuda.snailjob.client.common.Lifecycle;
 import com.aizuda.snailjob.client.common.LogReport;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
 import com.aizuda.snailjob.client.common.window.SlidingRingWindow;
 import com.aizuda.snailjob.common.core.window.Listener;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.aizuda.snailjob.common.log.dto.LogContentDTO;
 import com.aizuda.snailjob.server.model.dto.LogTaskDTO;
 import com.google.common.collect.Lists;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
@@ -21,10 +21,12 @@ import java.util.Objects;
  * @date 2024-03-20 22:56:53
  * @since 3.2.0
  */
-public abstract class AbstractLogReport<T extends LogTaskDTO> implements Lifecycle, InitializingBean, LogReport {
+@RequiredArgsConstructor
+public abstract class AbstractLogReport<T extends LogTaskDTO> implements Lifecycle, LogReport {
 
-    @Autowired
-    private SnailJobProperties snailJobProperties;
+
+    private final SnailJobProperties snailJobProperties;
+
     private SlidingRingWindow<LogTaskDTO> slidingWindow;
 
     @Override
@@ -59,8 +61,8 @@ public abstract class AbstractLogReport<T extends LogTaskDTO> implements Lifecyc
         SnailJobLog.LOCAL.info("AsyncReport Log has been shutdown");
     }
 
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        LogReportFactory.add(this);
+    public void addLogReportFactory(AbstractLogReport report){
+        LogReportFactory.add(report);
     }
+
 }

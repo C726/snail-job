@@ -1,14 +1,13 @@
 package com.aizuda.snailjob.client.common.rpc.server;
 
 import com.aizuda.snailjob.client.common.Lifecycle;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.common.event.SnailServerStartFailedEvent;
 import com.aizuda.snailjob.client.common.exception.SnailJobClientException;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
 import com.aizuda.snailjob.client.common.rpc.client.netty.NettyChannel;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.netty.NettyHttpServerHandler;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.SnailDispatcherRequestHandler;
 import com.aizuda.snailjob.common.core.context.SnailSpringContext;
-import com.aizuda.snailjob.common.core.enums.RpcTypeEnum;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
@@ -24,7 +23,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
 
 /**
  * netty server
@@ -86,7 +84,7 @@ public class SnailNettyHttpServer implements Runnable, Lifecycle {
             SnailJobLog.LOCAL.error("--------> snail-job client remoting server error.", e);
             started = false;
             // Snail Netty Server 未启动
-            SnailSpringContext.getContext().publishEvent(new SnailServerStartFailedEvent());
+            SnailSpringContext.publishEvent(new SnailServerStartFailedEvent());
             throw new SnailJobClientException("snail-job client server start error");
         } finally {
             // 当服务器正常关闭时，关闭EventLoopGroups以释放资源。

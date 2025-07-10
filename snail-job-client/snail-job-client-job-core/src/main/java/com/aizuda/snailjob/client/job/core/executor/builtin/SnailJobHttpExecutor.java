@@ -1,6 +1,7 @@
 package com.aizuda.snailjob.client.job.core.executor.builtin;
 
 
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
 import com.aizuda.snailjob.client.job.core.annotation.JobExecutor;
 import com.aizuda.snailjob.client.job.core.dto.JobArgs;
 import com.aizuda.snailjob.client.model.ExecuteResult;
@@ -12,9 +13,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-@Component
+
 @JobExecutor(name = "snailJobHttpExecutor")
 public class SnailJobHttpExecutor extends AbstractHttpExecutor {
+
+    public  SnailJobHttpExecutor(SnailJobProperties jobProperties){
+        super(jobProperties);
+    }
 
     public ExecuteResult jobExecute(JobArgs jobArgs) {
         Object jobParams = jobArgs.getJobParams();
@@ -27,5 +32,6 @@ public class SnailJobHttpExecutor extends AbstractHttpExecutor {
         httpParams.setHeaders(headers);
         return process(httpParams);
     }
+
 
 }

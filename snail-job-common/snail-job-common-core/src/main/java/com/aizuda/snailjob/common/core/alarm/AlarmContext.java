@@ -1,7 +1,8 @@
 package com.aizuda.snailjob.common.core.alarm;
 
+import io.netty.util.internal.logging.MessageFormatter;
 import lombok.Data;
-import org.slf4j.helpers.MessageFormatter;
+
 
 /**
  * @author: opensnail

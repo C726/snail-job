@@ -12,14 +12,12 @@ import java.lang.annotation.*;
  */
 @Target({ElementType.METHOD, ElementType.TYPE, ElementType.ANNOTATION_TYPE})
 @Retention(RetentionPolicy.RUNTIME)
-@Inherited
 @Documented
-@Component
 public @interface SnailEndPoint {
 
     /**
      * Alias for {@link Component#value}.
      */
-    @AliasFor(annotation = Component.class)
+
     String value() default "";
 }

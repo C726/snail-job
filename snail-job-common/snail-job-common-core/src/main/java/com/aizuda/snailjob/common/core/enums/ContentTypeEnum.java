@@ -2,7 +2,7 @@ package com.aizuda.snailjob.common.core.enums;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import org.springframework.http.MediaType;
+
 
 /**
  * @author: xiaowoniu
@@ -13,11 +13,17 @@ import org.springframework.http.MediaType;
 @Getter
 public enum ContentTypeEnum {
 
-    JSON(1, MediaType.APPLICATION_JSON),
-    FORM(2, MediaType.APPLICATION_FORM_URLENCODED);
+    JSON(1, "application/json","application","json"),
+    FORM(2, "application/x-www-form-urlencoded","application","x-www-form-urlencoded");
 
-    private final Integer type;
-    private final MediaType mediaType;
+    private  Integer type;
+    private  String mediaType;
+    private  String typeName;
+    private  String subType;
+
+    ContentTypeEnum(Integer type) {
+        this.type = type;
+    }
 
     public static ContentTypeEnum valueOf(Integer type) {
         for (ContentTypeEnum contentTypeEnum : values()) {
@@ -28,4 +34,5 @@ public enum ContentTypeEnum {
 
         return ContentTypeEnum.JSON;
     }
+
 }

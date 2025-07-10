@@ -1,7 +1,7 @@
 package com.aizuda.snailjob.client.core.strategy;
 
 import com.aizuda.snailjob.client.common.cache.GroupVersionCache;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
 import com.aizuda.snailjob.client.core.Report;
 import com.aizuda.snailjob.client.core.RetryExecutor;
 import com.aizuda.snailjob.client.core.RetryExecutorParameter;
@@ -23,6 +23,7 @@ import com.github.rholder.retry.Retryer;
 import com.github.rholder.retry.StopStrategy;
 import com.github.rholder.retry.WaitStrategy;
 import com.google.common.collect.Lists;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -41,6 +42,7 @@ import static com.aizuda.snailjob.common.core.constant.SystemConstants.YYYY_MM_D
  * @date : 2022-03-04 14:40
  */
 @Slf4j
+@RequiredArgsConstructor
 public abstract class AbstractRetryStrategies implements RetryStrategy {
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(YYYY_MM_DD_HH_MM_SS);
     private static final String TEXT_MESSAGE_FORMATTER =
@@ -53,10 +55,9 @@ public abstract class AbstractRetryStrategies implements RetryStrategy {
 
     private final List<SnailJobListener> snailJobListeners = SnailRetrySpiLoader.loadSnailJobListener();
 
-    @Autowired
-    private List<Report> reports;
-    @Autowired
-    private SnailJobProperties snailJobProperties;
+    private  final  List<Report> reports;
+
+    private final SnailJobProperties snailJobProperties;
 
     @Override
     public RetryerResultContext openRetry(String sceneName, String executorClassName, Object[] params) {

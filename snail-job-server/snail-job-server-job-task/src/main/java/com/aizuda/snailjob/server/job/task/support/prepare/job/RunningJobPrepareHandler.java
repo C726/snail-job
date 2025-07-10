@@ -66,7 +66,7 @@ public class RunningJobPrepareHandler extends AbstractJobPrepareHandler {
                 stopJobContext.setNeedUpdateTaskStatus(Boolean.TRUE);
                 instanceInterrupt.stop(stopJobContext);
 
-                SnailSpringContext.getContext().publishEvent(
+                SnailSpringContext.publishEvent(
                         JobTaskFailAlarmEventDTO.builder()
                                 .jobTaskBatchId(prepare.getTaskBatchId())
                                 .build());

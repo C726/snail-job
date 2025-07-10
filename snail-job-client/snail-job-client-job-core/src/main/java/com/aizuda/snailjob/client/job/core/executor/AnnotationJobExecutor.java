@@ -14,7 +14,7 @@ import org.springframework.util.ReflectionUtils;
  * @date 2023-09-27 22:20:36
  * @since 2.4.0
  */
-@Component
+
 public class AnnotationJobExecutor extends AbstractJobExecutor {
 
     @Override

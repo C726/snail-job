@@ -24,7 +24,7 @@ import java.util.Optional;
  * @date 2024-06-26 22:20:36
  * @since sj_1.1.0
  */
-@Component
+
 public class AnnotationMapReduceJobExecutor extends AbstractMapReduceExecutor {
 
     @Override

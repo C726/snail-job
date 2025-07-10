@@ -1,14 +1,12 @@
 package com.aizuda.snailjob.client.core.report;
 
 import com.aizuda.snailjob.client.common.Lifecycle;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
 import com.aizuda.snailjob.client.common.window.SlidingRingWindow;
 import com.aizuda.snailjob.client.core.retryer.RetryerInfo;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.aizuda.snailjob.server.model.dto.RetryTaskDTO;
 import com.google.common.collect.Lists;
-import org.springframework.stereotype.Component;
-
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
@@ -21,9 +19,16 @@ import java.util.concurrent.TimeUnit;
  * @date 2023-05-15
  * @since 1.3.0
  */
-@Component
+
 public class AsyncReport extends AbstractReport implements Lifecycle {
+
+
     private SlidingRingWindow<RetryTaskDTO> slidingWindow;
+
+   public  AsyncReport (SnailJobProperties jobProperties){
+             super(jobProperties);
+   }
+
 
     @Override
     public boolean supports(boolean async) {

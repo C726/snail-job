@@ -1,6 +1,7 @@
 package com.aizuda.snailjob.common.core.exception;
 
-import org.slf4j.helpers.MessageFormatter;
+
+import io.netty.util.internal.logging.MessageFormatter;
 
 /**
  * 异常信息
