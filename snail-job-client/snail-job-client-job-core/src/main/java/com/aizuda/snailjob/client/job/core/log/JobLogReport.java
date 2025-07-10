@@ -2,9 +2,11 @@ package com.aizuda.snailjob.client.job.core.log;
 
 import com.aizuda.snailjob.client.common.log.report.AbstractLogReport;
 import com.aizuda.snailjob.client.common.log.support.SnailJobLogManager;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
 import com.aizuda.snailjob.common.log.dto.LogContentDTO;
 import com.aizuda.snailjob.common.log.enums.LogTypeEnum;
 import com.aizuda.snailjob.server.model.dto.JobLogTaskDTO;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -12,8 +14,12 @@ import org.springframework.stereotype.Component;
  * @date 2024-03-20 23:25:24
  * @since 3.2.0
  */
-@Component
+
 public class JobLogReport extends AbstractLogReport<JobLogTaskDTO> {
+
+    public  JobLogReport (SnailJobProperties snailJobProperties){
+        super(snailJobProperties);
+    }
 
     @Override
     public boolean supports() {

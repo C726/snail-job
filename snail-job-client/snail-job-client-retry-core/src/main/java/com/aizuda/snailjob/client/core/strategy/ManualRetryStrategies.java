@@ -1,5 +1,7 @@
 package com.aizuda.snailjob.client.core.strategy;
 
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.core.Report;
 import com.aizuda.snailjob.client.core.RetryExecutor;
 import com.aizuda.snailjob.client.core.RetryExecutorParameter;
 import com.aizuda.snailjob.client.core.intercepter.RetrySiteSnapshot;
@@ -24,9 +26,14 @@ import java.util.function.Consumer;
  * @author: opensnail
  * @date : 2023-05-15 18:19
  */
-@Component
+
 @Slf4j
 public class ManualRetryStrategies extends AbstractRetryStrategies {
+
+    public ManualRetryStrategies(List<Report> reports, SnailJobProperties snailJobProperties) {
+        super(reports,snailJobProperties);
+    }
+
 
     @Override
     protected void setStage() {

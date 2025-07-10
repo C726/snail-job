@@ -3,12 +3,13 @@ package com.aizuda.snailjob.common.core.enums;
 import com.google.common.collect.Sets;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import org.springframework.lang.NonNull;
+
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import lombok.NonNull;
 
 /**
  * 重试任务状态终态枚举

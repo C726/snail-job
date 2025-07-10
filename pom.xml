@@ -88,6 +88,12 @@
                 <version>${revision}</version>
             </dependency>
 
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-client-solon-plugin</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!--      SnailJob datasource      -->
             <dependency>
                 <groupId>com.aizuda</groupId>
@@ -331,7 +337,9 @@
         <module>snail-job-server-dispatcher</module>
         <module>snail-job-client-starter</module>
         <module>snail-job-datasource</module>
+        <module>snail-job-client-solon-plugin</module>
         <module>snail-job-client</module>
+        <module>snail-job-solon-client-demo</module>
         <module>snail-job-server-interface</module>
         <module>snail-job-server-starter</module>
     </modules>

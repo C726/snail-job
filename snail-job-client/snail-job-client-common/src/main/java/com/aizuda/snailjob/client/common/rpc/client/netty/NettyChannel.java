@@ -4,8 +4,9 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.aizuda.snailjob.client.common.cache.GroupVersionCache;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.common.exception.SnailJobRemoteException;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.common.properties.SnailServerInfoService;
 import com.aizuda.snailjob.common.core.constant.SystemConstants;
 import com.aizuda.snailjob.common.core.context.SnailSpringContext;
 import com.aizuda.snailjob.common.core.enums.HeadersEnum;
@@ -15,8 +16,6 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.http.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.web.ServerProperties;
-
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
@@ -76,9 +75,8 @@ public class NettyChannel {
      * @return port
      */
     public static int getServerPort() {
-        SnailJobProperties snailJobProperties = SnailSpringContext.getContext().getBean(SnailJobProperties.class);
+        SnailJobProperties snailJobProperties = SnailSpringContext.getBean(SnailJobProperties.class);
         SnailJobProperties.ServerConfig serverConfig = snailJobProperties.getServer();
-
         String port = System.getProperty(SNAIL_JOB_SERVER_PORT);
         if (StrUtil.isBlank(port)) {
             System.setProperty(SNAIL_JOB_SERVER_PORT, String.valueOf(serverConfig.getPort()));
@@ -93,7 +91,9 @@ public class NettyChannel {
      * @return host
      */
     public static String getServerHost() {
-        SnailJobProperties snailJobProperties = SnailSpringContext.getBean(SnailJobProperties.class);
+        SnailJobProperties snailJobProperties =
+            Objects.requireNonNull(SnailSpringContext.getBean(
+                SnailJobProperties.class));
         SnailJobProperties.ServerConfig serverConfig = snailJobProperties.getServer();
 
         String host = System.getProperty(SNAIL_JOB_SERVER_HOST);
@@ -110,8 +110,8 @@ public class NettyChannel {
      * @return 客户端IP
      */
     public static String getClientHost() {
-        SnailJobProperties snailJobProperties = SnailSpringContext.getBean(SnailJobProperties.class);
-
+        SnailJobProperties snailJobProperties = Objects.requireNonNull(SnailSpringContext.getBean(
+            SnailJobProperties.class));
         String host = snailJobProperties.getHost();
         // 获取客户端指定的IP地址
         if (StrUtil.isBlank(host)) {
@@ -127,13 +127,14 @@ public class NettyChannel {
      * @return port 端口
      */
     public static Integer getClientPort() {
-        SnailJobProperties snailJobProperties = SnailSpringContext.getBean(SnailJobProperties.class);
-        ServerProperties serverProperties = SnailSpringContext.getBean(ServerProperties.class);
-
+        SnailJobProperties snailJobProperties = Objects.requireNonNull(SnailSpringContext.getBean(
+            SnailJobProperties.class));
         Integer port = snailJobProperties.getPort();
         // 获取客户端指定的端口
         if (Objects.isNull(port)) {
-            port = Optional.ofNullable(serverProperties.getPort()).orElse(PORT);
+            port = Optional.ofNullable(
+                Objects.requireNonNull(SnailSpringContext.getBean(
+                    SnailJobProperties.class)).getPort()).orElse(PORT);
             snailJobProperties.setPort(port);
             SnailJobLog.LOCAL.info("snail job client port :{}", port);
         } else if (port.equals(RANDOM_CLIENT_PORT)) {
@@ -212,8 +213,8 @@ public class NettyChannel {
         FullHttpRequest request = new DefaultFullHttpRequest(
                 HttpVersion.HTTP_1_1, method, url, Unpooled.wrappedBuffer(body.getBytes(StandardCharsets.UTF_8)));
 
-        SnailJobProperties snailJobProperties = SnailSpringContext.getBean(SnailJobProperties.class);
-
+        SnailJobProperties snailJobProperties = Objects.requireNonNull(SnailSpringContext.getBean(
+            SnailJobProperties.class));
         // server配置不能为空
         SnailJobProperties.ServerConfig serverConfig = snailJobProperties.getServer();
         if (Objects.isNull(serverConfig)) {

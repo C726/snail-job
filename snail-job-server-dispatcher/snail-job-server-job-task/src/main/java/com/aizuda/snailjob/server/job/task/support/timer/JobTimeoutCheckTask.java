@@ -70,7 +70,7 @@ public class JobTimeoutCheckTask implements TimerTask<String> {
         instanceInterrupt.stop(stopJobContext);
 
         String reason = "Timeout interruption. Task batch ID:[" + taskBatchId + "]";
-        SnailSpringContext.getContext().publishEvent(
+        SnailSpringContext.publishEvent(
                 new JobTaskFailAlarmEvent(JobTaskFailAlarmEventDTO.builder()
                         .jobTaskBatchId(taskBatchId)
                         .reason(reason)

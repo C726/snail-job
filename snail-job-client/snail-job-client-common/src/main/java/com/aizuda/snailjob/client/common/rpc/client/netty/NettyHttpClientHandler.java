@@ -60,7 +60,7 @@ public class NettyHttpClientHandler extends SimpleChannelInboundHandler<FullHttp
         ctx.channel().eventLoop().schedule(() -> {
             try {
                 // 抛出重连事件
-                SnailSpringContext.getContext().publishEvent(new SnailChannelReconnectEvent());
+                SnailSpringContext.publishEvent(new SnailChannelReconnectEvent());
                 nettyHttpConnectClient.reconnect();
             } catch (Exception e) {
                 SnailJobLog.LOCAL.error("reconnect error ", e);

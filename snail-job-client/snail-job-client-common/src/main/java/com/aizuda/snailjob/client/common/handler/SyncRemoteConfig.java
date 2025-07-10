@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit;
  * @date : 2024-05-08
  * @since : sj_1.0.0
  */
-@Component
+
 public class SyncRemoteConfig implements Lifecycle {
     private static RpcClient CLIENT;
     private static final ScheduledExecutorService SCHEDULE_EXECUTOR = Executors.newSingleThreadScheduledExecutor(

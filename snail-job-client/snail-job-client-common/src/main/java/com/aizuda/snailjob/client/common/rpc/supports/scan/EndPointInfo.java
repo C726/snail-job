@@ -1,5 +1,7 @@
 package com.aizuda.snailjob.client.common.rpc.supports.scan;
 
+
+
 import com.aizuda.snailjob.client.common.rpc.client.RequestMethod;
 import lombok.Builder;
 import lombok.Data;

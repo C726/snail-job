@@ -1,7 +1,10 @@
 package com.aizuda.snailjob.client.core.strategy;
 
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.core.Report;
 import com.aizuda.snailjob.client.core.RetryExecutor;
 import com.aizuda.snailjob.client.core.RetryExecutorParameter;
+import com.aizuda.snailjob.client.core.event.SnailJobListener;
 import com.aizuda.snailjob.client.core.exception.SnailRetryClientException;
 import com.aizuda.snailjob.client.core.intercepter.RetrySiteSnapshot;
 import com.aizuda.snailjob.client.core.retryer.RetryType;
@@ -26,9 +29,14 @@ import java.util.function.Consumer;
  * @date : 2022-03-03 14:38
  * @since 1.3.0
  */
-@Component
+
 @Slf4j
 public class LocalRetryStrategies extends AbstractRetryStrategies {
+
+    public LocalRetryStrategies(List<Report> reports, SnailJobProperties snailJobProperties) {
+        super(reports,snailJobProperties);
+    }
+
 
     @Override
     public boolean supports(int stage, RetryType retryType) {

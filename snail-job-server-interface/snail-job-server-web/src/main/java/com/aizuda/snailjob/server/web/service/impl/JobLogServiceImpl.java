@@ -74,7 +74,7 @@ public class JobLogServiceImpl implements JobLogService {
                     WsSendEvent sendEvent = new WsSendEvent(this);
                     sendEvent.setSid(sid);
                     sendEvent.setMessage(JsonUtil.toJsonString(logContent));
-                    SnailSpringContext.getContext().publishEvent(sendEvent);
+                    SnailSpringContext.publishEvent(sendEvent);
                 }
             }
 
@@ -98,7 +98,7 @@ public class JobLogServiceImpl implements JobLogService {
             WsSendEvent sendEvent = new WsSendEvent(this);
             sendEvent.setMessage("END");
             sendEvent.setSid(sid);
-            SnailSpringContext.getContext().publishEvent(sendEvent);
+            SnailSpringContext.publishEvent(sendEvent);
         } else {
             // 覆盖作为下次查询的起始条件
             queryVO.setStartRealTime(lastRealTime);

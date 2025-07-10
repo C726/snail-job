@@ -68,7 +68,7 @@ public class LogServer {
         requestVO.setSceneEnum(WebSocketSceneEnum.valueOf(scene));
         requestVO.setMessage(message);
         requestVO.setSid(sid);
-        SnailSpringContext.getContext().publishEvent(requestVO);
+        SnailSpringContext.publishEvent(requestVO);
     }
 
 

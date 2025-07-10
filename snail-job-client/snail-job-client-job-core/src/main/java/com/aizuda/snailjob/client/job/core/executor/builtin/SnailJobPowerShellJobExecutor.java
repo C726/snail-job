@@ -7,7 +7,7 @@ import com.aizuda.snailjob.client.model.ExecuteResult;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
 import org.springframework.stereotype.Component;
 
-@Component
+
 @JobExecutor(name = "snailJobPowerShellJobExecutor")
 public class SnailJobPowerShellJobExecutor extends AbstractPowerShellExecutor {
 

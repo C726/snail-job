@@ -1,5 +1,7 @@
 package com.aizuda.snailjob.client.core.strategy;
 
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.core.Report;
 import com.aizuda.snailjob.client.core.RetryExecutor;
 import com.aizuda.snailjob.client.core.RetryExecutorParameter;
 import com.aizuda.snailjob.client.core.intercepter.RetrySiteSnapshot;
@@ -25,13 +27,17 @@ import java.util.function.Consumer;
  * @date : 2022-03-03 14:38
  * @since 1.3.0
  */
-@Component
+
 @Slf4j
 public class RemoteRetryStrategies extends AbstractRetryStrategies {
 
     @Override
     public boolean supports(int stage, RetryType retryType) {
         return RetrySiteSnapshot.EnumStage.REMOTE.getStage() == stage;
+    }
+
+    public RemoteRetryStrategies(List<Report> reports, SnailJobProperties snailJobProperties) {
+        super(reports,snailJobProperties);
     }
 
     @Override

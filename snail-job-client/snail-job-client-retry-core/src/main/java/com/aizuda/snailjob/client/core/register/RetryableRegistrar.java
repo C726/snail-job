@@ -5,6 +5,7 @@ import com.aizuda.snailjob.client.core.Scanner;
 import com.aizuda.snailjob.client.core.cache.RetryerInfoCache;
 import com.aizuda.snailjob.client.core.exception.SnailRetryClientException;
 import com.aizuda.snailjob.client.core.retryer.RetryerInfo;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -15,11 +16,11 @@ import java.util.Objects;
  * @author: opensnail
  * @date : 2022-02-10 09:12
  */
-@Component
+@RequiredArgsConstructor
 public class RetryableRegistrar implements Lifecycle {
 
-    @Autowired
-    private List<Scanner> scanners;
+
+    private  final  List<Scanner> scanners;
 
     public void registerRetryHandler(RetryerInfo retryerInfo) {
 

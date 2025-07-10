@@ -2,8 +2,6 @@ package com.aizuda.snailjob.client.job.core.cache;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
-import org.springframework.stereotype.Component;
-
 import java.text.MessageFormat;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,9 +15,9 @@ import java.util.function.Supplier;
  * @date : 2023-09-27 17:12
  * @since : 2.4.0
  */
-@Component
+
 @Slf4j
-public class ThreadPoolCache {
+public class    ThreadPoolCache {
     private static final ConcurrentHashMap<Long, ThreadPoolExecutor> CACHE_THREAD_POOL = new ConcurrentHashMap<>();
 
     public static ThreadPoolExecutor createThreadPool(Long taskBatchId, int parallelNum) {
