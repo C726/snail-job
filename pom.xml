@@ -20,7 +20,7 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <revision>1.6.0</revision>
+        <revision>1.0.0-solon</revision>
         <skipTests>true</skipTests>
 
         <netty-all.version>4.1.119.Final</netty-all.version>
@@ -334,14 +334,14 @@
 
     <modules>
         <module>snail-job-common</module>
-        <module>snail-job-server-dispatcher</module>
+<!--        <module>snail-job-server-dispatcher</module>-->
         <module>snail-job-client-starter</module>
-        <module>snail-job-datasource</module>
+<!--        <module>snail-job-datasource</module>-->
         <module>snail-job-client-solon-plugin</module>
         <module>snail-job-client</module>
-        <module>snail-job-solon-client-demo</module>
-        <module>snail-job-server-interface</module>
-        <module>snail-job-server-starter</module>
+<!--        <module>snail-job-solon-client-demo</module>-->
+<!--        <module>snail-job-server-interface</module>-->
+<!--        <module>snail-job-server-starter</module>-->
     </modules>
     <packaging>pom</packaging>
 
