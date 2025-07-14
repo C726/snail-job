@@ -27,7 +27,7 @@ public class DemoteJob {
      * @param jobArgs
      * @return
      */
-    @JobExecutor(name = "test3")
+    @JobExecutor(name = "test")
     public ExecuteResult test3(JobArgs jobArgs) {
         System.out.println("123123");
         SnailJobLog.LOCAL.info("测试本地日志 ", JsonUtil.toJsonString(jobArgs));

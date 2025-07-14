@@ -21,35 +21,10 @@
         <!--   solon     -->
         <dependency>
             <groupId>org.noear</groupId>
-            <artifactId>solon-expression</artifactId>
+            <artifactId>solon</artifactId>
             <scope>compile</scope>
             <version>${solon.version}</version>
         </dependency>
-        <dependency>
-            <groupId>org.noear</groupId>
-            <artifactId>solon-web</artifactId>
-            <scope>compile</scope>
-            <version>${solon.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.noear</groupId>
-            <artifactId>solon-logging-logback</artifactId>
-            <scope>compile</scope>
-            <version>${solon.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.noear</groupId>
-            <artifactId>solon-logging-log4j2</artifactId>
-            <version>${solon.version}</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.noear</groupId>
-            <artifactId>solon-serialization-jackson</artifactId>
-            <version>${solon.version}</version>
-            <scope>compile</scope>
-        </dependency>
-
         <!--    preprocessor    -->
         <dependency>
             <groupId>org.projectlombok</groupId>
