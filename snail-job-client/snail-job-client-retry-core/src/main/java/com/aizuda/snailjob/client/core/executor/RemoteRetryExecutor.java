@@ -24,7 +24,6 @@ import java.util.Objects;
  * @author opensnail
  * @date 2025-02-11
  */
-@Component
 @RequiredArgsConstructor
 public class RemoteRetryExecutor {
     private final RetryStrategy remoteRetryStrategies;

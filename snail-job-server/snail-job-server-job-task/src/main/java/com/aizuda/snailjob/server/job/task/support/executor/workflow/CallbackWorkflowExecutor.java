@@ -19,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
@@ -83,7 +84,8 @@ public class CallbackWorkflowExecutor extends AbstractWorkflowExecutor {
 
         HttpHeaders requestHeaders = new HttpHeaders();
         requestHeaders.set(SystemConstants.SECRET, decisionConfig.getSecret());
-        requestHeaders.setContentType(ContentTypeEnum.valueOf(decisionConfig.getContentType()).getMediaType());
+        ContentTypeEnum contentTypeEnum = ContentTypeEnum.valueOf(decisionConfig.getContentType());
+        requestHeaders.setContentType(new MediaType(contentTypeEnum.getTypeName(),contentTypeEnum.getSubType()));
         // 设置回调超时时间
         requestHeaders.set(RequestInterceptor.TIMEOUT_TIME, CALLBACK_TIMEOUT);
 
@@ -115,7 +117,7 @@ public class CallbackWorkflowExecutor extends AbstractWorkflowExecutor {
             }
 
             message = throwable.getMessage();
-            SnailSpringContext.getContext().publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
+            SnailSpringContext.publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
                     .workflowTaskBatchId(context.getWorkflowTaskBatchId())
                     .notifyScene(JobNotifySceneEnum.WORKFLOW_TASK_ERROR.getNotifyScene())
                     .reason(message)

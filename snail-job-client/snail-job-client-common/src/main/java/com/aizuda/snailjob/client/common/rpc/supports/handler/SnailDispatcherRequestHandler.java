@@ -5,8 +5,8 @@ import cn.hutool.core.net.url.UrlBuilder;
 import cn.hutool.core.util.ServiceLoaderUtil;
 import com.aizuda.snailjob.client.common.HandlerInterceptor;
 import com.aizuda.snailjob.client.common.cache.EndPointInfoCache;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.common.exception.SnailJobClientException;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
 import com.aizuda.snailjob.client.common.rpc.client.RequestMethod;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.grpc.GrpcRequest;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.netty.NettyHttpRequest;
@@ -26,7 +26,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
 import org.springframework.util.ReflectionUtils;
 
 import java.lang.reflect.Method;
@@ -40,9 +39,10 @@ import java.util.stream.Collectors;
  * @date : 2024-04-12
  * @since : 3.3.0
  */
-@Component
+
 @RequiredArgsConstructor
 public class SnailDispatcherRequestHandler {
+
     private final SnailJobProperties snailJobProperties;
 
     public SnailJobRpcResult dispatch(NettyHttpRequest request) {

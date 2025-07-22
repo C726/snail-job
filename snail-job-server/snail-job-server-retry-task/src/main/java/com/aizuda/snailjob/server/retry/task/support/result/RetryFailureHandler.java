@@ -102,7 +102,7 @@ public class RetryFailureHandler extends AbstractRetryResultHandler {
             RetryTaskFailAlarmEventDTO retryTaskFailAlarmEventDTO =
                     RetryTaskConverter.INSTANCE.toRetryTaskFailAlarmEventDTO(
                             retry, context.getExceptionMsg(), RETRY_TASK_FAIL_ERROR.getNotifyScene());
-            SnailSpringContext.getContext().publishEvent(new RetryTaskFailAlarmEvent(retryTaskFailAlarmEventDTO));
+            SnailSpringContext.publishEvent(new RetryTaskFailAlarmEvent(retryTaskFailAlarmEventDTO));
 
             return null;
         });

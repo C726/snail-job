@@ -219,7 +219,7 @@ public class CleanerSchedule extends AbstractSchedule implements Lifecycle {
                         .in(Retry::getId, StreamUtils.toList(retries, RetryPartitionTask::getId))),
                 () -> new SnailJobServerException("Failed to delete retry data [{}]", JsonUtil.toJsonString(retries)));
 
-        SnailSpringContext.getContext().publishEvent(new RetryTaskFailDeadLetterAlarmEvent(
+        SnailSpringContext.publishEvent(new RetryTaskFailDeadLetterAlarmEvent(
                 RetryTaskConverter.INSTANCE.toRetryTaskFailDeadLetterAlarmEventDTO(retryDeadLetters)
         ));
     }

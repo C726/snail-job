@@ -1,10 +1,11 @@
 package com.aizuda.snailjob.common.core.enums;
 
 import lombok.Getter;
-import org.springframework.lang.NonNull;
+
 
 import java.util.List;
 import java.util.Objects;
+import lombok.NonNull;
 
 /**
  * 重试状态终态枚举

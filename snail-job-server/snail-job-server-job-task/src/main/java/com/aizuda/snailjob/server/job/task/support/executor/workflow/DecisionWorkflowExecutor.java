@@ -98,7 +98,7 @@ public class DecisionWorkflowExecutor extends AbstractWorkflowExecutor {
                     jobTaskStatus = JobTaskStatusEnum.FAIL.getStatus();
                     message = e.getMessage();
 
-                    SnailSpringContext.getContext().publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
+                    SnailSpringContext.publishEvent(new WorkflowTaskFailAlarmEvent(WorkflowTaskFailAlarmEventDTO.builder()
                             .workflowTaskBatchId(context.getWorkflowTaskBatchId())
                             .notifyScene(JobNotifySceneEnum.WORKFLOW_TASK_ERROR.getNotifyScene())
                             .reason(message)

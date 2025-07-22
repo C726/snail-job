@@ -1,7 +1,8 @@
 package com.aizuda.snailjob.client.core.report;
 
 import cn.hutool.core.lang.Assert;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties;
+
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
 import com.aizuda.snailjob.client.core.IdempotentIdGenerate;
 import com.aizuda.snailjob.client.core.Report;
 import com.aizuda.snailjob.client.core.RetryArgSerializer;
@@ -14,6 +15,7 @@ import com.aizuda.snailjob.common.core.expression.ExpressionEngine;
 import com.aizuda.snailjob.common.core.model.IdempotentIdContext;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.aizuda.snailjob.server.model.dto.RetryTaskDTO;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.ReflectionUtils;
@@ -28,9 +30,10 @@ import java.lang.reflect.Method;
  * @since 1.3.0
  */
 @Slf4j
+@RequiredArgsConstructor
 public abstract class AbstractReport implements Report {
-    @Autowired
-    protected SnailJobProperties snailJobProperties;
+
+    protected final SnailJobProperties snailJobProperties;
 
     @Override
     public boolean report(String scene, final String targetClassName, final Object[] params) {

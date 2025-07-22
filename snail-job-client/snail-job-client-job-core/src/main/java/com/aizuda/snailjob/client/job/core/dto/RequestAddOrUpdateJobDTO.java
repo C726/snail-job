@@ -2,7 +2,6 @@ package com.aizuda.snailjob.client.job.core.dto;
 
 import com.aizuda.snailjob.client.job.core.handler.add.Add;
 import com.aizuda.snailjob.client.job.core.handler.update.Update;
-import com.aizuda.snailjob.client.job.core.handler.update.UpdateHandler;
 import com.aizuda.snailjob.common.core.enums.ExecutorTypeEnum;
 import com.aizuda.snailjob.common.core.enums.JobTaskTypeEnum;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
@@ -23,8 +22,7 @@ public class RequestAddOrUpdateJobDTO {
     private String jobName;
 
     /**
-     * 重试状态 0、关闭、1、开启
-     * {@link StatusEnum}
+     * 重试状态 0、关闭、1、开启 {@link StatusEnum}
      */
     @NotNull(message = "jobStatus cannot be null", groups = Add.class)
     private Integer jobStatus;
@@ -46,8 +44,7 @@ public class RequestAddOrUpdateJobDTO {
     private Integer routeKey;
 
     /**
-     * 执行器类型
-     * {@link ExecutorTypeEnum}
+     * 执行器类型 {@link ExecutorTypeEnum}
      */
     @NotNull(message = "executorType cannot be null", groups = Add.class)
     private Integer executorType;
@@ -95,8 +92,7 @@ public class RequestAddOrUpdateJobDTO {
     private Integer retryInterval;
 
     /**
-     * 任务类型
-     * {@link JobTaskTypeEnum}
+     * 任务类型 {@link JobTaskTypeEnum}
      */
     @NotNull(message = "taskType cannot be null", groups = Add.class)
     private Integer taskType;
@@ -113,8 +109,7 @@ public class RequestAddOrUpdateJobDTO {
     private String description;
 
     /**
-     * 标签
-     * json格式，如：{"key1":"value1","key2":"value2"}
+     * 标签 json格式，如：{"key1":"value1","key2":"value2"}
      */
     private String labels;
 }

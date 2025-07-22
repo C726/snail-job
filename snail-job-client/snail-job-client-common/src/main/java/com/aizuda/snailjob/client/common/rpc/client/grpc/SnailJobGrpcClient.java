@@ -1,10 +1,10 @@
 package com.aizuda.snailjob.client.common.rpc.client.grpc;
 
 import com.aizuda.snailjob.client.common.Lifecycle;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties.RpcClientProperties;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties.ThreadPoolConfig;
 import com.aizuda.snailjob.client.common.event.SnailChannelReconnectEvent;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties.RpcClientProperties;
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties.ThreadPoolConfig;
 import com.aizuda.snailjob.common.core.context.SnailSpringContext;
 import com.aizuda.snailjob.common.core.enums.RpcTypeEnum;
 import com.aizuda.snailjob.common.log.SnailJobLog;
@@ -12,9 +12,6 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.grpc.*;
 import io.grpc.netty.shaded.io.grpc.netty.NettyChannelBuilder;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
 
 import java.util.concurrent.*;
 
@@ -23,12 +20,12 @@ import java.util.concurrent.*;
  * @author: opensnail
  * @date : 2024-08-22
  */
-@Component
+
 @RequiredArgsConstructor
-@Order(Ordered.HIGHEST_PRECEDENCE)
 public class SnailJobGrpcClient implements Lifecycle {
     private ManagedChannel channel;
     private final SnailJobProperties snailJobProperties;
+
     private static final ScheduledExecutorService SCHEDULE_EXECUTOR = Executors.newSingleThreadScheduledExecutor(
             r -> new Thread(r, "sj-client-check"));
     @Override
@@ -47,7 +44,7 @@ public class SnailJobGrpcClient implements Lifecycle {
             if (state == ConnectivityState.TRANSIENT_FAILURE) {
                 try {
                     // 抛出重连事件
-                    SnailSpringContext.getContext().publishEvent(new SnailChannelReconnectEvent());
+                    SnailSpringContext.publishEvent(new SnailChannelReconnectEvent());
                     channel = connection();
                     GrpcChannel.setChannel(channel);
                 } catch (Exception e) {

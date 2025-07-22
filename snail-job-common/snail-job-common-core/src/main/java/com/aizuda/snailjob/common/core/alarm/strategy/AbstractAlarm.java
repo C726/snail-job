@@ -12,14 +12,10 @@ import java.util.concurrent.TimeUnit;
  * @author: opensnail
  * @date : 2021-11-25 09:19
  */
-public abstract class AbstractAlarm<T> implements Alarm<T>, InitializingBean {
+public abstract class AbstractAlarm<T> implements Alarm<T> {
 
     protected static ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(3, 10, 1, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
 
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        SnailJobAlarmFactory.register(this);
-    }
 
     @Override
     public boolean asyncSendMessage(T t) {

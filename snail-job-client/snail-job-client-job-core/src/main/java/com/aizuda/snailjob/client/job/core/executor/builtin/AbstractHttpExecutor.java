@@ -2,16 +2,15 @@ package com.aizuda.snailjob.client.job.core.executor.builtin;
 
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
-import com.aizuda.snailjob.client.common.config.SnailJobProperties;
+
+import com.aizuda.snailjob.client.common.properties.SnailJobProperties;
 import com.aizuda.snailjob.client.model.ExecuteResult;
-import com.aizuda.snailjob.common.core.context.SnailSpringContext;
 import com.aizuda.snailjob.common.core.exception.SnailJobInnerExecutorException;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import lombok.Data;
-import org.springframework.beans.factory.InitializingBean;
+import lombok.RequiredArgsConstructor;
 import org.springframework.util.StringUtils;
-
 import java.util.Base64;
 import java.util.Map;
 import java.util.Objects;
@@ -19,10 +18,12 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 
-public abstract class AbstractHttpExecutor implements InitializingBean {
+@RequiredArgsConstructor
+public abstract class AbstractHttpExecutor  {
+
+    private final SnailJobProperties snailJobProperties;
 
     private static final int DEFAULT_TIMEOUT = 60;
-    private static SnailJobProperties snailJobProperties;
     private static final String DEFAULT_REQUEST_METHOD = "GET";
     private static final String POST_REQUEST_METHOD = "POST";
     private static final String PUT_REQUEST_METHOD = "PUT";
@@ -255,8 +256,4 @@ public abstract class AbstractHttpExecutor implements InitializingBean {
         SnailJobLog.REMOTE.warn("[snail-job] " + msg, params);
     }
 
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        snailJobProperties =  SnailSpringContext.getBean(SnailJobProperties.class);
-    }
 }

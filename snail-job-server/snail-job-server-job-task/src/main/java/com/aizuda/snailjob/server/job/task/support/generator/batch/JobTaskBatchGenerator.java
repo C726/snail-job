@@ -85,7 +85,7 @@ public class JobTaskBatchGenerator {
 
         // 无客户端节点-告警通知
         if (JobTaskBatchStatusEnum.CANCEL.getStatus() == jobTaskBatch.getTaskBatchStatus() && JobOperationReasonEnum.NOT_CLIENT.getReason() == jobTaskBatch.getOperationReason()) {
-            SnailSpringContext.getContext().publishEvent(
+            SnailSpringContext.publishEvent(
                     new JobTaskFailAlarmEvent(JobTaskFailAlarmEventDTO.builder()
                             .jobTaskBatchId(jobTaskBatch.getId())
                             .reason(JobNotifySceneEnum.JOB_NO_CLIENT_NODES_ERROR.getDesc())
