@@ -2,7 +2,7 @@ package com.aizuda.snailjob.server.common.util;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
@@ -20,28 +20,30 @@ public class DateUtils {
 
     public static final DateTimeFormatter PURE_DATETIME_MS_PATTERN = DateTimeFormatter.ofPattern(YYYYMMDDHHMMSS);
 
-    private static final ZoneOffset zoneOffset = ZoneOffset.of("+8");
+    private static final ZoneId SYSTEM_ZONE_ID = ZoneId.systemDefault();
 
     private DateUtils() {
     }
 
+    /**
+     * 将 java.util.Date 转为毫秒时间戳（基于系统默认时区）
+     */
     public static long toEpochMilli(Date date) {
-        return toLocalDateTime(date.getTime()).toInstant(zoneOffset).toEpochMilli();
+        return date.toInstant().atZone(SYSTEM_ZONE_ID).toInstant().toEpochMilli();
     }
 
-    public static LocalDateTime toLocalDateTime(String dateTime) {
-        return LocalDateTime.parse(dateTime, NORM_DATETIME_PATTERN);
-    }
-
+    /**
+     * 将 LocalDateTime 转为毫秒时间戳（基于系统默认时区）
+     */
     public static long toEpochMilli(LocalDateTime date) {
-        return date.toInstant(zoneOffset).toEpochMilli();
+        return date.atZone(SYSTEM_ZONE_ID).toInstant().toEpochMilli();
     }
 
-    public static LocalDateTime toLocalDateTime(Long milli) {
-        if (milli == null || milli == 0) {
-            return null;
-        }
-        return LocalDateTime.ofInstant(Instant.ofEpochMilli(milli), zoneOffset);
+    /**
+     * 将时间戳（毫秒）转为 LocalDateTime（基于系统默认时区）
+     */
+    public static LocalDateTime toLocalDateTime(long milli) {
+        return Instant.ofEpochMilli(milli).atZone(SYSTEM_ZONE_ID).toLocalDateTime();
     }
 
     public static long toNowMilli() {
