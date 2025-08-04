@@ -1,7 +1,7 @@
 package com.aizuda.snailjob.server.common.vo;
 
-import com.aizuda.snailjob.server.common.dto.CallbackConfig;
-import com.aizuda.snailjob.server.common.dto.DecisionConfig;
+import com.aizuda.snailjob.model.request.CallbackConfig;
+import com.aizuda.snailjob.model.request.DecisionConfigRequest;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
  * @since : 2.4.0
  */
 @Data
+@Deprecated
 public class JobBatchResponseVO {
 
     private Long id;
@@ -83,7 +84,7 @@ public class JobBatchResponseVO {
     /**
      * 工作流的决策节点信息
      */
-    private DecisionConfig decision;
+    private DecisionConfigRequest decision;
 
     /**
      * 工作流批次id

@@ -1,6 +1,6 @@
 package com.aizuda.snailjob.server.service.service;
 
-import com.aizuda.snailjob.server.common.vo.WorkflowDetailResponseVO;
+import com.aizuda.snailjob.model.response.base.WorkflowDetailResponse;
 
 /**
  * <p>
@@ -12,5 +12,5 @@ import com.aizuda.snailjob.server.common.vo.WorkflowDetailResponseVO;
  */
 public interface WorkflowBatchService {
 
-    WorkflowDetailResponseVO getWorkflowBatchById(Long id);
+    <T extends WorkflowDetailResponse> T getWorkflowBatchById(Long id, Class<T> clazz);
 }

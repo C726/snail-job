@@ -1,9 +1,9 @@
 package com.aizuda.snailjob.server.service.service;
 
-import com.aizuda.snailjob.server.common.dto.JobTriggerDTO;
-import com.aizuda.snailjob.server.service.dto.JobRequestBaseDTO;
-import com.aizuda.snailjob.server.service.dto.JobResponseDTO;
-import com.aizuda.snailjob.server.service.dto.JobStatusUpdateRequestDTO;
+import com.aizuda.snailjob.model.request.base.JobRequest;
+import com.aizuda.snailjob.model.response.base.JobResponse;
+import com.aizuda.snailjob.model.request.base.StatusUpdateRequest;
+import com.aizuda.snailjob.model.request.base.JobTriggerRequest;
 
 import java.util.Set;
 
@@ -17,15 +17,15 @@ import java.util.Set;
  */
 public interface JobService {
 
-    Long addJob(JobRequestBaseDTO request);
+    Long addJob(JobRequest request);
 
-    boolean updateJob(JobRequestBaseDTO jobRequestVO);
+    boolean updateJob(JobRequest jobRequestVO);
 
     boolean deleteJobByIds(Set<Long> ids);
 
-    Boolean trigger(JobTriggerDTO jobTrigger);
+    Boolean trigger(JobTriggerRequest jobTrigger);
 
-    Boolean updateJobStatus(JobStatusUpdateRequestDTO requestDTO);
+    Boolean updateJobStatus(StatusUpdateRequest requestDTO);
 
-    JobResponseDTO getJobById(Long id);
+    <T extends JobResponse> T getJobById(Long id, Class<T> clazz);
 }

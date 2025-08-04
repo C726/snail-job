@@ -6,8 +6,11 @@ import cn.hutool.core.util.HashUtil;
 import cn.hutool.core.util.StrUtil;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
 import com.aizuda.snailjob.common.core.util.StreamUtils;
+import com.aizuda.snailjob.model.request.base.JobRequest;
+import com.aizuda.snailjob.model.response.base.JobResponse;
+import com.aizuda.snailjob.model.request.base.JobTriggerRequest;
+import com.aizuda.snailjob.model.request.base.StatusUpdateRequest;
 import com.aizuda.snailjob.server.common.config.SystemProperties;
-import com.aizuda.snailjob.server.common.dto.JobTriggerDTO;
 import com.aizuda.snailjob.server.common.enums.JobTaskExecutorSceneEnum;
 import com.aizuda.snailjob.server.common.enums.SyetemTaskTypeEnum;
 import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
@@ -16,25 +19,22 @@ import com.aizuda.snailjob.server.job.task.dto.JobTaskPrepareDTO;
 import com.aizuda.snailjob.server.job.task.support.JobTaskConverter;
 import com.aizuda.snailjob.server.job.task.support.prepare.job.TerminalJobPrepareHandler;
 import com.aizuda.snailjob.server.service.convert.JobConverter;
-import com.aizuda.snailjob.server.service.dto.CalculateNextTriggerAtDTO;
-import com.aizuda.snailjob.server.service.dto.JobRequestBaseDTO;
-import com.aizuda.snailjob.server.service.dto.JobResponseDTO;
-import com.aizuda.snailjob.server.service.dto.JobStatusUpdateRequestDTO;
+import com.aizuda.snailjob.server.service.dto.*;
 import com.aizuda.snailjob.server.service.kit.JobKit;
 import com.aizuda.snailjob.server.service.kit.TriggerIntervalKit;
 import com.aizuda.snailjob.server.service.service.JobService;
 import com.aizuda.snailjob.template.datasource.access.AccessTemplate;
 import com.aizuda.snailjob.template.datasource.persistence.mapper.JobMapper;
 import com.aizuda.snailjob.template.datasource.persistence.mapper.JobSummaryMapper;
-import com.aizuda.snailjob.template.datasource.persistence.po.GroupConfig;
-import com.aizuda.snailjob.template.datasource.persistence.po.Job;
-import com.aizuda.snailjob.template.datasource.persistence.po.JobSummary;
+import com.aizuda.snailjob.template.datasource.persistence.mapper.WorkflowNodeMapper;
+import com.aizuda.snailjob.template.datasource.persistence.po.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -56,9 +56,11 @@ public abstract class AbstractJobService implements JobService {
     protected AccessTemplate accessTemplate;
     @Autowired
     protected TerminalJobPrepareHandler terminalJobPrepareHandler;
+    @Autowired
+    protected WorkflowNodeMapper workflowNodeMapper;
 
     @Override
-    public Boolean trigger(JobTriggerDTO jobTrigger) {
+    public Boolean trigger(JobTriggerRequest jobTrigger) {
         Job job = jobMapper.selectById(jobTrigger.getJobId());
         Assert.notNull(job, () -> new SnailJobServerException("job can not be null."));
 
@@ -93,6 +95,16 @@ public abstract class AbstractJobService implements JobService {
     public boolean deleteJobByIds(Set<Long> ids) {
         String namespaceId = getNamespaceId();
 
+        Assert.isTrue(ids.size() == jobMapper.selectList(
+                new LambdaQueryWrapper<Job>().select(Job::getId)
+                        .eq(Job::getNamespaceId, namespaceId)
+                        .eq(Job::getJobStatus, StatusEnum.NO.getStatus())
+                        .in(Job::getId, ids)
+        ).size(), () -> new SnailJobServerException("Failed to delete scheduled task, please check if the task status is closed"));
+
+        Assert.isTrue(workflowNodeMapper.selectJobUsedInNonLatestWorkflow(ids).isEmpty(),
+                () -> new SnailJobServerException("Failed to delete scheduled task, please check if the task is used in the workflow"));
+
         List<JobSummary> jobSummaries = jobSummaryMapper.selectList(new LambdaQueryWrapper<JobSummary>()
                 .select(JobSummary::getId)
                 .in(JobSummary::getBusinessId, ids)
@@ -108,14 +120,17 @@ public abstract class AbstractJobService implements JobService {
                         .eq(Job::getNamespaceId, namespaceId)
                         .eq(Job::getJobStatus, StatusEnum.NO.getStatus())
                         .in(Job::getId, ids)
-        ), () -> new SnailJobServerException("Failed to delete scheduled task, please check if the task status is closed"));
+        ), () -> new SnailJobServerException("Failed to delete scheduled task"));
 
         return true;
     }
 
     @Override
-    public boolean updateJob(JobRequestBaseDTO jobRequest) {
+    public boolean updateJob(JobRequest jobRequest) {
         Assert.notNull(jobRequest.getId(), () -> new SnailJobServerException("ID cannot be empty"));
+        if (Objects.nonNull(jobRequest.getJobStatus())){
+            Assert.notNull(StatusEnum.of(jobRequest.getJobStatus()), () -> new SnailJobServerException("Invalid status parameter"));
+        }
         Job job = jobMapper.selectById(jobRequest.getId());
         Assert.notNull(job, () -> new SnailJobServerException("Job is null, update failed"));
 
@@ -124,15 +139,21 @@ public abstract class AbstractJobService implements JobService {
 
         // 判断常驻任务
         Job updateJob = JobConverter.INSTANCE.convert(jobRequest);
-        updateJob.setResident(JobKit.isResident(jobRequest.getTriggerType(), jobRequest.getTriggerInterval()));
+        Integer triggerType = Optional.ofNullable(jobRequest.getTriggerType()).orElse(job.getTriggerType());
+        String triggerInterval = jobRequest.getTriggerInterval();
+        if (StrUtil.isBlank(triggerInterval)) {
+            triggerInterval = job.getTriggerInterval();
+        }
+        updateJob.setTriggerInterval(triggerInterval);
+        updateJob.setResident(JobKit.isResident(triggerType, triggerInterval));
 
         // check triggerInterval
         checkTriggerInterval(jobRequest);
 
         CalculateNextTriggerAtDTO nextTriggerAtDTO = CalculateNextTriggerAtDTO
                 .builder()
-                .triggerInterval(jobRequest.getTriggerInterval())
-                .triggerType(jobRequest.getTriggerType())
+                .triggerInterval(triggerInterval)
+                .triggerType(triggerType)
                 .newResident(updateJob.getResident())
                 .oldResident(job.getResident())
                 .id(job.getId())
@@ -141,15 +162,16 @@ public abstract class AbstractJobService implements JobService {
         // 禁止更新组
         updateJob.setGroupName(null);
         updateJob.setNamespaceId(null);
+        updateJob.setOwnerId(Optional.ofNullable(jobRequest.getOwnerId()).orElse(0L));
 
         LambdaUpdateWrapper<Job> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(Job::getId, jobRequest.getId());
-        updateWrapper.set(Job::getOwnerId, jobRequest.getOwnerId());
+
         return 1 == jobMapper.update(updateJob, updateWrapper);
     }
 
     @Override
-    public Long addJob(JobRequestBaseDTO request) {
+    public Long addJob(JobRequest request) {
 
         // 前置校验
         addJobPreValidator(request);
@@ -173,35 +195,50 @@ public abstract class AbstractJobService implements JobService {
     }
 
     @Override
-    public Boolean updateJobStatus(JobStatusUpdateRequestDTO requestDTO) {
-        Long count = jobMapper.selectCount(new LambdaQueryWrapper<Job>().eq(Job::getId, requestDTO.getId()));
-        Assert.isTrue(count == 1, () -> new SnailJobServerException("Update job status failed"));
-        Job job = new Job();
-        job.setId(requestDTO.getId());
-        job.setJobStatus(requestDTO.getJobStatus());
-        return 1 == jobMapper.updateById(job);
+    public Boolean updateJobStatus(StatusUpdateRequest requestDTO) {
+        Assert.notNull(StatusEnum.of(requestDTO.getStatus()), () -> new SnailJobServerException("Status cannot be empty"));
+        Job job = jobMapper.selectById(requestDTO.getId());
+        Assert.notNull(job, () -> new SnailJobServerException("update job status failed"));
+        // 直接幂等
+        if (Objects.equals(requestDTO.getStatus(), job.getJobStatus())) {
+            return true;
+        }
+        Job update = new Job();
+        if (StatusEnum.YES.getStatus().equals(job.getJobStatus())) {
+            // 开启时重新计算调度时间
+            update.setNextTriggerAt(JobKit.calculateNextTriggerAt(job.getTriggerType(), job.getTriggerInterval(), DateUtils.toNowMilli()));
+        }
+
+        update.setJobStatus(requestDTO.getStatus());
+        update.setId(requestDTO.getId());
+
+        return 1 == jobMapper.updateById(update);
     }
 
     @Override
-    public JobResponseDTO getJobById(Long id) {
+    public <T extends JobResponse> T getJobById(Long id, Class<T> clazz) {
         Job job = jobMapper.selectById(id);
-        if (Objects.isNull(job)) {
-            return null;
+        try {
+            T instance = clazz.getDeclaredConstructor().newInstance();
+            JobConverter.INSTANCE.fillCommonFields(job, instance);
+            getJobByIdAfter(instance, job);
+            return instance;
+        } catch (Exception e) {
+            throw new SnailJobServerException("Failed to get job by id [{}]", id, e);
         }
-
-        return JobConverter.INSTANCE.convert(job);
-
     }
 
-    protected abstract void updateJobPreValidator(JobRequestBaseDTO jobRequest);
+    protected abstract void getJobByIdAfter(JobResponse responseBaseDTO, Job job);
+
+    protected abstract void updateJobPreValidator(JobRequest jobRequest);
 
     protected abstract String getNamespaceId();
 
-    protected abstract void addJobPopulate(Job job, JobRequestBaseDTO request);
+    protected abstract void addJobPopulate(Job job, JobRequest request);
 
-    protected void checkTriggerInterval(JobRequestBaseDTO jobRequestVO) {
+    protected void checkTriggerInterval(JobRequest jobRequestVO) {
         TriggerIntervalKit.checkTriggerInterval(jobRequestVO.getTriggerInterval(), jobRequestVO.getTriggerType());
     }
 
-    protected abstract void addJobPreValidator(JobRequestBaseDTO request);
+    protected abstract void addJobPreValidator(JobRequest request);
 }

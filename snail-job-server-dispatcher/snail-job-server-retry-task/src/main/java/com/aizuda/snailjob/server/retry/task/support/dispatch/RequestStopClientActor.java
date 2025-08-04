@@ -5,7 +5,7 @@ import com.aizuda.snailjob.server.common.dto.InstanceLiveInfo;
 import com.aizuda.snailjob.server.common.handler.InstanceManager;
 import lombok.RequiredArgsConstructor;
 import  org.apache.pekko.actor.AbstractActor;
-import com.aizuda.snailjob.client.model.request.StopRetryRequest;
+import com.aizuda.snailjob.model.request.StopRetryRequest;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
 import com.aizuda.snailjob.common.core.model.Result;
 import com.aizuda.snailjob.common.log.SnailJobLog;
@@ -40,6 +40,8 @@ public class RequestStopClientActor extends AbstractActor {
                 doStop(taskExecutorDTO);
             } catch (Exception e) {
                 log.error("Client request exception occurred", e);
+            } finally {
+                getContext().stop(getSelf());
             }
         }).build();
     }

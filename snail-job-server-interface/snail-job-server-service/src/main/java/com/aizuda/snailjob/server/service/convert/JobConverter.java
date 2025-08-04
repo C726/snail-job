@@ -5,11 +5,12 @@ import cn.hutool.core.util.StrUtil;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
 import com.aizuda.snailjob.server.common.util.DateUtils;
 import com.aizuda.snailjob.server.common.util.TriggerIntervalUtils;
-import com.aizuda.snailjob.server.service.dto.JobRequestBaseDTO;
-import com.aizuda.snailjob.server.service.dto.JobResponseDTO;
+import com.aizuda.snailjob.model.request.base.JobRequest;
+import com.aizuda.snailjob.model.response.base.JobResponse;
 import com.aizuda.snailjob.template.datasource.persistence.po.Job;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
@@ -31,17 +32,17 @@ public interface JobConverter {
     JobConverter INSTANCE = Mappers.getMapper(JobConverter.class);
 
     @Mappings({
-            @Mapping(target = "notifyIds", expression = "java(JobConverter.toNotifyIdsStr(jobRequestDTO.getNotifyIds()))"),
-            @Mapping(target = "triggerInterval", expression = "java(JobConverter.toTriggerInterval(jobRequestDTO))")
+            @Mapping(target = "notifyIds", expression = "java(JobConverter.toNotifyIdsStr(jobRequest.getNotifyIds()))"),
+            @Mapping(target = "triggerInterval", expression = "java(JobConverter.toTriggerInterval(jobRequest))")
     })
-    Job convert(JobRequestBaseDTO jobRequestDTO);
+    Job convert(JobRequest jobRequest);
 
 
     @Mappings({
             @Mapping(target = "nextTriggerAt", expression = "java(com.aizuda.snailjob.server.common.util.DateUtils.toLocalDateTime(job.getNextTriggerAt()))"),
             @Mapping(target = "notifyIds", expression = "java(JobConverter.toNotifyIds(job.getNotifyIds()))")
     })
-    JobResponseDTO convert(Job job);
+    void fillCommonFields(Job job, @MappingTarget JobResponse target);
 
     static LocalDateTime toLocalDateTime(Long nextTriggerAt) {
         if (Objects.isNull(nextTriggerAt) || nextTriggerAt == 0) {
@@ -67,7 +68,7 @@ public interface JobConverter {
         return JsonUtil.toJsonString(notifyIds);
     }
 
-    static String toTriggerInterval(JobRequestBaseDTO jobRequestVO) {
+    static String toTriggerInterval(JobRequest jobRequestVO) {
         String triggerInterval = jobRequestVO.getTriggerInterval();
         if (StrUtil.isBlank(triggerInterval) || Objects.isNull(jobRequestVO.getTriggerType())) {
             return StrUtil.EMPTY;

@@ -5,15 +5,15 @@ import cn.hutool.core.lang.Assert;
 import com.aizuda.snailjob.common.core.constant.SystemConstants;
 import com.aizuda.snailjob.common.core.enums.WorkflowNodeTypeEnum;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
-import com.aizuda.snailjob.server.common.dto.CallbackConfig;
-import com.aizuda.snailjob.server.common.dto.DecisionConfig;
-import com.aizuda.snailjob.server.common.dto.JobTaskConfig;
+import com.aizuda.snailjob.model.request.CallbackConfig;
+import com.aizuda.snailjob.model.request.DecisionConfigRequest;
+import com.aizuda.snailjob.server.common.convert.WorkflowConverter;
+import com.aizuda.snailjob.model.request.JobTaskConfigRequest;
 import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
 import com.aizuda.snailjob.server.common.vo.request.WorkflowRequestVO;
 import com.aizuda.snailjob.server.common.vo.WorkflowDetailResponseVO;
 import com.aizuda.snailjob.server.common.vo.WorkflowDetailResponseVO.NodeConfig;
 import com.aizuda.snailjob.server.common.vo.WorkflowDetailResponseVO.NodeInfo;
-import com.aizuda.snailjob.server.common.convert.WorkflowConverter;
 import com.aizuda.snailjob.template.datasource.persistence.mapper.WorkflowNodeMapper;
 import com.aizuda.snailjob.template.datasource.persistence.po.WorkflowNode;
 import com.google.common.collect.Lists;
@@ -32,9 +32,10 @@ import java.util.stream.Collectors;
  * @date 2023-12-30 23:26:43
  * @since 2.6.0
  */
-@Component("webWorkflowHandler")
+@Component("webWorkflowHandlerOpenApi")
 @Slf4j
 @RequiredArgsConstructor
+@Deprecated
 public class WorkflowHandler {
 
     private final WorkflowNodeMapper workflowNodeMapper;
@@ -157,7 +158,7 @@ public class WorkflowHandler {
                 workflowNode.setNamespaceId(namespaceId);
                 if (WorkflowNodeTypeEnum.DECISION.getType() == nodeConfig.getNodeType()) {
                     workflowNode.setJobId(SystemConstants.DECISION_JOB_ID);
-                    DecisionConfig decision = nodeInfo.getDecision();
+                    DecisionConfigRequest decision = nodeInfo.getDecision();
                     Assert.notNull(decision, () -> new SnailJobServerException("Configuration information for [{}] cannot be empty", nodeInfo.getNodeName()));
                     Assert.notBlank(decision.getNodeExpression(), () -> new SnailJobServerException("Expression for [{}] cannot be empty", nodeInfo.getNodeName()));
                     Assert.notNull(decision.getDefaultDecision(), () -> new SnailJobServerException("Default decision for [{}] cannot be empty", nodeInfo.getNodeName()));
@@ -176,7 +177,7 @@ public class WorkflowHandler {
                 }
 
                 if (WorkflowNodeTypeEnum.JOB_TASK.getType() == nodeConfig.getNodeType()) {
-                    JobTaskConfig jobTask = nodeInfo.getJobTask();
+                    JobTaskConfigRequest jobTask = nodeInfo.getJobTask();
                     Assert.notNull(jobTask, () -> new SnailJobServerException("Configuration information for [{}] cannot be empty", nodeInfo.getNodeName()));
                     Assert.notNull(jobTask.getJobId(), () -> new SnailJobServerException("Associated task for [{}] cannot be empty", nodeInfo.getNodeName()));
                     workflowNode.setJobId(jobTask.getJobId());

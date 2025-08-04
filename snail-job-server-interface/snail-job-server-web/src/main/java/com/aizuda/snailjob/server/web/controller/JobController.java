@@ -1,15 +1,18 @@
 package com.aizuda.snailjob.server.web.controller;
 
 import com.aizuda.snailjob.common.core.annotation.OriginalControllerReturnValue;
+import com.aizuda.snailjob.model.request.base.JobTriggerRequest;
+import com.aizuda.snailjob.server.service.service.JobService;
 import com.aizuda.snailjob.server.web.annotation.LoginRequired;
 import com.aizuda.snailjob.server.web.model.base.PageResult;
 import com.aizuda.snailjob.server.web.model.request.*;
-import com.aizuda.snailjob.server.web.model.response.JobResponseVO;
-import com.aizuda.snailjob.server.web.service.JobService;
+import com.aizuda.snailjob.server.web.model.response.JobResponseWebVO;
+import com.aizuda.snailjob.server.web.service.JobWebService;
 import com.aizuda.snailjob.server.web.util.ExportUtils;
 import com.aizuda.snailjob.server.web.util.ImportUtils;
 import jakarta.validation.constraints.NotEmpty;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -27,45 +30,46 @@ import java.util.Set;
  */
 @RestController
 @RequestMapping("/job")
+@RequiredArgsConstructor
 public class JobController {
 
-
-    @Autowired
-    private JobService jobService;
+    @Qualifier("jobWebCommonService")
+    private final JobService jobService;
+    private final JobWebService jobWebService;
 
     @GetMapping("/page/list")
     @LoginRequired
-    public PageResult<List<JobResponseVO>> getJobPage(JobQueryVO jobQueryVO) {
-        return jobService.getJobPage(jobQueryVO);
+    public PageResult<List<JobResponseWebVO>> getJobPage(JobQueryVO jobQueryVO) {
+        return jobWebService.getJobPage(jobQueryVO);
     }
 
     @GetMapping("/list")
     @LoginRequired
-    public List<JobResponseVO> getJobList(@RequestParam("groupName") String groupName) {
-        return jobService.getJobList(groupName);
+    public List<JobResponseWebVO> getJobList(@RequestParam("groupName") String groupName) {
+        return jobWebService.getJobList(groupName);
     }
 
     @GetMapping("{id}")
     @LoginRequired
-    public JobResponseVO getJobDetail(@PathVariable("id") Long id) {
-        return jobService.getJobDetail(id);
+    public JobResponseWebVO getJobDetail(@PathVariable("id") Long id) {
+        return jobService.getJobById(id, JobResponseWebVO.class);
     }
 
     @PostMapping
     @LoginRequired
-    public Boolean saveJob(@RequestBody @Validated JobRequestVO jobRequestVO) {
-        return jobService.saveJob(jobRequestVO);
+    public Long saveJob(@RequestBody @Validated JobRequestWebVO jobRequestWebVO) {
+        return jobService.addJob(jobRequestWebVO);
     }
 
     @PutMapping
     @LoginRequired
-    public Boolean updateJob(@RequestBody @Validated JobRequestVO jobRequestVO) {
-        return jobService.updateJob(jobRequestVO);
+    public Boolean updateJob(@RequestBody @Validated JobRequestWebVO jobRequestWebVO) {
+        return jobService.updateJob(jobRequestWebVO);
     }
 
     @PutMapping("/status")
     @LoginRequired
-    public Boolean updateJobStatus(@RequestBody @Validated JobStatusUpdateRequestVO jobRequestVO) {
+    public Boolean updateJobStatus(@RequestBody @Validated StatusUpdateRequestWebVO jobRequestVO) {
         return jobService.updateJobStatus(jobRequestVO);
     }
 
@@ -78,36 +82,39 @@ public class JobController {
     @GetMapping("/cron")
     @LoginRequired
     public List<String> getTimeByCron(@RequestParam("cron") String cron) {
-        return jobService.getTimeByCron(cron);
+        return jobWebService.getTimeByCron(cron);
     }
 
     @GetMapping("/job-name/list")
     @LoginRequired
-    public List<JobResponseVO> getJobNameList(
+    public List<JobResponseWebVO> getJobNameList(
             @RequestParam(value = "keywords", required = false) String keywords,
             @RequestParam(value = "jobId", required = false) Long jobId,
             @RequestParam(value = "groupName", required = false) String groupName
     ) {
-        return jobService.getJobNameList(keywords, jobId, groupName);
+        return jobWebService.getJobNameList(keywords, jobId, groupName);
     }
 
     @PostMapping("/trigger")
     @LoginRequired
     public Boolean trigger(@RequestBody @Validated JobTriggerVO jobTrigger) {
-        return jobService.trigger(jobTrigger);
+        JobTriggerRequest triggerDTO = new JobTriggerRequest();
+        triggerDTO.setJobId(jobTrigger.getJobId());
+        triggerDTO.setTmpArgsStr(jobTrigger.getTmpArgsStr());
+        return jobService.trigger(triggerDTO);
     }
 
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @LoginRequired
     public void importScene(@RequestPart("file") MultipartFile file) throws IOException {
-        jobService.importJobs(ImportUtils.parseList(file, JobRequestVO.class));
+        jobWebService.importJobs(ImportUtils.parseList(file, JobRequestWebVO.class));
     }
 
     @PostMapping("/export")
     @LoginRequired
     @OriginalControllerReturnValue
     public ResponseEntity<String> exportGroup(@RequestBody ExportJobVO exportJobVO) {
-        return ExportUtils.doExport(jobService.exportJobs(exportJobVO));
+        return ExportUtils.doExport(jobWebService.exportJobs(exportJobVO));
     }
 
 }

@@ -47,10 +47,6 @@
 
         <!--    libs    -->
         <dependency>
-            <groupId>io.netty</groupId>
-            <artifactId>netty-all</artifactId>
-        </dependency>
-        <dependency>
             <groupId>com.github.rholder</groupId>
             <artifactId>guava-retrying</artifactId>
             <exclusions>
@@ -96,10 +92,6 @@
         </dependency>
         <dependency>
             <groupId>com.aizuda</groupId>
-            <artifactId>snail-job-common-server-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.aizuda</groupId>
             <artifactId>snail-job-common-log</artifactId>
         </dependency>
         <dependency>
@@ -109,6 +101,10 @@
         <dependency>
             <groupId>com.github.luben</groupId>
             <artifactId>zstd-jni</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.aizuda</groupId>
+            <artifactId>snail-job-common-model</artifactId>
         </dependency>
     </dependencies>
 

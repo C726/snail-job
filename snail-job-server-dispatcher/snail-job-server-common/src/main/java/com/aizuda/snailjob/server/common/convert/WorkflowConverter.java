@@ -4,21 +4,18 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.aizuda.snailjob.common.core.enums.WorkflowNodeTypeEnum;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
-import com.aizuda.snailjob.server.common.dto.CallbackConfig;
-import com.aizuda.snailjob.server.common.dto.DecisionConfig;
-import com.aizuda.snailjob.server.common.dto.JobTaskConfig;
-import com.aizuda.snailjob.server.common.dto.PointInTimeDTO;
-import com.aizuda.snailjob.server.common.strategy.WaitStrategies;
+import com.aizuda.snailjob.model.request.CallbackConfig;
+import com.aizuda.snailjob.model.request.DecisionConfigRequest;
+import com.aizuda.snailjob.model.request.JobTaskConfigRequest;
 import com.aizuda.snailjob.server.common.dto.PointInTimeDTO;
 import com.aizuda.snailjob.server.common.strategy.WaitStrategies;
 import com.aizuda.snailjob.server.common.util.DateUtils;
 import com.aizuda.snailjob.server.common.util.TriggerIntervalUtils;
 import com.aizuda.snailjob.server.common.vo.WorkflowBatchResponseVO;
+import com.aizuda.snailjob.server.common.vo.WorkflowDetailResponseVO;
 import com.aizuda.snailjob.server.common.vo.WorkflowResponseVO;
 import com.aizuda.snailjob.server.common.vo.request.WorkflowRequestVO;
-import com.aizuda.snailjob.server.common.vo.WorkflowDetailResponseVO;
 import com.aizuda.snailjob.template.datasource.persistence.dataobject.WorkflowBatchResponseDO;
-import com.aizuda.snailjob.template.datasource.persistence.po.Job;
 import com.aizuda.snailjob.template.datasource.persistence.po.Workflow;
 import com.aizuda.snailjob.template.datasource.persistence.po.WorkflowNode;
 import com.aizuda.snailjob.template.datasource.persistence.po.WorkflowTaskBatch;
@@ -39,6 +36,7 @@ import java.util.Set;
  * @since : 2.5.0
  */
 @Mapper
+@Deprecated
 public interface WorkflowConverter {
 
     WorkflowConverter INSTANCE = Mappers.getMapper(WorkflowConverter.class);
@@ -57,6 +55,12 @@ public interface WorkflowConverter {
             @Mapping(target = "ownerId", expression = "java(WorkflowConverter.getOwnerId(workflow))")
     })
     WorkflowDetailResponseVO convert(Workflow workflow);
+
+    @Mappings({
+            @Mapping(target = "notifyIds", expression = "java(WorkflowConverter.toNotifyIds(workflow.getNotifyIds()))"),
+            @Mapping(target = "triggerInterval", expression = "java(WorkflowConverter.toTriggerInterval(workflow))"),
+    })
+    WorkflowRequestVO convertToWorkflowRequestVo(Workflow workflow);
 
     List<WorkflowDetailResponseVO.NodeInfo> convertList(List<WorkflowNode> workflowNodes);
 
@@ -98,9 +102,9 @@ public interface WorkflowConverter {
         return DateUtils.toLocalDateTime(nextTriggerAt);
     }
 
-    static DecisionConfig parseDecisionConfig(WorkflowNode workflowNode) {
+    static DecisionConfigRequest parseDecisionConfig(WorkflowNode workflowNode) {
         if (WorkflowNodeTypeEnum.DECISION.getType() == workflowNode.getNodeType()) {
-            return JsonUtil.parseObject(workflowNode.getNodeInfo(), DecisionConfig.class);
+            return JsonUtil.parseObject(workflowNode.getNodeInfo(), DecisionConfigRequest.class);
         }
 
         return null;
@@ -114,11 +118,11 @@ public interface WorkflowConverter {
         return null;
     }
 
-    static JobTaskConfig parseJobTaskConfig(WorkflowNode workflowNode) {
+    static JobTaskConfigRequest parseJobTaskConfig(WorkflowNode workflowNode) {
         if (WorkflowNodeTypeEnum.JOB_TASK.getType() == workflowNode.getNodeType()) {
-            JobTaskConfig jobTaskConfig = new JobTaskConfig();
-            jobTaskConfig.setJobId(workflowNode.getJobId());
-            return jobTaskConfig;
+            JobTaskConfigRequest jobTaskConfigRequest = new JobTaskConfigRequest();
+            jobTaskConfigRequest.setJobId(workflowNode.getJobId());
+            return jobTaskConfigRequest;
         }
 
         return null;

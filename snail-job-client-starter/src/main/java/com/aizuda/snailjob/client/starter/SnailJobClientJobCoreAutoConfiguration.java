@@ -9,6 +9,8 @@ import com.aizuda.snailjob.client.common.rpc.client.grpc.SnailJobGrpcClient;
 import com.aizuda.snailjob.client.common.rpc.server.SnailGrpcServer;
 import com.aizuda.snailjob.client.common.rpc.supports.handler.SnailDispatcherRequestHandler;
 import com.aizuda.snailjob.client.job.core.Scanner;
+import cn.hutool.core.util.StrUtil;
+import com.aizuda.snailjob.client.common.config.SnailJobProperties;
 import com.aizuda.snailjob.client.job.core.annotation.JobExecutor;
 import com.aizuda.snailjob.client.job.core.cache.ThreadPoolCache;
 import com.aizuda.snailjob.client.job.core.client.JobEndPoint;
@@ -22,10 +24,13 @@ import com.aizuda.snailjob.client.job.core.log.JobLogReport;
 import com.aizuda.snailjob.client.job.core.register.JobExecutorRegistrar;
 import com.aizuda.snailjob.client.starter.service.SnailServerInfoServiceImpl;
 import java.util.List;
+import com.aizuda.snailjob.common.core.util.SnailJobNetworkUtils;
+import com.aizuda.snailjob.common.log.SnailJobLog;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -132,6 +137,27 @@ public class SnailJobClientJobCoreAutoConfiguration {
     public JobExecutorRegistrar jobExecutorRegistrar(List<Scanner> scanners) {
         return new JobExecutorRegistrar(scanners);
     }
+    private static final String SNAIL_JOB_CLIENT_HOST = "snail-job.host";
 
+    @Bean
+    public Object configureSnailJobHost(SnailJobNetworkUtils networkUtils, SnailJobProperties snailJobProperties) {
+        String host = snailJobProperties.getHost();
+        if (StrUtil.isBlank(host)) {
+            host = System.getProperty(SNAIL_JOB_CLIENT_HOST);
+            if (StrUtil.isNotBlank(host)) {
+                snailJobProperties.setHost(host);
+            }
+        }
+
+        if (StrUtil.isBlank(host)) {
+            // 获取首选IP地址
+            host = networkUtils.findPreferredHostAddress();
+            snailJobProperties.setHost(host);
+            System.setProperty(SNAIL_JOB_CLIENT_HOST, host);
+        }
+
+        SnailJobLog.LOCAL.info("Snail-Job 客户端IP为: {}" , host);
+        return null; // 不需要实际的bean实例，只是触发配置
+    }
 
 }

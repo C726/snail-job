@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
-import com.aizuda.snailjob.client.model.RetryArgsDeserializeDTO;
+import com.aizuda.snailjob.model.request.RetryArgsDeserializeRequest;
 import com.aizuda.snailjob.common.core.context.SnailSpringContext;
 import com.aizuda.snailjob.common.core.enums.RetryOperationReasonEnum;
 import com.aizuda.snailjob.common.core.enums.RetryTaskStatusEnum;
@@ -18,14 +18,14 @@ import com.aizuda.snailjob.server.web.model.event.WsSendEvent;
 import com.aizuda.snailjob.server.web.model.request.RetryTaskLogMessageQueryVO;
 import com.aizuda.snailjob.server.web.model.request.RetryTaskQueryVO;
 import com.aizuda.snailjob.server.web.model.request.UserSessionVO;
-import com.aizuda.snailjob.server.web.model.response.RetryResponseVO;
+import com.aizuda.snailjob.server.web.model.response.RetryResponseWebVO;
 import com.aizuda.snailjob.server.web.model.response.RetryTaskResponseVO;
-import com.aizuda.snailjob.server.web.service.RetryService;
+import com.aizuda.snailjob.server.web.service.RetryWebService;
 import com.aizuda.snailjob.server.web.service.RetryTaskService;
 import com.aizuda.snailjob.server.retry.task.convert.RetryConverter;
 import com.aizuda.snailjob.server.web.service.convert.RetryTaskLogResponseVOConverter;
 import com.aizuda.snailjob.server.web.service.convert.RetryTaskResponseVOConverter;
-import com.aizuda.snailjob.server.web.service.handler.RetryArgsDeserializeHandler;
+import com.aizuda.snailjob.server.service.handler.RetryArgsDeserializeHandler;
 import com.aizuda.snailjob.server.web.timer.LogTimerWheel;
 import com.aizuda.snailjob.server.web.timer.RetryTaskLogTimerTask;
 import com.aizuda.snailjob.server.web.util.UserSessionUtils;
@@ -62,7 +62,7 @@ public class RetryTaskServiceImpl implements RetryTaskService {
     private final RetryTaskLogMessageMapper retryTaskLogMessageMapper;
     private final RetryTaskStopHandler retryTaskStopHandler;
     private final AccessTemplate accessTemplate;
-    private final RetryService retryService;
+    private final RetryWebService retryWebService;
     private final RetryArgsDeserializeHandler retryArgsDeserializeHandler;
 
     @Override
@@ -179,15 +179,17 @@ public class RetryTaskServiceImpl implements RetryTaskService {
         Retry retry = retryMapper.selectById(retryTask.getRetryId());
         RetryTaskResponseVO responseVO = RetryTaskLogResponseVOConverter.INSTANCE.convert(retryTask);
 
-        RetryResponseVO retryResponseVO = RetryTaskResponseVOConverter.INSTANCE.convert(retry);
-        RetryArgsDeserializeDTO retryArgsDeserializeDTO = new RetryArgsDeserializeDTO();
-        retryArgsDeserializeDTO.setArgsStr(retryResponseVO.getArgsStr());
-        retryArgsDeserializeDTO.setExecutorName(retryResponseVO.getExecutorName());
-        retryArgsDeserializeDTO.setScene(retryResponseVO.getSceneName());
-        retryArgsDeserializeDTO.setGroup(retryResponseVO.getGroupName());
-        retryArgsDeserializeDTO.setSerializerName(retryResponseVO.getSerializerName());
-        retryResponseVO.setArgsStr(retryArgsDeserializeHandler.deserialize(retryArgsDeserializeDTO));
-        responseVO.setResponseVO(retryResponseVO);
+        RetryResponseWebVO retryResponseWebVO = RetryTaskResponseVOConverter.INSTANCE.convert(retry);
+        RetryArgsDeserializeRequest retryArgsDeserializeRequest = new RetryArgsDeserializeRequest();
+        retryArgsDeserializeRequest.setArgsStr(retry.getArgsStr());
+        retryArgsDeserializeRequest.setExecutorName(retry.getExecutorName());
+        retryArgsDeserializeRequest.setScene(retry.getSceneName());
+        retryArgsDeserializeRequest.setGroup(retry.getGroupName());
+        retryArgsDeserializeRequest.setSerializerName(retry.getSerializerName());
+        retryArgsDeserializeRequest.setNamespaceId(retry.getNamespaceId());
+        retryResponseWebVO.setArgsStr(retryArgsDeserializeHandler.deserialize(retryArgsDeserializeRequest));
+
+        responseVO.setResponseVO(retryResponseWebVO);
         return responseVO;
     }
 

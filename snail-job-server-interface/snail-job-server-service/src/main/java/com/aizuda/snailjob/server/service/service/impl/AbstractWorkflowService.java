@@ -7,16 +7,16 @@ import cn.hutool.core.util.StrUtil;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
 import com.aizuda.snailjob.common.core.util.JsonUtil;
 import com.aizuda.snailjob.common.core.util.StreamUtils;
-import com.aizuda.snailjob.server.common.dto.JobTriggerDTO;
+import com.aizuda.snailjob.model.request.base.WorkflowTriggerRequest;
 import com.aizuda.snailjob.server.common.enums.JobTaskExecutorSceneEnum;
 import com.aizuda.snailjob.server.common.enums.SyetemTaskTypeEnum;
 import com.aizuda.snailjob.server.common.exception.SnailJobServerException;
 import com.aizuda.snailjob.server.common.util.DateUtils;
-import com.aizuda.snailjob.server.common.vo.WorkflowDetailResponseVO;
 import com.aizuda.snailjob.server.job.task.dto.WorkflowTaskPrepareDTO;
 import com.aizuda.snailjob.server.job.task.support.prepare.workflow.TerminalWorkflowPrepareHandler;
 import com.aizuda.snailjob.server.service.convert.WorkflowTaskConverter;
-import com.aizuda.snailjob.server.service.dto.JobStatusUpdateRequestDTO;
+import com.aizuda.snailjob.model.request.base.StatusUpdateRequest;
+import com.aizuda.snailjob.server.service.kit.WorkflowKit;
 import com.aizuda.snailjob.server.service.service.WorkflowService;
 import com.aizuda.snailjob.template.datasource.access.AccessTemplate;
 import com.aizuda.snailjob.template.datasource.persistence.mapper.JobSummaryMapper;
@@ -27,10 +27,7 @@ import com.aizuda.snailjob.template.datasource.persistence.po.Workflow;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * <p>
@@ -51,18 +48,30 @@ public abstract class AbstractWorkflowService implements WorkflowService {
     protected JobSummaryMapper jobSummaryMapper;
 
     @Override
-    public boolean updateWorkFlowStatus(JobStatusUpdateRequestDTO requestDTO) {
-        Workflow workflow = workflowMapper.selectOne(new LambdaQueryWrapper<Workflow>()
-                .select(Workflow::getId)
-                .eq(Workflow::getId, requestDTO.getId()));
+    public boolean updateWorkFlowStatus(StatusUpdateRequest requestDTO) {
+        Assert.notNull(StatusEnum.of(requestDTO.getStatus()), () -> new SnailJobServerException("Status cannot be empty"));
+        Workflow workflow = workflowMapper.selectById(requestDTO.getId());
         Assert.notNull(workflow, "workflow does not exist");
-        workflow.setWorkflowStatus(requestDTO.getJobStatus());
-        return 1 == workflowMapper.updateById(workflow);
+
+        // 直接幂等
+        if (Objects.equals(requestDTO.getStatus(), workflow.getWorkflowStatus())) {
+            return true;
+        }
+
+        Workflow updateWorkflow = new Workflow();
+        if (Objects.equals(requestDTO.getStatus(), StatusEnum.YES.getStatus())) {
+            // 开启时重新计算调度时间
+            updateWorkflow.setNextTriggerAt(WorkflowKit.calculateNextTriggerAt(workflow.getTriggerType(), workflow.getTriggerInterval(), DateUtils.toNowMilli()));
+        }
+
+        updateWorkflow.setId(workflow.getId());
+        updateWorkflow.setWorkflowStatus(requestDTO.getStatus());
+        return 1 == workflowMapper.updateById(updateWorkflow);
     }
 
     @Override
-    public boolean triggerWorkFlow(JobTriggerDTO  jobTriggerDTO) {
-        Workflow workflow = workflowMapper.selectById(jobTriggerDTO.getJobId());
+    public boolean triggerWorkFlow(WorkflowTriggerRequest request) {
+        Workflow workflow = workflowMapper.selectById(request.getWorkflowId());
         Assert.notNull(workflow, () -> new SnailJobServerException("workflow can not be null."));
         Assert.isTrue(workflow.getNamespaceId().equals(getNamespaceId()), () -> new SnailJobServerException("namespace id not match."));
 
@@ -89,9 +98,13 @@ public abstract class AbstractWorkflowService implements WorkflowService {
         prepareDTO.setNextTriggerAt(DateUtils.toNowMilli());
         prepareDTO.setTaskExecutorScene(JobTaskExecutorSceneEnum.MANUAL_WORKFLOW.getType());
         // 设置工作流上下文
-        String tmpWfContext = jobTriggerDTO.getTmpArgsStr();
+        String tmpWfContext = request.getTmpWfContext();
         if (StrUtil.isNotBlank(tmpWfContext) && !JsonUtil.isEmptyJson(tmpWfContext)) {
-            prepareDTO.setWfContext(tmpWfContext);
+            Map<String, Object> tmpWfContextMap = JsonUtil.parseHashMap(tmpWfContext);
+            Map<String, Object> wfContextMap = JsonUtil.parseHashMap(workflow.getWfContext());
+            tmpWfContextMap.putAll(wfContextMap);
+            // 设置合并之后的上下文
+            prepareDTO.setWfContext(JsonUtil.toJsonString(tmpWfContextMap));
         }
         terminalWorkflowPrepareHandler.handler(prepareDTO);
         return true;
@@ -99,6 +112,13 @@ public abstract class AbstractWorkflowService implements WorkflowService {
 
     @Override
     public boolean deleteWorkflowByIds(Set<Long> ids) {
+
+        Assert.isTrue(ids.size() == workflowMapper.selectCount(
+                new LambdaQueryWrapper<Workflow>()
+                        .eq(Workflow::getNamespaceId, getNamespaceId())
+                        .eq(Workflow::getWorkflowStatus, StatusEnum.NO.getStatus())
+                        .in(Workflow::getId, ids)
+        ), () -> new SnailJobServerException("Failed to delete workflow task, please check if the task status is closed"));
 
         List<JobSummary> jobSummaries = jobSummaryMapper.selectList(new LambdaQueryWrapper<JobSummary>()
                 .select(JobSummary::getId)

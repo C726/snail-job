@@ -32,9 +32,14 @@ public class Request {
     private String body;
 
     /**
+     * url参数
+     */
+    private String params;
+
+    /**
      * 上下文
      */
-    private Map<String, Object> headers;
+    private Map<String, String> headers;
 
     /**
      * 超时时间

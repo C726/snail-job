@@ -20,6 +20,7 @@ import java.util.Objects;
  * @since : 2.4.0
  */
 @Mapper
+@Deprecated
 public interface JobBatchResponseVOConverter {
 
     JobBatchResponseVOConverter INSTANCE = Mappers.getMapper(JobBatchResponseVOConverter.class);

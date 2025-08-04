@@ -5,6 +5,7 @@ import lombok.Data;
 
 
 @Data
+@Deprecated
 public class JobTriggerDTO {
 
     @NotNull(message = "jobId cannot be null")

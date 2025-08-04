@@ -13,8 +13,8 @@ import com.google.common.collect.Maps;
 import lombok.RequiredArgsConstructor;
 import org.apache.pekko.actor.AbstractActor;
 import org.apache.pekko.actor.ActorRef;
-import com.aizuda.snailjob.client.model.ExecuteResult;
-import com.aizuda.snailjob.client.model.request.DispatchJobRequest;
+import com.aizuda.snailjob.model.dto.ExecuteResult;
+import com.aizuda.snailjob.model.request.DispatchJobRequest;
 import com.aizuda.snailjob.common.core.context.SnailSpringContext;
 import com.aizuda.snailjob.common.core.enums.JobNotifySceneEnum;
 import com.aizuda.snailjob.common.core.enums.JobTaskStatusEnum;
@@ -65,6 +65,8 @@ public class RequestClientActor extends AbstractActor {
                 doExecute(realJobExecutorDTO);
             } catch (Exception e) {
                 log.error("Client request exception occurred", e);
+            } finally {
+                getContext().stop(getSelf());
             }
         }).build();
     }
