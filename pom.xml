@@ -48,6 +48,7 @@
         <mariadb.version>3.1.4</mariadb.version>
         <kingbase.version>8.6.0</kingbase.version>
         <dameng.version>8.1.3.62</dameng.version>
+        <highgo.version>6.2.4</highgo.version>
 
         <!--   server-ui build tool     -->
         <node.version>v20.19.0</node.version>
@@ -117,6 +118,11 @@
             <dependency>
                 <groupId>com.aizuda</groupId>
                 <artifactId>snail-job-kingbase-datasource</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-highgo-datasource</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>

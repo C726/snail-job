@@ -47,7 +47,8 @@ public class JdbcLockProvider implements LockStorage, Lifecycle {
             DbTypeEnum.ORACLE.getDb(),
             DbTypeEnum.SQLSERVER.getDb(),
             DbTypeEnum.DM.getDb(),
-            DbTypeEnum.KINGBASE.getDb());
+            DbTypeEnum.KINGBASE.getDb(),
+            DbTypeEnum.HIGHGO.getDb());
 
     private final DistributedLockMapper distributedLockMapper;
     private final PlatformTransactionManager platformTransactionManager;

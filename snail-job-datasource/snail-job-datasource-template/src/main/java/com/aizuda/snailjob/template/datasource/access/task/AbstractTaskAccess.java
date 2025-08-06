@@ -23,7 +23,8 @@ public abstract class AbstractTaskAccess<T> implements TaskAccess<T> {
             DbTypeEnum.ORACLE.getDb(),
             DbTypeEnum.SQLSERVER.getDb(),
             DbTypeEnum.DM.getDb(),
-            DbTypeEnum.KINGBASE.getDb());
+            DbTypeEnum.KINGBASE.getDb(),
+            DbTypeEnum.HIGHGO.getDb());
 
     protected DbTypeEnum getDbType() {
         return DbUtils.getDbType();

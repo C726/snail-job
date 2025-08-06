@@ -48,7 +48,8 @@ public abstract class AbstractConfigAccess<T> implements ConfigAccess<T> {
             DbTypeEnum.ORACLE.getDb(),
             DbTypeEnum.SQLSERVER.getDb(),
             DbTypeEnum.DM.getDb(),
-            DbTypeEnum.KINGBASE.getDb());
+            DbTypeEnum.KINGBASE.getDb(),
+            DbTypeEnum.HIGHGO.getDb());
 
     protected DbTypeEnum getDbType() {
         return DbUtils.getDbType();
