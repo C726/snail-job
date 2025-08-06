@@ -22,8 +22,8 @@ import com.aizuda.snailjob.common.core.model.SnailJobHeaders;
 import com.aizuda.snailjob.common.core.util.EnvironmentUtils;
 import com.aizuda.snailjob.common.core.util.NetUtil;
 import com.aizuda.snailjob.common.log.SnailJobLog;
-import com.aizuda.snailjob.server.model.dto.ConfigDTO;
-import com.aizuda.snailjob.server.model.dto.ConfigDTO.Notify.Recipient;
+import com.aizuda.snailjob.model.request.ConfigRequest;
+import com.aizuda.snailjob.model.request.ConfigRequest.Notify.Recipient;
 import com.google.common.base.Defaults;
 import com.google.common.collect.Lists;
 import org.aopalliance.intercept.MethodInterceptor;
@@ -126,6 +126,7 @@ public class SnailRetryInterceptor implements MethodInterceptor, AfterAdvice, Se
 
         // 无需开启重试的场景，需要清除缓存信息
         if ((RetrySiteSnapshot.isMethodEntrance(methodEntrance) && !RetrySiteSnapshot.isRunning())) {
+            RetrySiteSnapshot.removeSuspend();
             RetrySiteSnapshot.removeAll();
         }
 
@@ -263,7 +264,7 @@ public class SnailRetryInterceptor implements MethodInterceptor, AfterAdvice, Se
     private void sendMessage(Exception e) {
 
         try {
-            ConfigDTO.Notify notify = GroupVersionCache.getRetryNotifyAttribute(
+            ConfigRequest.Notify notify = GroupVersionCache.getRetryNotifyAttribute(
                     RetryNotifySceneEnum.CLIENT_COMPONENT_ERROR.getNotifyScene());
             if (Objects.nonNull(notify)) {
                 SnailJobProperties snailJobProperties = SnailSpringContext.getBean(SnailJobProperties.class);

@@ -6,9 +6,12 @@ import com.aizuda.snailjob.client.common.exception.SnailJobClientException;
 import com.aizuda.snailjob.client.job.core.enums.TriggerTypeEnum;
 import com.aizuda.snailjob.client.job.core.handler.AbstractParamsHandler;
 import com.aizuda.snailjob.client.common.util.ValidatorUtils;
+import com.aizuda.snailjob.model.validate.group.Update;
 import com.aizuda.snailjob.common.core.enums.JobTaskTypeEnum;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
 import com.aizuda.snailjob.common.core.model.Result;
+
+import java.util.Objects;
 
 
 public abstract class UpdateHandler<H> extends AbstractParamsHandler<H, Boolean> {
@@ -26,7 +29,8 @@ public abstract class UpdateHandler<H> extends AbstractParamsHandler<H, Boolean>
 
     @Override
     protected void beforeExecute() {
-        if (getReqDTO().getTriggerType() == TriggerTypeEnum.WORK_FLOW.getType()) {
+        Integer triggerType = getReqDTO().getTriggerType();
+        if (Objects.nonNull(triggerType) && triggerType == TriggerTypeEnum.WORK_FLOW.getType()) {
             // 工作流没有调度时间
             setTriggerInterval("*");
         }
@@ -34,7 +38,13 @@ public abstract class UpdateHandler<H> extends AbstractParamsHandler<H, Boolean>
 
     @Override
     protected Boolean doExecute() {
-        Result<Object> result = client.updateJob(getReqDTO());
+        Result<Object> result;
+        if (isOpenApiV2()) {
+            result = clientV2.updateJob(getReqDTO());
+        } else {
+            result = client.updateJob(getReqDTO());
+        }
+
         Assert.isTrue(StatusEnum.YES.getStatus() == result.getStatus(),
                 () -> new SnailJobClientException(result.getMessage()));
         return (Boolean) result.getData();

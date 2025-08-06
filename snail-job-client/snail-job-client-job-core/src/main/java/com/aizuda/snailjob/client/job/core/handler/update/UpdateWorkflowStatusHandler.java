@@ -3,18 +3,18 @@ package com.aizuda.snailjob.client.job.core.handler.update;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Pair;
 import com.aizuda.snailjob.client.common.exception.SnailJobClientException;
-import com.aizuda.snailjob.client.job.core.dto.RequestUpdateStatusDTO;
 import com.aizuda.snailjob.client.job.core.handler.AbstractJobRequestHandler;
 import com.aizuda.snailjob.client.common.util.ValidatorUtils;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
 import com.aizuda.snailjob.common.core.model.Result;
+import com.aizuda.snailjob.model.request.base.StatusUpdateRequest;
 
 
 public class UpdateWorkflowStatusHandler extends AbstractJobRequestHandler<Boolean> {
-    private final RequestUpdateStatusDTO statusDTO;
+    private final StatusUpdateRequest statusDTO;
 
     public UpdateWorkflowStatusHandler(Long id) {
-        this.statusDTO = new RequestUpdateStatusDTO();
+        this.statusDTO = new StatusUpdateRequest();
         setId(id);
     }
 
@@ -30,7 +30,13 @@ public class UpdateWorkflowStatusHandler extends AbstractJobRequestHandler<Boole
 
     @Override
     protected Boolean doExecute() {
-        Result<Object> result = client.updateWorkFlowStatus(statusDTO);
+        Result<Object> result;
+        if (isOpenApiV2()) {
+            result = clientV2.updateWorkFlowStatus(statusDTO);
+        } else {
+            result = client.updateWorkFlowStatus(statusDTO);
+        }
+
         Assert.isTrue(StatusEnum.YES.getStatus() == result.getStatus(),
                 () -> new SnailJobClientException(result.getMessage()));
         return (Boolean) result.getData();
@@ -60,6 +66,7 @@ public class UpdateWorkflowStatusHandler extends AbstractJobRequestHandler<Boole
      */
     public UpdateWorkflowStatusHandler setStatus(StatusEnum status) {
         this.statusDTO.setJobStatus(status.getStatus());
+        this.statusDTO.setStatus(status.getStatus());
         return this;
     }
 }

@@ -58,6 +58,11 @@ public class SnailJobProperties {
     private Integer port = 17889;
 
     /**
+     * 是否走新的openapi(1.7.0 暂时先关闭,1.8.0会默认打开)
+     */
+    private boolean openapiV2 = false;
+
+    /**
      * rpc类型
      */
     private RpcTypeEnum rpcType = RpcTypeEnum.GRPC;
@@ -92,6 +97,11 @@ public class SnailJobProperties {
      */
     @NestedConfigurationProperty
     private SnailJobMailProperties mail = new SnailJobMailProperties();
+
+    /**
+     * openapi配置
+     */
+    public SnailOpenApiConfig openapi = new SnailOpenApiConfig();
 
     /**
      * 客户端脚本存储位置
@@ -264,4 +274,25 @@ public class SnailJobProperties {
          */
         private int queueCapacity = 10000;
     }
+
+    @Data
+    public static final class SnailOpenApiConfig {
+        /**
+         * 默认可以不配置，不配置则取{@link SnailJobProperties.ServerConfig#getHost()}
+         */
+        private String host;
+        /**
+         * 默认是8080
+         */
+        private int port = 8080;
+        /**
+         * 是否是https协议
+         */
+        private boolean https;
+        /**
+         * 公共前缀
+         */
+        private String prefix = "snail-job";
+    }
+
 }

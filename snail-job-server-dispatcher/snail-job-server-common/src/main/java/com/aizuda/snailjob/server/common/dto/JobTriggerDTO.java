@@ -1,0 +1,18 @@
+package com.aizuda.snailjob.server.common.dto;
+
+import javax.validation.constraints.NotNull;
+import lombok.Data;
+
+
+@Data
+@Deprecated
+public class JobTriggerDTO {
+
+    @NotNull(message = "jobId cannot be null")
+    private Long jobId;
+
+    /**
+     * 临时任务参数
+     */
+    private String tmpArgsStr;
+}

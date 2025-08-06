@@ -5,6 +5,7 @@ import cn.hutool.core.lang.Pair;
 import com.aizuda.snailjob.client.common.exception.SnailJobClientException;
 import com.aizuda.snailjob.client.job.core.handler.AbstractParamsHandler;
 import com.aizuda.snailjob.client.common.util.ValidatorUtils;
+import com.aizuda.snailjob.model.validate.group.Add;
 import com.aizuda.snailjob.common.core.enums.JobTaskTypeEnum;
 import com.aizuda.snailjob.common.core.enums.StatusEnum;
 import com.aizuda.snailjob.common.core.model.Result;
@@ -20,7 +21,12 @@ public abstract class AddHandler<H> extends AbstractParamsHandler<H, Long> {
 
     @Override
     protected Long doExecute() {
-        Result<Object> result = client.addJob(getReqDTO());
+        Result<Object> result;
+        if (isOpenApiV2()) {
+            result = clientV2.addJob(getReqDTO());
+        } else {
+            result = client.addJob(getReqDTO());
+        }
         Assert.isTrue(StatusEnum.YES.getStatus() == result.getStatus(),
                 () -> new SnailJobClientException(result.getMessage()));
         String data = JsonUtil.toJsonString(result.getData());

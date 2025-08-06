@@ -20,10 +20,9 @@
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <revision>1.6.0-jdk8</revision>
+        <revision>1.7.1-jdk8</revision>
         <skipTests>true</skipTests>
 
-        <netty-all.version>4.1.119.Final</netty-all.version>
         <hutool.version>5.8.32</hutool.version>
         <mybatis-spring.version>3.0.3</mybatis-spring.version>
         <mybatis-plus.version>3.5.9</mybatis-plus.version>
@@ -81,12 +80,7 @@
             </dependency>
             <dependency>
                 <groupId>com.aizuda</groupId>
-                <artifactId>snail-job-common-client-api</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.aizuda</groupId>
-                <artifactId>snail-job-common-server-api</artifactId>
+                <artifactId>snail-job-common-model</artifactId>
                 <version>${revision}</version>
             </dependency>
 
@@ -131,6 +125,21 @@
                 <artifactId>snail-job-kingbase-datasource</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-server-openapi</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-server-service</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-server-web</artifactId>
+                <version>${revision}</version>
+            </dependency>
 
             <!--      SnailJob client      -->
             <dependency>
@@ -141,6 +150,26 @@
             <dependency>
                 <groupId>com.aizuda</groupId>
                 <artifactId>snail-job-client-job-core</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-server-job-task</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-server-retry-task</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-server-common</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-server-ui</artifactId>
                 <version>${revision}</version>
             </dependency>
 
@@ -163,11 +192,11 @@
             </dependency>
 
             <!--    utils        -->
-            <dependency>
-                <groupId>io.netty</groupId>
-                <artifactId>netty-all</artifactId>
-                <version>${netty-all.version}</version>
-            </dependency>
+<!--            <dependency>-->
+<!--                <groupId>io.netty</groupId>-->
+<!--                <artifactId>netty-all</artifactId>-->
+<!--                <version>${netty-all.version}</version>-->
+<!--            </dependency>-->
             <dependency>
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-bom</artifactId>
@@ -245,15 +274,6 @@
                 <artifactId>perf4j</artifactId>
                 <version>${perf4j.version}</version>
             </dependency>
-
-            <!--     logging       -->
-            <dependency>
-                <groupId>commons-logging</groupId>
-                <artifactId>commons-logging</artifactId>
-                <version>${commons-logging.version}</version>
-                <optional>true</optional>
-            </dependency>
-
             <!--  gRPC  -->
             <dependency>
                 <groupId>io.grpc</groupId>
@@ -305,10 +325,12 @@
 
     <modules>
         <module>snail-job-common</module>
-        <!-- <module>snail-job-server</module> -->
+<!--        <module>snail-job-server-dispatcher</module>-->
         <module>snail-job-client-starter</module>
         <!-- <module>snail-job-datasource</module> -->
         <module>snail-job-client</module>
+<!--        <module>snail-job-server-interface</module>-->
+<!--        <module>snail-job-server-starter</module>-->
     </modules>
     <packaging>pom</packaging>
 
