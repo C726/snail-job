@@ -40,4 +40,6 @@ snail-job:
   # 客户端通讯端口，默认 1789
   port: 1789
   rpc-type: grpc
-
+  network:
+    preferredNetworks: 10.0.0.1
+    preferSiteLocalAddress: true

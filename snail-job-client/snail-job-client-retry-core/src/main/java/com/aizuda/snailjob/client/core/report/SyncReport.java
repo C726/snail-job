@@ -1,7 +1,6 @@
 package com.aizuda.snailjob.client.core.report;
 
 import static com.aizuda.snailjob.common.core.constant.SystemConstants.YYYY_MM_DD_HH_MM_SS;
-
 import com.aizuda.snailjob.client.common.RpcClient;
 import com.aizuda.snailjob.client.common.cache.GroupVersionCache;
 import com.aizuda.snailjob.client.common.config.SnailJobProperties;
@@ -98,8 +97,6 @@ public class SyncReport extends AbstractReport {
 
         try {
             ConfigRequest.Notify notify = GroupVersionCache.getRetryNotifyAttribute(RetryNotifySceneEnum.CLIENT_REPORT_ERROR.getNotifyScene());
-            ConfigDTO.Notify notify = GroupVersionCache.getRetryNotifyAttribute(
-                RetryNotifySceneEnum.CLIENT_REPORT_ERROR.getNotifyScene());
             if (Objects.isNull(notify)) {
                 return;
             }

@@ -24,8 +24,6 @@ public class AsyncReport extends AbstractReport implements Lifecycle {
     private SlidingRingWindow<RetryTaskRequest> slidingWindow;
 
 
-    private SlidingRingWindow<RetryTaskDTO> slidingWindow;
-
    public  AsyncReport (SnailJobProperties jobProperties){
              super(jobProperties);
    }

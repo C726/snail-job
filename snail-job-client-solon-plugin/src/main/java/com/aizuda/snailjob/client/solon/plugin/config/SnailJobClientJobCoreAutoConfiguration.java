@@ -19,6 +19,8 @@ import com.aizuda.snailjob.client.job.core.executor.builtin.SnailJobPowerShellJo
 import com.aizuda.snailjob.client.job.core.executor.builtin.SnailJobShellJobExecutor;
 import com.aizuda.snailjob.client.job.core.log.JobLogReport;
 import com.aizuda.snailjob.client.job.core.register.JobExecutorRegistrar;
+import com.aizuda.snailjob.common.core.network.SnailJobNetworkProperties;
+import com.aizuda.snailjob.common.core.util.SnailJobNetworkUtils;
 import java.util.List;
 import org.noear.solon.annotation.Bean;
 import org.noear.solon.annotation.BindProps;
@@ -38,6 +40,17 @@ public class SnailJobClientJobCoreAutoConfiguration {
     @BindProps(prefix = "snail-job")
     public SnailJobProperties snailJobProperties() {
         return new SnailJobProperties();
+    }
+
+    @Bean
+    @BindProps(prefix = "snail-job.network")
+    SnailJobNetworkProperties snailJobNetworkProperties() {
+        return new SnailJobNetworkProperties();
+    }
+
+    @Bean
+    public SnailJobNetworkUtils snailJobNetworkUtils(SnailJobNetworkProperties snailJobNetworkProperties) {
+        return new SnailJobNetworkUtils(snailJobNetworkProperties);
     }
 
     @Bean

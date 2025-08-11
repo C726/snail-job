@@ -1,8 +1,5 @@
 package com.aizuda.snailjob.client.common.config;
 
-import com.aizuda.snailjob.client.common.rpc.client.openapi.SnailHttpClientConfig;
-
-import com.aizuda.snailjob.common.core.alarm.email.SnailJobMailProperties;
 import com.aizuda.snailjob.common.core.enums.RpcTypeEnum;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;

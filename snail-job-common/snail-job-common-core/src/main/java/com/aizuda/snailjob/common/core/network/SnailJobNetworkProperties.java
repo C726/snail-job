@@ -1,7 +1,6 @@
 package com.aizuda.snailjob.common.core.network;
 
 import lombok.Data;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
 import java.util.ArrayList;
@@ -16,8 +15,6 @@ import java.util.List;
  * @date 2025-07-31
  */
 @Data
-@Configuration
-@ConfigurationProperties(prefix = "snail-job.network")
 public class SnailJobNetworkProperties {
     /**
      * 优先使用的网络段列表，支持CIDR表示法，如：192.168.1.0/24

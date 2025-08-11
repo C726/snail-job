@@ -23,6 +23,7 @@ import com.aizuda.snailjob.client.job.core.executor.builtin.SnailJobShellJobExec
 import com.aizuda.snailjob.client.job.core.log.JobLogReport;
 import com.aizuda.snailjob.client.job.core.register.JobExecutorRegistrar;
 import com.aizuda.snailjob.client.starter.service.SnailServerInfoServiceImpl;
+import com.aizuda.snailjob.common.core.network.SnailJobNetworkProperties;
 import java.util.List;
 import com.aizuda.snailjob.common.core.util.SnailJobNetworkUtils;
 import com.aizuda.snailjob.common.log.SnailJobLog;
@@ -48,6 +49,19 @@ public class SnailJobClientJobCoreAutoConfiguration {
     public SnailJobProperties snailJobProperties() {
         return new SnailJobProperties();
     }
+
+
+    @Bean
+    @ConfigurationProperties(prefix = "snail-job.network")
+    SnailJobNetworkProperties snailJobNetworkProperties() {
+        return new SnailJobNetworkProperties();
+    }
+
+    @Bean
+    public SnailJobNetworkUtils snailJobNetworkUtils(SnailJobNetworkProperties snailJobNetworkProperties) {
+        return new SnailJobNetworkUtils(snailJobNetworkProperties);
+    }
+
 
     @Bean
     public SnailServerInfoService snailServerInfoService(SnailJobProperties snailJobProperties) {

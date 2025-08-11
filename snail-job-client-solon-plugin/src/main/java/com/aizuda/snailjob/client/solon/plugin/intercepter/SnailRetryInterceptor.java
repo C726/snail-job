@@ -25,8 +25,9 @@ import com.aizuda.snailjob.common.core.model.SnailJobHeaders;
 import com.aizuda.snailjob.common.core.util.EnvironmentUtils;
 import com.aizuda.snailjob.common.core.util.NetUtil;
 import com.aizuda.snailjob.common.log.SnailJobLog;
-import com.aizuda.snailjob.server.model.dto.ConfigDTO;
-import com.aizuda.snailjob.server.model.dto.ConfigDTO.Notify.Recipient;
+
+import com.aizuda.snailjob.model.request.ConfigRequest;
+import com.aizuda.snailjob.model.request.ConfigRequest.Notify.Recipient;
 import com.google.common.base.Defaults;
 import com.google.common.collect.Lists;
 import java.lang.reflect.InvocationTargetException;
@@ -213,7 +214,7 @@ public class SnailRetryInterceptor implements Interceptor {
     private void sendMessage(Exception e) {
         try {
             // 获取告警配置
-            ConfigDTO.Notify notify = GroupVersionCache.getRetryNotifyAttribute(
+            ConfigRequest.Notify notify = GroupVersionCache.getRetryNotifyAttribute(
                 RetryNotifySceneEnum.CLIENT_COMPONENT_ERROR.getNotifyScene());
 
             if (Objects.nonNull(notify)) {
