@@ -448,7 +448,7 @@
                                 </goals>
                                 <configuration>
                                     <doclint>none</doclint>
-                                    <javadocExecutable>${java.home}/bin/javadoc</javadocExecutable>
+                                    <javadocExecutable>/Users/zhangshuguang/Library/Java/JavaVirtualMachines/corretto-1.8.0_432/Contents/Home/bin/javadoc</javadocExecutable>
                                 </configuration>
                             </execution>
                         </executions>

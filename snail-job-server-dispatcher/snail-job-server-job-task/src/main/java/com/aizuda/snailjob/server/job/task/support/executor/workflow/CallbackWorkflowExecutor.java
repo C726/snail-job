@@ -37,7 +37,7 @@ import static com.aizuda.snailjob.common.core.enums.JobOperationReasonEnum.WORKF
  */
 @Component
 @RequiredArgsConstructor
-@Deprecated(since = "1.7.0")
+@Deprecated
 public class CallbackWorkflowExecutor extends AbstractWorkflowExecutor {
 
     private static final String CALLBACK_TIMEOUT = "10";

@@ -10,7 +10,7 @@ import com.aizuda.snailjob.model.request.WorkflowTriggerApiRequest;
 
 import java.util.Set;
 
-@Deprecated(since = "1.7.0")
+@Deprecated
 public interface JobOpenApiClient {
     @Mapping(method = RequestMethod.POST, path = "/api/job/add")
     Result<Object> addJob(JobApiRequest jobApiRequest);

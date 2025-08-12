@@ -1,6 +1,6 @@
 package com.aizuda.snailjob.model.request.base;
 
-import jakarta.validation.constraints.NotNull;
+import javax.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
@@ -16,10 +16,10 @@ public class StatusUpdateRequest {
     @NotNull(message = "id cannot be null")
     private Long id;
 
-    @Deprecated(since = "1.7.0")
+    @Deprecated
     private Integer jobStatus;
 
-    @Deprecated(since = "1.7.0")
+    @Deprecated
     private Integer retryStatus;
 
     @NotNull(message = "status cannot be null")

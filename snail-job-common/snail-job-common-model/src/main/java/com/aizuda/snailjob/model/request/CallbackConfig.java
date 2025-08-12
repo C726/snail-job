@@ -10,7 +10,7 @@ import lombok.Data;
  * @since 2.6.0
  */
 @Data
-@Deprecated(since = "1.7.0")
+@Deprecated
 public class CallbackConfig {
 
     /**

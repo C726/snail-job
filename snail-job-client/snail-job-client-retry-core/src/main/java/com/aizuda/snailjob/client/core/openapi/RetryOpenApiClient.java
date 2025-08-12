@@ -6,7 +6,7 @@ import com.aizuda.snailjob.common.core.model.Result;
 import com.aizuda.snailjob.model.request.base.StatusUpdateRequest;
 import com.aizuda.snailjob.model.request.TriggerRetryApiRequest;
 
-@Deprecated(since = "1.7.0")
+@Deprecated
 public interface RetryOpenApiClient {
     @Mapping(method = RequestMethod.POST, path = "/api/retry/query")
     Result<Object> queryRetryTask(Long retryId);

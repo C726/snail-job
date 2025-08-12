@@ -16,7 +16,7 @@ import com.aizuda.snailjob.common.core.model.SnailJobRpcResult;
  */
 public abstract class AbstractJobRequestHandler<R> extends AbstractRequestHandler<R> {
 
-    @Deprecated(since = "1.7.0")
+    @Deprecated
     protected JobOpenApiClient client = RequestBuilder.<JobOpenApiClient, SnailJobRpcResult>newBuilder()
             .client(JobOpenApiClient.class)
             .async(false)
