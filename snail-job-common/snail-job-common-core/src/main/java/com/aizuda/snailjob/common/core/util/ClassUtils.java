@@ -22,7 +22,8 @@ public class ClassUtils {
      */
     public static Type getReturnType(Method method) {
         Type returnType = method.getGenericReturnType();
-        if (returnType instanceof ParameterizedType parameterizedType) {
+        if (returnType instanceof ParameterizedType) {
+            ParameterizedType parameterizedType = (ParameterizedType) returnType;
             Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
             return actualTypeArguments[0];
         }
