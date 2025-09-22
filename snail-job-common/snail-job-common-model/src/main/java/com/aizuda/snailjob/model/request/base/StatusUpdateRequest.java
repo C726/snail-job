@@ -16,13 +16,8 @@ public class StatusUpdateRequest {
     @NotNull(message = "id cannot be null")
     private Long id;
 
-    @Deprecated
-    private Integer jobStatus;
-
-    @Deprecated
-    private Integer retryStatus;
-
     @NotNull(message = "status cannot be null")
     private Integer status;
+
 
 }

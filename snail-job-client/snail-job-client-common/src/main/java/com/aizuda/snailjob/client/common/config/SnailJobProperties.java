@@ -1,6 +1,7 @@
 package com.aizuda.snailjob.client.common.config;
 
 import com.aizuda.snailjob.common.core.alarm.email.SnailJobMailProperties;
+import com.aizuda.snailjob.common.core.config.ForyProperties;
 import com.aizuda.snailjob.common.core.enums.RpcTypeEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -58,11 +59,6 @@ public class SnailJobProperties {
     private Integer port = 17889;
 
     /**
-     * 是否走新的openapi(1.7.0 暂时先关闭,1.8.0会默认打开)
-     */
-    private boolean openapiV2 = false;
-
-    /**
      * rpc类型
      */
     private RpcTypeEnum rpcType = RpcTypeEnum.GRPC;
@@ -97,6 +93,12 @@ public class SnailJobProperties {
      */
     @NestedConfigurationProperty
     private SnailJobMailProperties mail = new SnailJobMailProperties();
+
+    /**
+     * Fory 配置
+     */
+    @NestedConfigurationProperty
+    private ForyProperties fory = new ForyProperties();
 
     /**
      * openapi配置

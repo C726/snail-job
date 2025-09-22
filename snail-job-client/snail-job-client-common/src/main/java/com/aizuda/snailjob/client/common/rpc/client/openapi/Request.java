@@ -3,6 +3,7 @@ package com.aizuda.snailjob.client.common.rpc.client.openapi;
 import com.aizuda.snailjob.client.common.rpc.client.RequestMethod;
 import lombok.Data;
 
+import java.lang.reflect.Type;
 import java.util.Map;
 
 /**
@@ -35,6 +36,11 @@ public class Request {
      * url参数
      */
     private String params;
+
+    /**
+     * 返回值类型
+     */
+    private Type returnType;
 
     /**
      * 上下文
