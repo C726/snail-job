@@ -255,6 +255,12 @@
             <!--  gRPC  -->
             <dependency>
                 <groupId>io.grpc</groupId>
+                <artifactId>grpc-netty</artifactId>
+                <version>${grpc-java.version}</version>
+            </dependency>
+            <!-- 保留 grpc-netty-shaded 作为备选，如果其他模块需要 -->
+            <dependency>
+                <groupId>io.grpc</groupId>
                 <artifactId>grpc-netty-shaded</artifactId>
                 <version>${grpc-java.version}</version>
             </dependency>
