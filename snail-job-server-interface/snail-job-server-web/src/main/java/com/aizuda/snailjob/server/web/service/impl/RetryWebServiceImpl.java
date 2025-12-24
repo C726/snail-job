@@ -1,10 +1,24 @@
 package com.aizuda.snailjob.server.web.service.impl;
 
+import cn.hutool.crypto.digest.MD5;
 import com.aizuda.snailjob.model.request.RetryTaskRequest;
+import com.aizuda.snailjob.server.common.WaitStrategy;
 import com.aizuda.snailjob.server.common.dto.InstanceLiveInfo;
 import com.aizuda.snailjob.server.common.dto.InstanceSelectCondition;
+import com.aizuda.snailjob.server.common.dto.LockConfig;
+import com.aizuda.snailjob.server.common.dto.PartitionTask;
 import com.aizuda.snailjob.server.common.handler.InstanceManager;
+import com.aizuda.snailjob.server.common.lock.LockBuilder;
+import com.aizuda.snailjob.server.common.lock.LockManager;
+import com.aizuda.snailjob.server.common.lock.LockProvider;
+import com.aizuda.snailjob.server.common.strategy.WaitStrategies;
+import com.aizuda.snailjob.server.common.util.PartitionTaskUtils;
+import com.aizuda.snailjob.server.retry.task.support.RetryTaskConverter;
 import com.aizuda.snailjob.server.service.service.impl.AbstractRetryService;
+import com.aizuda.snailjob.server.web.model.dto.RetryQueryOrUpdateDTO;
+import com.aizuda.snailjob.server.web.service.convert.RetryQueryOrUpdateDTOConverter;
+import com.aizuda.snailjob.template.datasource.persistence.mapper.RetryMapper;
+import com.baomidou.mybatisplus.core.conditions.AbstractLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import org.apache.pekko.actor.ActorRef;
 import cn.hutool.core.collection.CollUtil;
@@ -50,6 +64,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.text.MessageFormat;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,6 +73,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -70,29 +87,37 @@ import static com.aizuda.snailjob.common.core.enums.RetryStatusEnum.ALLOW_DELETE
 @Service("retryWebCommonService")
 @RequiredArgsConstructor
 public class RetryWebServiceImpl extends AbstractRetryService implements RetryWebService {
+
+    private static final String BATCH_UPDATE_RETRY_STATUS_LOCK_KEY = "batch_update_retry_status_lock_{0}_{1}_{2}";
+
     private final RetryTaskMapper retryTaskMapper;
     private final AccessTemplate accessTemplate;
     private final List<TaskGenerator> taskGenerators;
     private final RetryTaskLogMessageMapper retryTaskLogMessageMapper;
     private final TransactionTemplate transactionTemplate;
     private final InstanceManager instanceManager;
+    private final RetryMapper retryMapper;
+
+    private static <T extends AbstractLambdaWrapper<Retry, T>> T buildQueryOrUpdateCondition(T abstractLambdaWrapper, RetryQueryOrUpdateDTO dto) {
+        String namespaceId = UserSessionUtils.currentUserSession().getNamespaceId();
+        List<String> groupNames = UserSessionUtils.getGroupNames(dto.getGroupName());
+        abstractLambdaWrapper.eq(Retry::getNamespaceId, namespaceId)
+                .in(CollUtil.isNotEmpty(groupNames), Retry::getGroupName, groupNames)
+                .eq(StrUtil.isNotBlank(dto.getSceneName()), Retry::getSceneName, dto.getSceneName())
+                .eq(StrUtil.isNotBlank(dto.getBizNo()), Retry::getBizNo, dto.getBizNo())
+                .eq(StrUtil.isNotBlank(dto.getIdempotentId()), Retry::getIdempotentId, dto.getIdempotentId())
+                .eq(Objects.nonNull(dto.getRetryStatus()), Retry::getRetryStatus, dto.getRetryStatus())
+                .eq(Retry::getTaskType, SyetemTaskTypeEnum.RETRY.getType());
+        return abstractLambdaWrapper;
+    }
 
     @Override
     public PageResult<List<RetryResponseWebVO>> getRetryPage(RetryQueryVO queryVO) {
 
         PageDTO<Retry> pageDTO = new PageDTO<>(queryVO.getPage(), queryVO.getSize());
-        String namespaceId = UserSessionUtils.currentUserSession().getNamespaceId();
-        List<String> groupNames = UserSessionUtils.getGroupNames(queryVO.getGroupName());
 
-        LambdaQueryWrapper<Retry> queryWrapper = new LambdaQueryWrapper<Retry>()
-                .eq(Retry::getNamespaceId, namespaceId)
-                .in(CollUtil.isNotEmpty(groupNames), Retry::getGroupName, groupNames)
-                .eq(StrUtil.isNotBlank(queryVO.getSceneName()), Retry::getSceneName, queryVO.getSceneName())
-                .eq(StrUtil.isNotBlank(queryVO.getBizNo()), Retry::getBizNo, queryVO.getBizNo())
-                .eq(StrUtil.isNotBlank(queryVO.getIdempotentId()), Retry::getIdempotentId, queryVO.getIdempotentId())
+        LambdaQueryWrapper<Retry> queryWrapper = buildQueryOrUpdateCondition(new LambdaQueryWrapper<>(), RetryQueryOrUpdateDTOConverter.INSTANCE.convert(queryVO))
                 .eq(Objects.nonNull(queryVO.getRetryId()), Retry::getId, queryVO.getRetryId())
-                .eq(Objects.nonNull(queryVO.getRetryStatus()), Retry::getRetryStatus, queryVO.getRetryStatus())
-                .eq(Retry::getTaskType, SyetemTaskTypeEnum.RETRY.getType())
                 .select(Retry::getId, Retry::getBizNo, Retry::getIdempotentId,
                         Retry::getGroupName, Retry::getNextTriggerAt, Retry::getRetryCount,
                         Retry::getRetryStatus, Retry::getUpdateDt, Retry::getCreateDt, Retry::getSceneName,
@@ -105,7 +130,7 @@ public class RetryWebServiceImpl extends AbstractRetryService implements RetryWe
         if (CollUtil.isNotEmpty(ids)) {
             List<Retry> callbackTaskList = accessTemplate.getRetryAccess()
                     .list(new LambdaQueryWrapper<Retry>().in(Retry::getParentId, ids));
-           callbackMap = StreamUtils.toIdentityMap(callbackTaskList, Retry::getParentId);
+            callbackMap = StreamUtils.toIdentityMap(callbackTaskList, Retry::getParentId);
         }
 
         List<RetryResponseWebVO> retryResponseList = RetryTaskResponseVOConverter.INSTANCE.convertList(pageDTO.getRecords());
@@ -219,9 +244,9 @@ public class RetryWebServiceImpl extends AbstractRetryService implements RetryWe
         // 根据重试数据id，更新执行器名称
         TaskAccess<Retry> retryTaskAccess = accessTemplate.getRetryAccess();
         return retryTaskAccess.update(retry, new LambdaUpdateWrapper<Retry>()
-                        .eq(Retry::getNamespaceId, namespaceId)
-                        .eq(Retry::getGroupName, requestVO.getGroupName())
-                        .in(Retry::getId, requestVO.getIds()));
+                .eq(Retry::getNamespaceId, namespaceId)
+                .eq(Retry::getGroupName, requestVO.getGroupName())
+                .in(Retry::getId, requestVO.getIds()));
     }
 
     @Override
@@ -231,10 +256,10 @@ public class RetryWebServiceImpl extends AbstractRetryService implements RetryWe
         String namespaceId = UserSessionUtils.currentUserSession().getNamespaceId();
 
         List<Retry> retries = retryTaskAccess.list(new LambdaQueryWrapper<Retry>()
-                        .eq(Retry::getNamespaceId, namespaceId)
-                        .eq(Retry::getGroupName, requestVO.getGroupName())
-                        .in(Retry::getRetryStatus, ALLOW_DELETE_STATUS)
-                        .in(Retry::getId, requestVO.getIds())
+                .eq(Retry::getNamespaceId, namespaceId)
+                .eq(Retry::getGroupName, requestVO.getGroupName())
+                .in(Retry::getRetryStatus, ALLOW_DELETE_STATUS)
+                .in(Retry::getId, requestVO.getIds())
         );
 
         Assert.notEmpty(retries,
@@ -253,13 +278,85 @@ public class RetryWebServiceImpl extends AbstractRetryService implements RetryWe
                         .in(RetryTaskLogMessage::getRetryId, retryIds));
 
         Assert.isTrue(requestVO.getIds().size() == retryTaskAccess.delete(new LambdaQueryWrapper<Retry>()
-                                .eq(Retry::getNamespaceId, namespaceId)
-                                .eq(Retry::getGroupName, requestVO.getGroupName())
-                                .in(Retry::getRetryStatus, ALLOW_DELETE_STATUS)
-                                .in(Retry::getId, requestVO.getIds()))
+                        .eq(Retry::getNamespaceId, namespaceId)
+                        .eq(Retry::getGroupName, requestVO.getGroupName())
+                        .in(Retry::getRetryStatus, ALLOW_DELETE_STATUS)
+                        .in(Retry::getId, requestVO.getIds()))
                 , () -> new SnailJobServerException("Failed to delete retry task, please check if the task status is completed or at maximum attempts"));
 
         return Boolean.TRUE;
+    }
+
+    @Override
+    public Integer batchUpdateRetryStatus(final BatchUpdateRetryStatusVO requestVO) {
+        Assert.notNull(requestVO.getSceneName());
+        Assert.notNull(requestVO.getGroupName());
+        Assert.notNull(requestVO.getRetryStatus());
+        Assert.notNull(requestVO.getStatus());
+        TaskAccess<Retry> retryAccess = accessTemplate.getRetryAccess();
+
+        String namespaceId = UserSessionUtils.currentUserSession().getNamespaceId();
+
+        String lockKey = MessageFormat.format(BATCH_UPDATE_RETRY_STATUS_LOCK_KEY, namespaceId, requestVO.getGroupName(), requestVO.getSceneName());
+        LockProvider lockProvider = LockBuilder.newBuilder()
+                .withDisposable(MD5.create().digestHex(lockKey))
+                .build();
+
+
+        int lockTime = 15;
+        boolean lock = lockProvider.lock(Duration.ofMinutes(lockTime));
+        if (!lock) {
+            throw new SnailJobServerException("Failed to batch update retry status, failed to acquire distributed lock. groupName:[{}] sceneName:[{}] Another operation may be in progress, please try again later",
+                    requestVO.getGroupName(), requestVO.getSceneName());
+        }
+
+        // 若恢复重试则需要重新计算下次触发时间
+        if (RetryStatusEnum.RUNNING.getStatus().equals(requestVO.getStatus())) {
+            LockConfig lockConfig = LockManager.getLockConfig();
+            PageDTO<Retry> pageDTO = new PageDTO<>(0, 1000, false);
+            LambdaQueryWrapper<Retry> retryLambdaUpdateWrapper = buildQueryOrUpdateCondition(new LambdaQueryWrapper<>(), RetryQueryOrUpdateDTOConverter.INSTANCE.convert(requestVO));
+            retryLambdaUpdateWrapper.select(Retry::getId);
+            Thread thread = new Thread(() -> {
+                try {
+                    LockManager.initialize(lockConfig);
+                    PartitionTaskUtils.process(startId -> {
+                        retryLambdaUpdateWrapper.ge(Retry::getId, startId);
+                        PageDTO<Retry> retryPageDTO = retryAccess.listPage(pageDTO, retryLambdaUpdateWrapper);
+                        return RetryTaskConverter.INSTANCE.toRetryPartitionTasks(retryPageDTO.getRecords());
+                    }, retryPartitionTasks -> {
+                        List<Retry> retryList = new ArrayList<>();
+                        for (PartitionTask retryPartitionTask : retryPartitionTasks) {
+                            Retry retry = new Retry();
+                            retry.setId(retryPartitionTask.getId());
+                            retry.setUpdateDt(LocalDateTime.now());
+                            retry.setRetryStatus(requestVO.getStatus());
+                            WaitStrategies.WaitStrategyContext waitStrategyContext = new WaitStrategies.WaitStrategyContext();
+                            WaitStrategy waitStrategy = WaitStrategies.randomWait(1, TimeUnit.SECONDS, 1, TimeUnit.MINUTES);
+                            retry.setNextTriggerAt(waitStrategy.computeTriggerTime(waitStrategyContext));
+                            retry.setDeleted(0L);
+                            retryList.add(retry);
+                        }
+                        retryMapper.updateBatchNextTriggerAndStatusAtById(retryList);
+                    }, 0);
+                } finally {
+                    lockProvider.unlock();
+                }
+            });
+
+            thread.start();
+
+            return lockTime;
+        } else {
+            try {
+                Retry retry = new Retry();
+                retry.setUpdateDt(LocalDateTime.now());
+                retry.setRetryStatus(requestVO.getStatus());
+                LambdaUpdateWrapper<Retry> retryLambdaUpdateWrapper = buildQueryOrUpdateCondition(new LambdaUpdateWrapper<>(), RetryQueryOrUpdateDTOConverter.INSTANCE.convert(requestVO));
+                return retryAccess.update(retry, retryLambdaUpdateWrapper);
+            } finally {
+                lockProvider.unlock();
+            }
+        }
     }
 
     @Override
@@ -343,9 +440,9 @@ public class RetryWebServiceImpl extends AbstractRetryService implements RetryWe
         List<Long> retryIds = requestVO.getRetryIds();
 
         List<Retry> list = accessTemplate.getRetryAccess().list(new LambdaQueryWrapper<Retry>()
-                        .eq(Retry::getNamespaceId, namespaceId)
-                        .eq(Retry::getTaskType, SyetemTaskTypeEnum.RETRY.getType())
-                        .in(Retry::getId, retryIds)
+                .eq(Retry::getNamespaceId, namespaceId)
+                .eq(Retry::getTaskType, SyetemTaskTypeEnum.RETRY.getType())
+                .in(Retry::getId, retryIds)
         );
         Assert.notEmpty(list, () -> new SnailJobServerException("No executable tasks"));
 
