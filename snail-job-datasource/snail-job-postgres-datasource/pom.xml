@@ -28,6 +28,11 @@
         </dependency>
 
         <dependency>
+            <groupId>org.opengauss</groupId>
+            <artifactId>opengauss-jdbc</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>com.aizuda</groupId>
             <artifactId>snail-job-datasource-template</artifactId>
         </dependency>
