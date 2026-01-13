@@ -45,6 +45,7 @@ public abstract class AbstractConfigAccess<T> implements ConfigAccess<T> {
             DbTypeEnum.MYSQL.getDb(),
             DbTypeEnum.MARIADB.getDb(),
             DbTypeEnum.POSTGRES.getDb(),
+            DbTypeEnum.OPENGAUSS.getDb(),
             DbTypeEnum.ORACLE.getDb(),
             DbTypeEnum.SQLSERVER.getDb(),
             DbTypeEnum.DM.getDb(),

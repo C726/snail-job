@@ -21,6 +21,7 @@ public enum DbTypeEnum {
     MYSQL("mysql", "MySql database", DbType.MYSQL),
     MARIADB("mariadb", "MariaDB database", DbType.MARIADB),
     POSTGRES("postgresql", "Postgres database", DbType.POSTGRE_SQL),
+    OPENGAUSS("opengauss", "Postgres database", DbType.OPENGAUSS),
     ORACLE("oracle", "Oracle database", DbType.ORACLE_12C),
     SQLSERVER("sqlserver", "SQL Server database", DbType.SQL_SERVER),
     DM("dm", "Dameng database", DbType.DM),
@@ -32,6 +33,9 @@ public enum DbTypeEnum {
     private final DbType mpDbType;
 
     public static DbTypeEnum modeOf(String db) {
+        if (db.contains(OPENGAUSS.getDb())) {
+            return POSTGRES;
+        }
         for (DbTypeEnum value : DbTypeEnum.values()) {
             if (db.contains(value.getDb())) {
                 return value;

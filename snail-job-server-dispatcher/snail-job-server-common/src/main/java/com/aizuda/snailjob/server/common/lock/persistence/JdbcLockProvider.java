@@ -44,6 +44,7 @@ public class JdbcLockProvider implements LockStorage, Lifecycle {
             DbTypeEnum.MYSQL.getDb(),
             DbTypeEnum.MARIADB.getDb(),
             DbTypeEnum.POSTGRES.getDb(),
+            DbTypeEnum.OPENGAUSS.getDb(),
             DbTypeEnum.ORACLE.getDb(),
             DbTypeEnum.SQLSERVER.getDb(),
             DbTypeEnum.DM.getDb(),

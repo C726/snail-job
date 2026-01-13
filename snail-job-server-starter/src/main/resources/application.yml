@@ -20,6 +20,11 @@ spring:
     #    url: jdbc:postgresql://localhost:5432/snail_job?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true
     #    username: root
     #    password: root
+    ## openGauss
+    #    driver-class-name: org.opengauss.Driver
+    #    url: jdbc:opengauss://localhost:8000/snail_job
+    #    username: root
+    #    password: root
     ## Oracle
     #    driver-class-name: oracle.jdbc.OracleDriver
     #    url: jdbc:oracle:thin:@//localhost:1521/XEPDB1
