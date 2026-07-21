@@ -22,7 +22,6 @@ import com.aizuda.snailjob.common.core.util.JsonUtil;
 import com.aizuda.snailjob.common.log.SnailJobLog;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ReflectionUtils;
@@ -131,7 +130,6 @@ public class SnailDispatcherRequestHandler {
         Parameter[] parameters = method.getParameters();
         Object[] params = new Object[paramTypes.length];
 
-        ObjectMapper mapper = new ObjectMapper();
         JsonNode jsonNode = JsonUtil.toJson(infoStr);
         if (Objects.isNull(jsonNode)) {
             SnailJobLog.LOCAL.warn("jsonNode is null. infoStr:[{}]", infoStr);
@@ -141,7 +139,7 @@ public class SnailDispatcherRequestHandler {
         for (int i = 0; i < paramTypes.length; i++) {
             JsonNode node = jsonNode.get(i);
             if (Objects.nonNull(node)) {
-                params[i] = mapper.readValue(node.toString(), mapper.constructType(paramTypes[i]));
+                params[i] = JsonUtil.parseObject(node.toString(), JsonUtil.constructType(paramTypes[i]));
                 continue;
             }
 
