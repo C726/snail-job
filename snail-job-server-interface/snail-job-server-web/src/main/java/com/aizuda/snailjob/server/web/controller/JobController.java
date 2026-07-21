@@ -10,7 +10,7 @@ import com.aizuda.snailjob.server.web.model.response.JobResponseWebVO;
 import com.aizuda.snailjob.server.web.service.JobWebService;
 import com.aizuda.snailjob.server.web.util.ExportUtils;
 import com.aizuda.snailjob.server.web.util.ImportUtils;
-import jakarta.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
@@ -36,6 +36,18 @@ public class JobController {
     @Qualifier("jobWebCommonService")
     private final JobService jobService;
     private final JobWebService jobWebService;
+
+    @GetMapping("/check-biz-id")
+    @LoginRequired
+    public Boolean checkBizIdExists(
+            @RequestParam("bizId") String bizId,
+            @RequestParam(value = "id", required = false) Long id) {
+        if (id != null) {
+            var exists = jobService.existsJobByBizId(bizId);
+            return exists != null && !exists.getId().equals(id);
+        }
+        return jobService.existsJobByBizId(bizId) != null;
+    }
 
     @GetMapping("/page/list")
     @LoginRequired
@@ -90,9 +102,10 @@ public class JobController {
     public List<JobResponseWebVO> getJobNameList(
             @RequestParam(value = "keywords", required = false) String keywords,
             @RequestParam(value = "jobId", required = false) Long jobId,
-            @RequestParam(value = "groupName", required = false) String groupName
+            @RequestParam(value = "groupName", required = false) String groupName,
+            @RequestParam(value = "bizId", required = false) String bizId
     ) {
-        return jobWebService.getJobNameList(keywords, jobId, groupName);
+        return jobWebService.getJobNameList(keywords, jobId, groupName, bizId);
     }
 
     @PostMapping("/trigger")

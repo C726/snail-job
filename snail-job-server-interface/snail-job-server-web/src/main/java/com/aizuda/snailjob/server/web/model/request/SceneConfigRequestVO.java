@@ -1,7 +1,7 @@
 package com.aizuda.snailjob.server.web.model.request;
 
 import com.aizuda.snailjob.common.core.constant.SystemConstants;
-import jakarta.validation.constraints.*;
+import javax.validation.constraints.*;
 import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 

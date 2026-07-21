@@ -5,7 +5,7 @@ import com.aizuda.snailjob.server.web.model.base.PageResult;
 import com.aizuda.snailjob.server.web.model.request.JobExecutorQueryVO;
 import com.aizuda.snailjob.server.web.service.JobExecutorService;
 import com.aizuda.snailjob.template.datasource.persistence.po.JobExecutor;
-import jakarta.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotEmpty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
