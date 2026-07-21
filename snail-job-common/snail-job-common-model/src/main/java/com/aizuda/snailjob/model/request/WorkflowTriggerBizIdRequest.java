@@ -1,7 +1,7 @@
 package com.aizuda.snailjob.model.request;
 
 import com.aizuda.snailjob.model.request.base.WorkflowTriggerRequest;
-import jakarta.validation.constraints.NotBlank;
+import javax.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

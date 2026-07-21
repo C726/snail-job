@@ -1,6 +1,6 @@
 package com.aizuda.snailjob.model.request;
 
-import jakarta.validation.constraints.NotBlank;
+import javax.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
