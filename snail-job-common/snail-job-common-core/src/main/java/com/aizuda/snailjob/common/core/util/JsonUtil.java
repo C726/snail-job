@@ -196,6 +196,13 @@ public class JsonUtil {
     }
 
     /**
+     * 构建 JavaType
+     */
+    public static JavaType constructType(Type t) {
+        return JsonMapper.objectMapper.constructType(t);
+    }
+
+    /**
      * 内部类，处理Json
      */
     public static class JsonMapper {
