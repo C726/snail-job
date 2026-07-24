@@ -803,6 +803,113 @@ CREATE TABLE {table_name} (
 
         return script
 
+class HighgoConvertor(Convertor):
+    def __init__(self, src):
+        super().__init__(src, "Highgo")
+
+    def translate_type(self, type: str, size: Optional[Union[int, Tuple[int]]]):
+        """类型转换"""
+
+        type = type.lower()
+
+        if type == "varchar":
+            return f"varchar({size})"
+        if type in ("int", "int unsigned"):
+            return "int"
+        if type in ("bigint", "bigint unsigned"):
+            return "bigint"
+        if type == "datetime":
+            return "timestamp"
+        if type == "timestamp":
+            return f"timestamp({size})"
+        if type == "bit":
+            return "bool"
+        if type in ("tinyint", "smallint"):
+            return "smallint"
+        if type in ("text", "longtext"):
+            return "text"
+        if type in ("blob", "mediumblob"):
+            return "bytea"
+        if type == "decimal":
+            return (
+                f"numeric({','.join(str(s) for s in size)})" if len(size) else "numeric"
+            )
+
+    def gen_create(self, ddl: Dict) -> str:
+        """生成 create"""
+
+        def _generate_column(col: str, table_name: str) -> str:
+            name = col["name"].lower()
+            if name == "id":
+                return "id bigserial PRIMARY KEY"
+            if table_name == "sj_distributed_lock" and name == "name":
+                return "name varchar(64) NOT NULL PRIMARY KEY"
+
+            type = col["type"].lower()
+            full_type = self.translate_type(type, col["size"])
+            nullable = "NULL" if col["nullable"] else "NOT NULL"
+            default = f"DEFAULT {col['default']}" if col["default"] is not None else ""
+            return f"{name} {full_type} {nullable} {default}"
+
+        table_name = ddl["table_name"].lower()
+        columns = [
+            f"{_generate_column(col, table_name).strip()}" for col in ddl["columns"]
+        ]
+        filed_def_list = ",\n  ".join(columns)
+        script = f"""-- {table_name}
+CREATE TABLE {table_name} (
+    {filed_def_list}
+);"""
+
+        return script
+
+    def gen_index(self, ddl: Dict) -> str:
+        return "\n".join(f"{script};" for script in self.index(ddl))
+
+    def gen_comment(self, table_ddl: Dict) -> str:
+        """生成字段及表的注释"""
+
+        script = ""
+        for column in table_ddl["columns"]:
+            table_comment = column["comment"]
+            script += (
+                f"COMMENT ON COLUMN {table_ddl['table_name']}.{column['name']} IS '{table_comment}';"
+                + "\n"
+            )
+
+        table_comment = table_ddl["comment"]
+        if table_comment:
+            script += (
+                f"COMMENT ON TABLE {table_ddl['table_name']} IS '{table_comment}';\n"
+            )
+
+        return script
+
+    def gen_pk(self, table_name) -> str:
+        """生成主键定义"""
+        return ""
+
+    def gen_uk(self, table_ddl: Dict) -> str:
+        script = ""
+        uk_list = list(Convertor.unique_index(table_ddl))
+        for idx, (table_name, _, uk_columns) in enumerate(uk_list, 1):
+            uk_name = f"uk_{table_name}_{idx:02d}"
+            script += f"CREATE UNIQUE INDEX {uk_name} ON {table_name} ({', '.join(uk_columns)});\n"
+
+        return script
+
+    def gen_insert(self, table_name: str) -> str:
+        """生成 insert 语句，以及根据最后的 insert id+1 生成 Sequence"""
+
+        inserts = list(Convertor.inserts(table_name, self.content))
+        ## 生成 insert 脚本
+        script = ""
+        if inserts:
+            inserts_lines = "\n".join(inserts)
+            script += f"""\n
+{inserts_lines}"""
+
+        return script
 
 def main():
     parser = argparse.ArgumentParser(description="Snail Job Database Transfer Tool")
@@ -810,7 +917,7 @@ def main():
         "type",
         type=str,
         help="Target database type",
-        choices=["postgre", "oracle", "sqlserver", "dm8", "kingbase"],
+        choices=["postgre", "oracle", "sqlserver", "dm8", "kingbase", "highgo"],
     )
     args = parser.parse_args()
 
@@ -826,6 +933,8 @@ def main():
         convertor = DM8Convertor(sql_file)
     elif args.type == "kingbase":
         convertor = KingbaseConvertor(sql_file)
+    elif args.type == "highgo":
+        convertor = HighgoConvertor(sql_file)
     else:
         raise NotImplementedError(f"Database type not supported: {args.type}")
 

@@ -22,6 +22,7 @@
         <module>snail-job-sqlserver-datasource</module>
         <module>snail-job-dm8-datasource</module>
         <module>snail-job-kingbase-datasource</module>
+        <module>snail-job-highgo-datasource</module>
         <module>snail-job-datasource-template</module>
     </modules>
 

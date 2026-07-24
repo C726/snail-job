@@ -45,6 +45,11 @@ spring:
     #    url: jdbc:kingbase8://localhost:54321/test
     #    username: root
     #    password: root
+    ## highgo
+    #driverClassName: com.highgo.jdbc.Driver
+    #url: jdbc:highgo://127.0.0.1:5866/snail_job
+    #username: sysdba
+    #password: admin
     type: com.zaxxer.hikari.HikariDataSource
     hikari:
       connection-timeout: 30000

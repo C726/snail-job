@@ -24,7 +24,8 @@ public enum DbTypeEnum {
     ORACLE("oracle", "Oracle database", DbType.ORACLE_12C),
     SQLSERVER("sqlserver", "SQL Server database", DbType.SQL_SERVER),
     DM("dm", "Dameng database", DbType.DM),
-    KINGBASE("kingbase", "Renmin University of China Golden Warehouse", DbType.KINGBASE_ES);
+    KINGBASE("kingbase", "Renmin University of China Golden Warehouse", DbType.KINGBASE_ES),
+    HIGHGO("highgo", "Highgo database", DbType.HIGH_GO);
 
     private final String db;
     private final String desc;
